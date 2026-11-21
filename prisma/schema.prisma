@@ -1,0 +1,88 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  tokenVersion Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Project {
+  id                  String        @id @default(cuid())
+  name                String
+  slug                String        @unique
+  shortDescription    String
+  detailedDescription String
+  technologies        String[]      @default([])
+  status              ProjectStatus @default(IN_PROGRESS)
+  liveUrl             String        @default("")
+  githubUrl           String        @default("")
+  seoTitle            String        @default("")
+  seoDescription      String        @default("")
+  featured            Boolean       @default(false)
+  published           Boolean       @default(false)
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  @@index([published, featured])
+}
+
+model Tool {
+  id           String   @id @default(cuid())
+  name         String
+  description  String   @default("")
+  category     String
+  websiteUrl   String
+  docsUrl      String   @default("")
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([displayOrder])
+}
+
+model Profile {
+  id                String   @id
+  displayName       String
+  professionalTitle String
+  shortBio          String
+  about             String
+  githubUrl         String   @default("")
+  linkedinUrl       String   @default("")
+  email             String   @default("")
+  available         Boolean  @default(true)
+  availabilityLabel String   @default("Available for selected work")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model SeoSettings {
+  id                 String   @id
+  homeTitle          String
+  homeDescription    String
+  ogTitle            String
+  ogDescription      String
+  canonicalUrl       String
+  indexable          Boolean  @default(true)
+  googleVerification String   @default("")
+  bingVerification   String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+enum ProjectStatus {
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+}

@@ -1,0 +1,35 @@
+{
+  "name": "danni-flaire",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "imports": {
+    "#shared/*": "./shared/*"
+  },
+  "scripts": {
+    "dev": "nuxt dev --host 0.0.0.0",
+    "build": "prisma generate && nuxt build",
+    "vercel-build": "prisma generate && prisma migrate deploy && node scripts/seed.js && nuxt build",
+    "preview": "nuxt preview --host 0.0.0.0",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node scripts/seed.js",
+    "admin:create": "node scripts/create-admin.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0",
+    "bcryptjs": "^3.0.2",
+    "gsap": "^3.13.0",
+    "nuxt": "^4.2.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "prisma": "^6.19.0",
+    "tailwindcss": "^4.1.17"
+  }
+}
