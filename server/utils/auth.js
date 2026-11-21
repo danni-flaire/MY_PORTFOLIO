@@ -5,7 +5,10 @@ const COOKIE = "df_session";
 const MAX_AGE = 60 * 60 * 24 * 14;
 
 function sessionSecret() {
-  const value = useRuntimeConfig().sessionSecret;
+  const value =
+    useRuntimeConfig().sessionSecret ||
+    process.env.NUXT_SESSION_SECRET ||
+    process.env.SESSION_SECRET;
   if (!value || value.length < 32) {
     throw createError({
       statusCode: 500,

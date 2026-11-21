@@ -7,8 +7,12 @@ import { isEmail, isHttpUrl } from "#shared/url.js";
 export function siteOrigin(seo) {
   const config = useRuntimeConfig();
   const canonical = String(seo?.canonicalUrl || "").replace(/\/$/, "");
-  const configured = String(config.public.siteUrl || "").replace(/\/$/, "");
-  return canonical || configured;
+  const configured = String(
+    config.public?.siteUrl ||
+    process.env.NUXT_PUBLIC_SITE_URL ||
+    ""
+  ).replace(/\/$/, "");
+  return canonical || configured || "https://danni-flaire.vercel.app";
 }
 
 export function absolute(origin, path) {
@@ -23,8 +27,18 @@ function safeToken(value) {
 export function verificationTokens(seo) {
   const config = useRuntimeConfig();
   return {
-    google: safeToken(seo?.googleVerification || config.googleSiteVerification),
-    bing: safeToken(seo?.bingVerification || config.bingSiteVerification),
+    google: safeToken(
+      seo?.googleVerification ||
+      config.googleSiteVerification ||
+      process.env.NUXT_GOOGLE_SITE_VERIFICATION ||
+      process.env.GOOGLE_SITE_VERIFICATION
+    ),
+    bing: safeToken(
+      seo?.bingVerification ||
+      config.bingSiteVerification ||
+      process.env.NUXT_BING_SITE_VERIFICATION ||
+      process.env.BING_SITE_VERIFICATION
+    ),
   };
 }
 
