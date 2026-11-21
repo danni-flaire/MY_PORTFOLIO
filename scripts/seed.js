@@ -85,7 +85,6 @@ async function main() {
   console.log(`SEO settings ready: ${seo.canonicalUrl}`);
   console.log("Database seed completed successfully.");
 }
-}
 
 main()
   .catch((e) => {
