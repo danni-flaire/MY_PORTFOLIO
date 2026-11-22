@@ -61,119 +61,96 @@ async function confirmDelete(id, name) {
 </script>
 
 <template>
-  <div class="space-y-8">
-    <div
-      class="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-8"
-    >
+  <div style="display: flex; flex-direction: column; gap: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; border-bottom: 1px solid var(--border-dim); padding-bottom: 1.5rem;">
       <div>
-        <p class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Management
-        </p>
-        <h1
-          class="mt-2 font-serif text-4xl tracking-tight text-white md:text-5xl"
-        >
+        <p class="label" style="opacity: 0.5;">Catalog Management</p>
+        <h1 style="font-size: 2.25rem; font-weight: 500; letter-spacing: -0.02em; margin-top: 0.35rem;">
           Projects
         </h1>
-        <p class="mt-2 text-mute">
-          Create, edit, feature, and control public visibility of all case
-          studies.
+        <p style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.6;">
+          Create, edit, feature, and control public visibility of all engineering projects.
         </p>
       </div>
-      <NuxtLink to="/admin/projects/new" class="btn"> + New Project </NuxtLink>
+      <NuxtLink to="/admin/projects/new" class="btn">
+        + New Project
+      </NuxtLink>
     </div>
 
-    <div
-      v-if="!projects.length"
-      class="border border-line bg-panel p-12 text-center"
-    >
-      <p class="text-mute">No projects found in database.</p>
-      <NuxtLink to="/admin/projects/new" class="btn mt-4 inline-block"
-        >Create the first project</NuxtLink
-      >
+    <div v-if="!projects.length" style="border: 1px solid var(--border-dim); padding: 3rem; text-align: center;">
+      <p style="opacity: 0.6;">No projects found in database.</p>
+      <NuxtLink to="/admin/projects/new" class="btn" style="margin-top: 1rem;">Create the first project</NuxtLink>
     </div>
 
-    <div v-else class="overflow-x-auto border border-line">
-      <table class="w-full text-left font-sans text-sm">
-        <thead
-          class="border-b border-line bg-panel font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute"
-        >
+    <div v-else style="border: 1px solid var(--border-dim); overflow-x: auto;">
+      <table class="admin-table">
+        <thead>
           <tr>
-            <th class="px-5 py-4">Name & Slug</th>
-            <th class="px-5 py-4">Status</th>
-            <th class="px-5 py-4">Visibility</th>
-            <th class="px-5 py-4">Featured</th>
-            <th class="px-5 py-4">Updated</th>
-            <th class="px-5 py-4 text-right">Actions</th>
+            <th>Name &amp; Slug</th>
+            <th>Status</th>
+            <th>Visibility</th>
+            <th>Featured</th>
+            <th>Updated</th>
+            <th style="text-align: right;">Actions</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-line">
-          <tr v-for="p in projects" :key="p.id" class="hover:bg-[#0a0a0a]">
-            <td class="px-5 py-4">
-              <NuxtLink
-                :to="`/admin/projects/${p.id}`"
-                class="font-medium text-white hover:underline"
-              >
+        <tbody>
+          <tr v-for="p in projects" :key="p.id">
+            <td>
+              <NuxtLink :to="`/admin/projects/${p.id}`" class="link" style="font-weight: 500;">
                 {{ p.name }}
               </NuxtLink>
-              <p class="font-mono text-xs text-mute">/projects/{{ p.slug }}</p>
+              <p style="font-family: var(--font-mono); font-size: 0.6875rem; opacity: 0.5; margin-top: 0.2rem;">
+                /projects/{{ p.slug }}
+              </p>
             </td>
-            <td class="px-5 py-4 font-mono text-xs text-zinc-300">
+            <td style="font-family: var(--font-mono); font-size: 0.75rem;">
+              <span class="status-dot" :class="{ 'status-dot--hollow': p.status !== 'COMPLETED' }" style="margin-right: 0.35rem;"></span>
               {{ statusLabel(p.status) }}
             </td>
-            <td class="px-5 py-4">
+            <td>
               <button
                 type="button"
-                class="font-mono text-xs uppercase tracking-[0.12em]"
-                :class="
-                  p.published
-                    ? 'text-white underline'
-                    : 'text-mute hover:text-white'
-                "
+                class="badge"
+                :style="{ opacity: p.published ? 1 : 0.4 }"
                 :disabled="pending"
                 @click="togglePublish(p)"
               >
                 {{ p.published ? "Published" : "Draft" }}
               </button>
             </td>
-            <td class="px-5 py-4">
+            <td>
               <button
                 type="button"
-                class="font-mono text-xs uppercase tracking-[0.12em]"
-                :class="
-                  p.featured
-                    ? 'text-white underline'
-                    : 'text-mute hover:text-white'
-                "
+                class="badge"
+                :style="{ opacity: p.featured ? 1 : 0.4 }"
                 :disabled="pending"
                 @click="toggleFeatured(p)"
               >
-                {{ p.featured ? "★ Featured" : "Standard" }}
+                {{ p.featured ? "Featured" : "Standard" }}
               </button>
             </td>
-            <td class="px-5 py-4 font-mono text-xs text-mute">
+            <td style="font-family: var(--font-mono); font-size: 0.75rem; opacity: 0.6;">
               {{ formatDate(p.updatedAt) }}
             </td>
-            <td class="px-5 py-4 text-right">
-              <div
-                class="flex items-center justify-end gap-3 font-mono text-xs"
-              >
-                <a
+            <td style="text-align: right; font-family: var(--font-mono); font-size: 0.75rem;">
+              <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem;">
+                <NuxtLink
                   v-if="p.published"
-                  :href="`/projects/${p.slug}`"
+                  :to="`/projects/${p.slug}`"
                   target="_blank"
-                  class="link text-mute hover:text-white"
+                  class="link"
+                  style="opacity: 0.6;"
                 >
                   View ↗
-                </a>
-                <NuxtLink
-                  :to="`/admin/projects/${p.id}`"
-                  class="link text-white"
-                >
+                </NuxtLink>
+                <NuxtLink :to="`/admin/projects/${p.id}`" class="link">
                   Edit
                 </NuxtLink>
                 <button
                   type="button"
-                  class="link text-zinc-400 hover:text-white"
+                  class="link"
+                  style="opacity: 0.6;"
                   :disabled="deletingId === p.id"
                   @click="confirmDelete(p.id, p.name)"
                 >

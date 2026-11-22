@@ -18,25 +18,44 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <p v-if="!groups.length" class="text-mute">Tools will appear here once they are added.</p>
-  <div v-else class="space-y-14">
+  <div v-if="!groups.length" style="padding: 2rem 0; opacity: 0.5; font-family: var(--font-mono); font-size: 0.8125rem;">
+    Tools catalog will be populated shortly.
+  </div>
+  <div v-else style="display: flex; flex-direction: column; gap: 3.5rem;">
     <section v-for="group in groups" :key="group.category">
-      <h3 class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-mute">{{ group.category }}</h3>
-      <ul class="mt-5 divide-y divide-line border-y border-line">
-        <li v-for="tool in group.tools" :key="tool.id" class="grid gap-3 py-5 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_auto] md:items-baseline md:gap-8">
-          <h4 class="font-serif text-2xl tracking-tight">
-            <a class="link" :href="tool.websiteUrl" target="_blank" rel="noopener noreferrer">{{ tool.name }}</a>
-          </h4>
-          <p class="text-mute">{{ tool.description }}</p>
-          <a
-            v-if="tool.docsUrl"
-            class="link text-sm"
-            :href="tool.docsUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Documentation</a>
-        </li>
-      </ul>
+      <div style="border-bottom: 1px solid var(--border-dim); padding-bottom: 0.75rem; margin-bottom: 1rem;">
+        <h3 class="label" style="opacity: 0.5;">
+          {{ group.category }}
+        </h3>
+      </div>
+      <div>
+        <article
+          v-for="tool in group.tools"
+          :key="tool.id"
+          class="tool-row"
+        >
+          <div class="tool-row__name">
+            <a :href="tool.websiteUrl" target="_blank" rel="noopener noreferrer" class="link">
+              {{ tool.name }} ↗
+            </a>
+          </div>
+          <p class="tool-row__desc">
+            {{ tool.description }}
+          </p>
+          <div style="font-family: var(--font-mono); font-size: 0.6875rem;">
+            <a
+              v-if="tool.docsUrl"
+              :href="tool.docsUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link"
+              style="opacity: 0.6;"
+            >
+              Docs ↗
+            </a>
+          </div>
+        </article>
+      </div>
     </section>
   </div>
 </template>

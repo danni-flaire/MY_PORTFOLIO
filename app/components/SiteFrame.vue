@@ -1,15 +1,15 @@
 <script setup>
-defineProps({
+const props = defineProps({
   name: { type: String, default: "Danni Flaire" },
 });
 </script>
 
 <template>
-  <div class="min-h-screen">
-    <SiteHeader :name="name" />
+  <div style="min-height: 100vh;">
+    <SiteHeader :name="props.name" />
     <main id="content">
       <slot />
     </main>
-    <SiteFooter :name="name" />
+    <SiteFooter :name="props.name" />
   </div>
 </template>

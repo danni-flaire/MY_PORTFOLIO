@@ -1,0 +1,78 @@
+{
+  "exportedAt": "2026-11-22T18:48:57.018Z",
+  "profile": {
+    "id": "default",
+    "displayName": "Danni Flaire",
+    "professionalTitle": "Software Engineer · AI/ML Engineer",
+    "shortBio": "Software Engineer and AI/ML Engineer focused on high-throughput distributed systems, modern interface architecture, and applied machine learning models.",
+    "about": "I am Danni Flaire, a software engineer and AI/ML practitioner working at the intersection of robust backend infrastructure, intelligent systems, and ultra-refined user interfaces.\n\nMy engineering philosophy is rooted in restraint, performance, and deterministic behavior. I build systems where every abstraction is justified, every query is predictable, and every millisecond counts—from distributed training pipelines and low-latency inference endpoints to minimal, server-rendered web applications.\n\nI treat software development as an exact craft: zero visual noise, clean monochromatic design, resilient database models, and meticulous attention to accessibility, technical SEO, and developer ergonomics.",
+    "githubUrl": "https://github.com/danni-flaire",
+    "linkedinUrl": "",
+    "email": "akinlabidaniel2009@gmail.com",
+    "available": true,
+    "availabilityLabel": "Available for engineering roles & select contracts",
+    "createdAt": "2026-11-21T11:44:01.258Z",
+    "updatedAt": "2026-11-21T17:19:18.964Z"
+  },
+  "seo": {
+    "id": "default",
+    "homeTitle": "Danni Flaire — AI Engineer",
+    "homeDescription": "Personal developer portfolio of Danni Flaire. AI Engineer and Software  Engineer building high-performance AI solutions",
+    "ogTitle": "Danni Flaire —  AI Engineer",
+    "ogDescription": "Personal developer portfolio of Danni Flaire. AI Engineer and Software  Engineer building high-performance AI solutions",
+    "canonicalUrl": "https://danni-flaire.vercel.app",
+    "indexable": true,
+    "googleVerification": "a6ec85b552cbf948",
+    "bingVerification": "",
+    "createdAt": "2026-11-21T11:44:01.793Z",
+    "updatedAt": "2026-11-21T17:21:30.952Z"
+  },
+  "projects": [
+    {
+      "id": "cmwqoji0p0001jt08ujmdqpaz",
+      "name": "Meeting Action Summarizer",
+      "slug": "meeting-action-summarizer",
+      "shortDescription": "Turn unstructured meeting transcripts into deterministic JSON  with AI",
+      "detailedDescription": "Technical Specification\nA production-grade pipeline structured around strict schema validation and ultra-fast Groq hardware acceleration.\n\nInference Engine\nQwen (qwen/qwen3.8-27b) via Groq API\nOperates in Strict JSON Mode (`response_format: {\"type\": \"json_object\"}`) on Groq LPUs with a 2,048 token limit (`max_completion_tokens: 2048`).\n\nValidation Layer\nPydantic v2 Schema Enforcement\nStrict typing via MeetingInput and MeetingOutput data contracts.\n\nBackend Framework\nFastAPI asynchronous REST endpoint\nHigh-concurrency ASGI pipeline running on Uvicorn with auto-generated OpenAPI documentation.\n\nLatency Target\nSub-second extraction for standard 1,500-word transcripts\nEngineered for real-time executive summaries with zero queuing overhead.\n\nClient Architecture\nVue 3 Composition API + Tailwind CSS\nZero external UI component bloat. Clean reactive state management and native Fetch API streaming.",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "VUEJS",
+        "JavaScript"
+      ],
+      "status": "COMPLETED",
+      "liveUrl": "https://meeting-action-summarizer.vercel.app/",
+      "githubUrl": "https://github.com/danni-flaire/Meeting-Action-Summarizer",
+      "seoTitle": "Meeting-Action-Summarizer",
+      "seoDescription": "Turn unstructured meeting transcripts into deterministic JSON",
+      "featured": true,
+      "published": true,
+      "createdAt": "2026-11-21T17:26:26.041Z",
+      "updatedAt": "2026-11-21T17:27:54.810Z"
+    }
+  ],
+  "tools": [
+    {
+      "id": "cmwqofofc0000jt08rn9o68ay",
+      "name": "Fastapi",
+      "description": "Used to build and deploy AI applications and backend",
+      "category": "AI & Backend",
+      "websiteUrl": "https://fastapi.tiangolo.com/",
+      "docsUrl": "",
+      "displayOrder": 0,
+      "createdAt": "2026-11-21T17:23:27.720Z",
+      "updatedAt": "2026-11-21T17:23:27.720Z"
+    },
+    {
+      "id": "cmwqokz9h0002jt08hyrh6ktd",
+      "name": "VUE JS",
+      "description": "Used for Optimized Client Side Interfaces",
+      "category": "AI & Backend",
+      "websiteUrl": "https://vuejs.org/",
+      "docsUrl": "",
+      "displayOrder": 1,
+      "createdAt": "2026-11-21T17:27:35.045Z",
+      "updatedAt": "2026-11-21T17:27:35.045Z"
+    }
+  ]
+}

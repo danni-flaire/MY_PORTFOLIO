@@ -3,10 +3,10 @@ useSeoMeta({ robots: "noindex, nofollow" });
 </script>
 
 <template>
-  <div class="min-h-screen md:grid md:grid-cols-[13.5rem_minmax(0,1fr)]">
+  <div class="admin-layout">
     <AdminNav />
-    <div class="min-w-0 px-5 py-8 md:px-10 md:py-12">
+    <main class="admin-main">
       <slot />
-    </div>
+    </main>
   </div>
 </template>

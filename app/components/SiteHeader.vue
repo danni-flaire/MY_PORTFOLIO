@@ -1,4 +1,6 @@
 <script setup>
+import { PhGithubLogo, PhLinkedinLogo, PhEnvelope, PhList, PhX } from "@phosphor-icons/vue";
+
 const props = defineProps({
   name: { type: String, default: "Danni Flaire" },
 });
@@ -9,9 +11,9 @@ const scrolled = ref(false);
 
 const links = [
   { href: "/projects", label: "Projects" },
-  { href: "/#tools", label: "Tools" },
-  { href: "/#about", label: "About" },
-  { href: "/#contact", label: "Contact" },
+  { href: "/tools", label: "Tools" },
+  { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
 ];
 
 function close() {
@@ -22,15 +24,15 @@ function onScroll() {
   scrolled.value = window.scrollY > 8;
 }
 
-function onKey(event) {
-  if (event.key === "Escape") close();
+function onKey(e) {
+  if (e.key === "Escape") close();
 }
 
 watch(() => route.fullPath, close);
 
-watch(open, (value) => {
+watch(open, (val) => {
   if (!import.meta.client) return;
-  document.body.style.overflow = value ? "hidden" : "";
+  document.body.style.overflow = val ? "hidden" : "";
 });
 
 onMounted(() => {
@@ -44,20 +46,42 @@ onBeforeUnmount(() => {
   window.removeEventListener("keydown", onKey);
   document.body.style.overflow = "";
 });
+
+/* GSAP mobile menu animation */
+const mobileNavRef = ref(null);
+
+watch(open, async (val) => {
+  if (!import.meta.client) return;
+  await nextTick();
+  if (!val || !mobileNavRef.value) return;
+  if (document.documentElement.classList.contains("reduce")) return;
+  const { $gsap } = useNuxtApp();
+  if (!$gsap) return;
+  const items = mobileNavRef.value.querySelectorAll(".mobile-nav__link");
+  $gsap.fromTo(items,
+    { opacity: 0, y: 30 },
+    { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" }
+  );
+});
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 bg-black" :class="scrolled ? 'border-b border-line' : ''">
-    <a class="skip" href="#content">Skip to content</a>
-    <div class="mx-auto flex h-16 max-w-[72rem] items-center justify-between px-5 md:px-8">
-      <NuxtLink class="font-serif text-xl tracking-tight" to="/" @click="close">{{ props.name }}</NuxtLink>
-      <nav class="hidden items-center gap-7 text-sm md:flex" aria-label="Primary">
-        <NuxtLink v-for="link in links" :key="link.href" class="link text-mute hover:text-white" :to="link.href">
+  <header class="site-nav" :class="{ 'site-nav--scrolled': scrolled }">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="site-nav__inner">
+      <NuxtLink class="site-nav__logo" to="/" @click="close">{{ props.name }}</NuxtLink>
+      <nav class="site-nav__links" aria-label="Primary">
+        <NuxtLink
+          v-for="link in links"
+          :key="link.href"
+          class="site-nav__link"
+          :to="link.href"
+        >
           {{ link.label }}
         </NuxtLink>
       </nav>
       <button
-        class="font-mono text-[0.68rem] uppercase tracking-[0.14em] md:hidden"
+        class="site-nav__toggle"
         type="button"
         :aria-expanded="open"
         aria-controls="mobile-nav"
@@ -66,12 +90,18 @@ onBeforeUnmount(() => {
         {{ open ? "Close" : "Menu" }}
       </button>
     </div>
-    <div v-if="open" id="mobile-nav" class="fixed inset-0 z-30 bg-black pt-24 md:hidden">
-      <nav class="flex flex-col gap-6 px-6" aria-label="Mobile">
+
+    <div
+      v-if="open"
+      id="mobile-nav"
+      ref="mobileNavRef"
+      class="mobile-nav"
+    >
+      <nav aria-label="Mobile">
         <NuxtLink
           v-for="link in links"
           :key="link.href"
-          class="font-serif text-5xl tracking-tight"
+          class="mobile-nav__link"
           :to="link.href"
           @click="close"
         >

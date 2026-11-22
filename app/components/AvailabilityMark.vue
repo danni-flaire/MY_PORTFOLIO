@@ -6,12 +6,12 @@ defineProps({
 </script>
 
 <template>
-  <p class="inline-flex items-center gap-3 font-mono text-[0.72rem] uppercase tracking-[0.14em]">
+  <p class="label" style="display: inline-flex; align-items: center; gap: 0.5rem;">
     <span
-      class="inline-block h-1.5 w-1.5 rounded-full"
-      :class="available ? 'bg-white' : 'border border-white bg-transparent'"
+      class="status-dot"
+      :class="{ 'status-dot--hollow': !available }"
       aria-hidden="true"
-    />
+    ></span>
     <span>{{ label }}</span>
   </p>
 </template>

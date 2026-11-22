@@ -11,6 +11,7 @@ import {
   parseProfile,
   parseSeo,
 } from "../server/utils/validators.js";
+import { sitemapEntries } from "../server/utils/seo.js";
 
 test("slugify generates clean URL-safe slugs", () => {
   assert.equal(
@@ -64,6 +65,25 @@ test("sitemapXml builds valid XML envelope", () => {
     xml,
     /<loc>https:\/\/danni-flaire\.vercel\.app\/projects\/aetheria-inference-engine<\/loc>/,
   );
+});
+
+test("sitemapEntries includes all core routes and published projects", () => {
+  const profile = { updatedAt: new Date("2026-11-21T12:00:00.000Z") };
+  const seo = { updatedAt: new Date("2026-11-21T12:00:00.000Z") };
+  const projects = [
+    { slug: "meeting-action-summarizer", updatedAt: new Date("2026-11-21T12:00:00.000Z") }
+  ];
+  const origin = "https://danni-flaire.vercel.app";
+
+  const entries = sitemapEntries({ profile, seo, projects, origin });
+  const urls = entries.map((e) => e.loc);
+
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/projects"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/tools"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/about"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/contact"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/projects/meeting-action-summarizer"));
 });
 
 test("escapeXml sanitizes dangerous characters", () => {
@@ -154,5 +174,5 @@ test("parseSeo validates URLs and canonical structure", () => {
     indexable: true,
   });
   assert.equal(valid.ok, true);
-  assert.equal(valid.data.canonicalUrl, "https://danni-flaire.vercel.app"); // Strips trailing slash
+  assert.equal(valid.data.canonicalUrl, "https://danni-flaire.vercel.app");
 });

@@ -7,18 +7,18 @@ if (!data.value?.profile) {
   throw createError({ statusCode: 500, statusMessage: "Profile not found." });
 }
 
-const profile = data.value.profile;
+const profile = computed(() => data.value?.profile || {});
 
 const form = reactive({
-  displayName: profile.displayName || "",
-  professionalTitle: profile.professionalTitle || "",
-  shortBio: profile.shortBio || "",
-  about: profile.about || "",
-  githubUrl: profile.githubUrl || "",
-  linkedinUrl: profile.linkedinUrl || "",
-  email: profile.email || "",
-  available: Boolean(profile.available),
-  availabilityLabel: profile.availabilityLabel || "Available for selected work",
+  displayName: profile.value.displayName || "",
+  professionalTitle: profile.value.professionalTitle || "",
+  shortBio: profile.value.shortBio || "",
+  about: profile.value.about || "",
+  githubUrl: profile.value.githubUrl || "",
+  linkedinUrl: profile.value.linkedinUrl || "",
+  email: profile.value.email || "",
+  available: Boolean(profile.value.available),
+  availabilityLabel: profile.value.availabilityLabel || "Available for selected work",
 });
 
 const pwForm = reactive({
@@ -47,7 +47,7 @@ async function saveProfile() {
       body: form,
     });
     successMsg.value =
-      "Profile updated successfully. Changes are live on the public site.";
+      "Profile attributes updated. Live across public pages.";
     await refresh();
   } catch (err) {
     const d = err?.data || {};
@@ -69,12 +69,12 @@ async function changePassword() {
       method: "POST",
       body: pwForm,
     });
-    pwSuccess.value = "Password updated successfully.";
+    pwSuccess.value = "Password successfully updated.";
     pwForm.currentPassword = "";
     pwForm.newPassword = "";
   } catch (err) {
     const d = err?.data || {};
-    pwError.value = d.statusMessage || "Failed to update password.";
+    pwError.value = d.statusMessage || "Failed to change password.";
     pwFields.value = d.data?.fields || d.fields || {};
   } finally {
     pwPending.value = false;
@@ -83,340 +83,240 @@ async function changePassword() {
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-12">
-    <div class="border-b border-line pb-8">
-      <p class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-        Settings
-      </p>
-      <h1
-        class="mt-2 font-serif text-4xl tracking-tight text-white md:text-5xl"
-      >
-        Profile & Contact
+  <div style="max-width: 52rem; display: flex; flex-direction: column; gap: 3rem;">
+    <!-- Header -->
+    <header style="border-bottom: 1px solid var(--border-dim); padding-bottom: 1.5rem;">
+      <p class="label" style="opacity: 0.5;">System Identity</p>
+      <h1 style="font-size: 2.25rem; font-weight: 500; letter-spacing: -0.02em; margin-top: 0.35rem;">
+        Profile Settings
       </h1>
-      <p class="mt-2 text-mute">
-        Edit biographical content, availability indicator, and dynamic contact
-        links (GitHub, LinkedIn, Gmail).
+      <p style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.6;">
+        Manage public biography, technical positioning, contact endpoints, availability, and security credentials.
       </p>
+    </header>
+
+    <!-- Feedback Alerts -->
+    <div
+      v-if="successMsg"
+      style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;"
+      role="status"
+    >
+      {{ successMsg }}
     </div>
 
-    <!-- PROFILE FORM -->
-    <form class="space-y-8" @submit.prevent="saveProfile">
-      <div
-        v-if="successMsg"
-        class="border border-line bg-panel p-4 font-mono text-xs text-white"
-        role="status"
-      >
-        {{ successMsg }}
-      </div>
-      <div
-        v-if="errorMsg"
-        class="border border-line bg-panel p-4 font-mono text-xs text-zinc-300"
-        role="alert"
-      >
-        {{ errorMsg }}
-      </div>
+    <div
+      v-if="errorMsg"
+      style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;"
+      role="alert"
+    >
+      {{ errorMsg }}
+    </div>
 
-      <div class="space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Identity & Title
-        </h2>
+    <!-- Profile Form -->
+    <form style="display: flex; flex-direction: column; gap: 2rem;" @submit.prevent="saveProfile">
+      <!-- Section 1: Names & Identity -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <h2 class="label" style="opacity: 0.5;">01 / Identity &amp; Titles</h2>
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid-2">
           <div>
-            <label
-              class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-              for="displayName"
-            >
-              Display Name *
-            </label>
+            <label class="field-label" for="displayName">Display Name</label>
             <input
               id="displayName"
               v-model="form.displayName"
               type="text"
               required
-              class="field mt-2"
+              class="field"
               :aria-invalid="Boolean(fields.displayName)"
             />
-            <p
-              v-if="fields.displayName"
-              class="mt-1 font-mono text-xs text-zinc-400"
-            >
-              {{ fields.displayName }}
-            </p>
+            <p v-if="fields.displayName" class="field-error">{{ fields.displayName }}</p>
           </div>
 
           <div>
-            <label
-              class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-              for="professionalTitle"
-            >
-              Professional Title *
-            </label>
+            <label class="field-label" for="professionalTitle">Professional Title</label>
             <input
               id="professionalTitle"
               v-model="form.professionalTitle"
               type="text"
               required
-              class="field mt-2"
+              class="field"
+              placeholder="e.g. Software Engineer · AI/ML Engineer"
               :aria-invalid="Boolean(fields.professionalTitle)"
             />
-            <p
-              v-if="fields.professionalTitle"
-              class="mt-1 font-mono text-xs text-zinc-400"
-            >
-              {{ fields.professionalTitle }}
-            </p>
+            <p v-if="fields.professionalTitle" class="field-error">{{ fields.professionalTitle }}</p>
           </div>
         </div>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="shortBio"
-          >
-            Hero Summary (Short Bio) *
-          </label>
+          <label class="field-label" for="shortBio">Short Introduction (Hero Summary)</label>
           <textarea
             id="shortBio"
             v-model="form.shortBio"
             rows="3"
             required
-            class="field mt-2"
+            class="field field-textarea"
             :aria-invalid="Boolean(fields.shortBio)"
-          />
-          <p
-            v-if="fields.shortBio"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ fields.shortBio }}
-          </p>
+          ></textarea>
+          <p v-if="fields.shortBio" class="field-error">{{ fields.shortBio }}</p>
         </div>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="about"
-          >
-            About Section Body *
-          </label>
+          <label class="field-label" for="about">About &amp; Engineering Philosophy</label>
           <textarea
             id="about"
             v-model="form.about"
-            rows="6"
+            rows="10"
             required
-            class="field mt-2"
+            class="field field-textarea"
             :aria-invalid="Boolean(fields.about)"
-          />
-          <p v-if="fields.about" class="mt-1 font-mono text-xs text-zinc-400">
-            {{ fields.about }}
-          </p>
-          <p class="mt-1 font-mono text-xs text-mute">
-            Separate paragraphs with blank lines.
-          </p>
+          ></textarea>
+          <p v-if="fields.about" class="field-error">{{ fields.about }}</p>
         </div>
-      </div>
+      </section>
 
-      <!-- AVAILABILITY -->
-      <div class="border-t border-line pt-8 space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Availability Status
-        </h2>
+      <!-- Section 2: Availability & Status -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
+        <h2 class="label" style="opacity: 0.5;">02 / Availability &amp; Live Status</h2>
 
-        <div class="flex items-center gap-3">
-          <input
-            id="available"
-            v-model="form.available"
-            type="checkbox"
-            class="h-4 w-4 bg-black border-line"
-          />
-          <label for="available" class="text-sm text-white"
-            >Currently available for new work/contracts</label
-          >
+        <div class="grid-2" style="align-items: center;">
+          <div>
+            <label class="field-label" for="availabilityLabel">Current Status Message / Availability Label</label>
+            <input
+              id="availabilityLabel"
+              v-model="form.availabilityLabel"
+              type="text"
+              required
+              class="field"
+              placeholder="e.g. Available for select engineering roles"
+              :aria-invalid="Boolean(fields.availabilityLabel)"
+            />
+            <p v-if="fields.availabilityLabel" class="field-error">{{ fields.availabilityLabel }}</p>
+          </div>
+
+          <div style="padding-top: 1.25rem;">
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                v-model="form.available"
+              />
+              <span class="label">Available for Work (Active Indicator)</span>
+            </label>
+          </div>
         </div>
+      </section>
+
+      <!-- Section 3: Contact Endpoints -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
+        <h2 class="label" style="opacity: 0.5;">03 / Contact &amp; Network Endpoints</h2>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="availabilityLabel"
-          >
-            Availability Status Label *
-          </label>
-          <input
-            id="availabilityLabel"
-            v-model="form.availabilityLabel"
-            type="text"
-            required
-            class="field mt-2"
-            :aria-invalid="Boolean(fields.availabilityLabel)"
-          />
-          <p
-            v-if="fields.availabilityLabel"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ fields.availabilityLabel }}
-          </p>
-        </div>
-      </div>
-
-      <!-- CONTACT LINKS -->
-      <div class="border-t border-line pt-8 space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Dynamic Contact Endpoints
-        </h2>
-
-        <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="email"
-          >
-            Gmail / Contact Email *
-          </label>
+          <label class="field-label" for="email">Gmail / Direct Contact Address</label>
           <input
             id="email"
             v-model="form.email"
             type="email"
             required
-            placeholder="danniflaire2009@gmail.com"
-            class="field mt-2"
+            class="field"
+            placeholder="name@gmail.com"
             :aria-invalid="Boolean(fields.email)"
           />
-          <p v-if="fields.email" class="mt-1 font-mono text-xs text-zinc-400">
-            {{ fields.email }}
-          </p>
+          <p v-if="fields.email" class="field-error">{{ fields.email }}</p>
         </div>
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid-2">
           <div>
-            <label
-              class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-              for="githubUrl"
-            >
-              GitHub Profile URL
-            </label>
+            <label class="field-label" for="githubUrl">GitHub Profile URL</label>
             <input
               id="githubUrl"
               v-model="form.githubUrl"
               type="url"
+              class="field"
               placeholder="https://github.com/..."
-              class="field mt-2"
               :aria-invalid="Boolean(fields.githubUrl)"
             />
-            <p
-              v-if="fields.githubUrl"
-              class="mt-1 font-mono text-xs text-zinc-400"
-            >
-              {{ fields.githubUrl }}
-            </p>
+            <p v-if="fields.githubUrl" class="field-error">{{ fields.githubUrl }}</p>
           </div>
 
           <div>
-            <label
-              class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-              for="linkedinUrl"
-            >
-              LinkedIn Profile URL
-            </label>
+            <label class="field-label" for="linkedinUrl">LinkedIn Profile URL</label>
             <input
               id="linkedinUrl"
               v-model="form.linkedinUrl"
               type="url"
+              class="field"
               placeholder="https://linkedin.com/in/..."
-              class="field mt-2"
               :aria-invalid="Boolean(fields.linkedinUrl)"
             />
-            <p
-              v-if="fields.linkedinUrl"
-              class="mt-1 font-mono text-xs text-zinc-400"
-            >
-              {{ fields.linkedinUrl }}
-            </p>
+            <p v-if="fields.linkedinUrl" class="field-error">{{ fields.linkedinUrl }}</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="border-t border-line pt-8">
+      <!-- Save Profile Button -->
+      <div style="border-top: 1px solid var(--border-dim); padding-top: 1.5rem;">
         <button type="submit" class="btn" :disabled="pending">
-          {{ pending ? "Saving..." : "Save Profile Settings" }}
+          {{ pending ? "Saving Attributes..." : "Update Profile Settings" }}
         </button>
       </div>
     </form>
 
-    <!-- ADMIN PASSWORD CHANGE -->
-    <div class="border-t border-line pt-12">
-      <h2 class="font-serif text-2xl text-white">Security & Password</h2>
-      <p class="mt-2 text-sm text-mute">
-        Change password for the administrative account.
+    <!-- Section 4: Security / Admin Password Reset -->
+    <section style="border-top: 1px solid var(--border-dim); padding-top: 3rem;">
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 0.5rem;">04 / Security &amp; Credentials</h2>
+      <p style="font-size: 0.875rem; opacity: 0.6; margin-bottom: 1.5rem;">
+        Change admin authentication credentials. Requires current active password.
       </p>
 
-      <form class="mt-6 max-w-md space-y-6" @submit.prevent="changePassword">
-        <div
-          v-if="pwSuccess"
-          class="border border-line bg-panel p-4 font-mono text-xs text-white"
-          role="status"
-        >
-          {{ pwSuccess }}
-        </div>
-        <div
-          v-if="pwError"
-          class="border border-line bg-panel p-4 font-mono text-xs text-zinc-300"
-          role="alert"
-        >
-          {{ pwError }}
-        </div>
+      <div
+        v-if="pwSuccess"
+        style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; margin-bottom: 1rem;"
+        role="status"
+      >
+        {{ pwSuccess }}
+      </div>
 
+      <div
+        v-if="pwError"
+        style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; margin-bottom: 1rem;"
+        role="alert"
+      >
+        {{ pwError }}
+      </div>
+
+      <form style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 28rem;" @submit.prevent="changePassword">
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="currentPassword"
-          >
-            Current Password
-          </label>
+          <label class="field-label" for="currentPassword">Current Password</label>
           <input
             id="currentPassword"
             v-model="pwForm.currentPassword"
             type="password"
             required
-            class="field mt-2"
+            class="field"
             :aria-invalid="Boolean(pwFields.currentPassword)"
           />
-          <p
-            v-if="pwFields.currentPassword"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ pwFields.currentPassword }}
-          </p>
+          <p v-if="pwFields.currentPassword" class="field-error">{{ pwFields.currentPassword }}</p>
         </div>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="newPassword"
-          >
-            New Password (min 8 chars)
-          </label>
+          <label class="field-label" for="newPassword">New Password (min 8 chars)</label>
           <input
             id="newPassword"
             v-model="pwForm.newPassword"
             type="password"
             required
             minlength="8"
-            class="field mt-2"
+            class="field"
             :aria-invalid="Boolean(pwFields.newPassword)"
           />
-          <p
-            v-if="pwFields.newPassword"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ pwFields.newPassword }}
-          </p>
+          <p v-if="pwFields.newPassword" class="field-error">{{ pwFields.newPassword }}</p>
         </div>
 
         <div>
-          <button type="submit" class="btn-quiet btn" :disabled="pwPending">
+          <button type="submit" class="btn btn-outline" :disabled="pwPending">
             {{ pwPending ? "Updating..." : "Update Password" }}
           </button>
         </div>
       </form>
-    </div>
+    </section>
   </div>
 </template>

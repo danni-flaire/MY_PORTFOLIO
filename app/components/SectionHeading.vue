@@ -7,8 +7,12 @@ defineProps({
 </script>
 
 <template>
-  <div class="mb-12 flex items-end justify-between gap-6">
-    <h2 :id="id" class="font-serif text-4xl tracking-tight md:text-6xl">{{ title }}</h2>
-    <p class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-mute">{{ index }}</p>
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-dim); padding-bottom: 1.25rem;">
+    <div>
+      <p class="label" style="opacity: 0.5; margin-bottom: 0.35rem;">{{ index }}</p>
+      <h2 :id="id" style="font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 500; letter-spacing: -0.025em; line-height: 1.1;">
+        {{ title }}
+      </h2>
+    </div>
   </div>
 </template>

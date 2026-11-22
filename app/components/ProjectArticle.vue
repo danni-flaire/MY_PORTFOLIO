@@ -9,56 +9,120 @@ defineProps({
 </script>
 
 <template>
-  <article class="mx-auto max-w-[72rem] px-5 pb-24 pt-12 md:px-8 md:pt-20">
-    <nav class="text-sm text-mute" aria-label="Breadcrumb">
-      <NuxtLink class="link" to="/">Home</NuxtLink>
-      <span aria-hidden="true"> / </span>
-      <NuxtLink class="link" to="/projects">Projects</NuxtLink>
-      <span aria-hidden="true"> / </span>
-      <span class="text-white">{{ project.name }}</span>
+  <article class="container project-detail">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <NuxtLink to="/" class="link">Home</NuxtLink>
+      <span aria-hidden="true">/</span>
+      <NuxtLink to="/projects" class="link">Projects</NuxtLink>
+      <span aria-hidden="true">/</span>
+      <span class="breadcrumb__current">{{ project.name }}</span>
     </nav>
-    <header class="mt-10 max-w-4xl" data-reveal>
-      <p class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-mute">{{ project.statusLabel }}</p>
-      <h1 class="mt-4 font-serif text-5xl leading-[0.95] tracking-tight md:text-7xl">{{ project.name }}</h1>
-      <p class="mt-6 max-w-2xl text-lg text-mute">{{ project.shortDescription }}</p>
+
+    <!-- Header -->
+    <header style="margin-top: 2.5rem; max-width: 50rem;" data-reveal>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+        <span class="badge">{{ project.statusLabel }}</span>
+        <span v-if="project.featured" class="badge">Featured</span>
+      </div>
+      <h1 style="font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.05;">
+        {{ project.name }}
+      </h1>
+      <p style="margin-top: 1.5rem; font-size: 1.125rem; line-height: 1.6; opacity: 0.7; max-width: 44rem;">
+        {{ project.shortDescription }}
+      </p>
     </header>
-    <dl class="mt-10 grid gap-6 border-y border-line py-6 text-sm md:grid-cols-3" data-reveal>
+
+    <!-- Compact Project Info Panel -->
+    <dl class="project-info-panel" data-reveal>
       <div>
-        <dt class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute">Status</dt>
-        <dd class="mt-2">{{ project.statusLabel }}</dd>
+        <dt>Status</dt>
+        <dd style="display: flex; align-items: center; gap: 0.5rem;">
+          <span
+            class="status-dot"
+            :class="{ 'status-dot--hollow': project.status !== 'COMPLETED' }"
+            aria-hidden="true"
+          ></span>
+          <span>{{ project.statusLabel }}</span>
+        </dd>
       </div>
       <div>
-        <dt class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute">Created</dt>
-        <dd class="mt-2"><time :datetime="isoDate(project.createdAt)">{{ formatDate(project.createdAt) }}</time></dd>
+        <dt>Created</dt>
+        <dd><time :datetime="isoDate(project.createdAt)">{{ formatDate(project.createdAt) }}</time></dd>
       </div>
       <div>
-        <dt class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute">Updated</dt>
-        <dd class="mt-2"><time :datetime="isoDate(project.updatedAt)">{{ formatDate(project.updatedAt) }}</time></dd>
+        <dt>Last Updated</dt>
+        <dd><time :datetime="isoDate(project.updatedAt)">{{ formatDate(project.updatedAt) }}</time></dd>
       </div>
     </dl>
-    <div class="mt-12 max-w-2xl space-y-6 text-lg leading-relaxed" data-reveal>
-      <p v-for="(paragraph, index) in paragraphs(project.detailedDescription)" :key="index" class="whitespace-pre-line">
-        {{ paragraph }}
-      </p>
+
+    <!-- Action Links -->
+    <div
+      v-if="project.liveUrl || project.githubUrl"
+      style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 2rem 0;"
+      data-reveal
+    >
+      <a
+        v-if="project.liveUrl"
+        :href="project.liveUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn"
+      >
+        <span>Open Live Application</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        v-if="project.githubUrl"
+        :href="project.githubUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-outline"
+      >
+        <span>View Repository</span>
+        <span aria-hidden="true">↗</span>
+      </a>
     </div>
-    <div v-if="project.technologies?.length" class="mt-12" data-reveal>
-      <h2 class="font-mono text-[0.68rem] uppercase tracking-[0.16em] text-mute">Technologies</h2>
-      <ul class="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-        <li v-for="technology in project.technologies" :key="technology">{{ technology }}</li>
-      </ul>
+
+    <!-- Technologies -->
+    <div v-if="project.technologies?.length" style="margin-top: 3rem;" data-reveal>
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 0.75rem;">Technologies & Stack</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        <span
+          v-for="tech in project.technologies"
+          :key="tech"
+          class="badge"
+        >
+          {{ tech }}
+        </span>
+      </div>
     </div>
-    <div class="mt-10 flex flex-wrap gap-6" data-reveal>
-      <a v-if="project.liveUrl" class="link" :href="project.liveUrl" target="_blank" rel="noopener noreferrer">Live project</a>
-      <a v-if="project.githubUrl" class="link" :href="project.githubUrl" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+
+    <!-- Development Details / Description -->
+    <div style="margin-top: 3.5rem; max-width: 44rem;" data-reveal>
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 1.25rem;">Technical Specification & Architecture</h2>
+      <div class="about-content">
+        <p
+          v-for="(para, idx) in paragraphs(project.detailedDescription)"
+          :key="idx"
+          style="white-space: pre-line;"
+        >
+          {{ para }}
+        </p>
+      </div>
     </div>
-    <aside v-if="related.length" class="mt-20 border-t border-line pt-10" data-reveal-scroll>
-      <h2 class="font-serif text-3xl tracking-tight">Related projects</h2>
-      <ul class="mt-6 space-y-4">
-        <li v-for="item in related" :key="item.slug">
-          <NuxtLink class="link font-serif text-2xl" :to="`/projects/${item.slug}`">{{ item.name }}</NuxtLink>
-          <p class="mt-1 text-sm text-mute">{{ item.shortDescription }}</p>
-        </li>
-      </ul>
-    </aside>
+
+    <!-- Return to projects link -->
+    <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-dim);" data-reveal>
+      <NuxtLink to="/projects" class="link label" style="opacity: 0.7;">
+        ← Back to all projects
+      </NuxtLink>
+    </div>
+
+    <!-- Related Projects -->
+    <section v-if="related.length" style="margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border-dim);" data-reveal-scroll>
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 1.5rem;">Related Projects</h2>
+      <ProjectList :projects="related" />
+    </section>
   </article>
 </template>

@@ -10,17 +10,17 @@ if (!data.value?.seo) {
   });
 }
 
-const seo = data.value.seo;
+const seo = computed(() => data.value?.seo || {});
 
 const form = reactive({
-  homeTitle: seo.homeTitle || "",
-  homeDescription: seo.homeDescription || "",
-  ogTitle: seo.ogTitle || "",
-  ogDescription: seo.ogDescription || "",
-  canonicalUrl: seo.canonicalUrl || "",
-  indexable: Boolean(seo.indexable),
-  googleVerification: seo.googleVerification || "",
-  bingVerification: seo.bingVerification || "",
+  homeTitle: seo.value.homeTitle || "",
+  homeDescription: seo.value.homeDescription || "",
+  ogTitle: seo.value.ogTitle || "",
+  ogDescription: seo.value.ogDescription || "",
+  canonicalUrl: seo.value.canonicalUrl || "",
+  indexable: Boolean(seo.value.indexable),
+  googleVerification: seo.value.googleVerification || "",
+  bingVerification: seo.value.bingVerification || "",
 });
 
 const pending = ref(false);
@@ -40,7 +40,7 @@ async function saveSeo() {
       body: form,
     });
     successMsg.value =
-      "SEO settings updated successfully. Changes affect SSR meta tags, robots.txt, and sitemap.";
+      "SEO parameters updated. Dynamic sitemap, robots.txt, and structured data synchronized.";
     await refresh();
   } catch (err) {
     const d = err?.data || {};
@@ -53,262 +53,172 @@ async function saveSeo() {
 </script>
 
 <template>
-  <div class="max-w-4xl space-y-8">
-    <div class="border-b border-line pb-8">
-      <p class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-        Settings
-      </p>
-      <h1
-        class="mt-2 font-serif text-4xl tracking-tight text-white md:text-5xl"
-      >
-        SEO & Search Engine Settings
+  <div style="max-width: 52rem; display: flex; flex-direction: column; gap: 3rem;">
+    <!-- Header -->
+    <header style="border-bottom: 1px solid var(--border-dim); padding-bottom: 1.5rem;">
+      <p class="label" style="opacity: 0.5;">Search Engine Optimization</p>
+      <h1 style="font-size: 2.25rem; font-weight: 500; letter-spacing: -0.02em; margin-top: 0.35rem;">
+        Technical SEO Settings
       </h1>
-      <p class="mt-2 text-mute">
-        Configure indexing directives, canonical production domain, Open Graph
-        defaults, and Search Console tokens.
+      <p style="margin-top: 0.5rem; font-size: 0.875rem; opacity: 0.6;">
+        Configure search indexing, canonical domains, Open Graph metadata, and webmaster verification tokens.
       </p>
+    </header>
+
+    <!-- Feedback Alerts -->
+    <div
+      v-if="successMsg"
+      style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;"
+      role="status"
+    >
+      {{ successMsg }}
     </div>
 
-    <form class="space-y-8" @submit.prevent="saveSeo">
-      <div
-        v-if="successMsg"
-        class="border border-line bg-panel p-4 font-mono text-xs text-white"
-        role="status"
-      >
-        {{ successMsg }}
-      </div>
-      <div
-        v-if="errorMsg"
-        class="border border-line bg-panel p-4 font-mono text-xs text-zinc-300"
-        role="alert"
-      >
-        {{ errorMsg }}
-      </div>
+    <div
+      v-if="errorMsg"
+      style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem;"
+      role="alert"
+    >
+      {{ errorMsg }}
+    </div>
 
-      <!-- GENERAL / CANONICAL -->
-      <div class="space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Indexing & Canonical URL
-        </h2>
+    <!-- SEO Form -->
+    <form style="display: flex; flex-direction: column; gap: 2rem;" @submit.prevent="saveSeo">
+      <!-- Section 1: Canonical & Indexing -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem;">
+        <h2 class="label" style="opacity: 0.5;">01 / Domain &amp; Crawling Protocol</h2>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="canonicalUrl"
-          >
-            Canonical Production Origin *
-          </label>
+          <label class="field-label" for="canonicalUrl">Canonical Production Origin (No trailing slash)</label>
           <input
             id="canonicalUrl"
             v-model="form.canonicalUrl"
             type="url"
             required
+            class="field"
             placeholder="https://danni-flaire.vercel.app"
-            class="field mt-2 font-mono text-sm"
             :aria-invalid="Boolean(fields.canonicalUrl)"
           />
-          <p
-            v-if="fields.canonicalUrl"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ fields.canonicalUrl }}
-          </p>
-          <p class="mt-1 font-mono text-xs text-mute">
-            No trailing slash. Used for sitemap.xml URLs, JSON-LD schemas, and
-            canonical tags.
-          </p>
+          <p v-if="fields.canonicalUrl" class="field-error">{{ fields.canonicalUrl }}</p>
         </div>
 
-        <div class="flex items-center gap-3 border border-line bg-panel p-4">
-          <input
-            id="indexable"
-            v-model="form.indexable"
-            type="checkbox"
-            class="h-4 w-4 bg-black border-line"
-          />
-          <div>
-            <label for="indexable" class="text-sm font-medium text-white"
-              >Allow Search Engines to Index (index, follow)</label
-            >
-            <p class="font-mono text-xs text-mute">
-              When disabled, robots.txt disallows all paths and SSR meta tags
-              output noindex, nofollow.
-            </p>
-          </div>
+        <div style="margin-top: 0.5rem;">
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              v-model="form.indexable"
+            />
+            <span class="label">Permit Search Engine Indexing (robots.txt Allow: /)</span>
+          </label>
+          <p style="font-size: 0.75rem; opacity: 0.5; margin-top: 0.25rem; margin-left: 1.75rem;">
+            When disabled, robots.txt emits Disallow: / and meta robots sends noindex, nofollow.
+          </p>
         </div>
-      </div>
+      </section>
 
-      <!-- HOMEPAGE SEO -->
-      <div class="border-t border-line pt-8 space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Homepage Titles & Meta
-        </h2>
+      <!-- Section 2: Homepage Metadata -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
+        <h2 class="label" style="opacity: 0.5;">02 / Primary Homepage Metadata</h2>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="homeTitle"
-          >
-            Homepage SEO Title *
-          </label>
+          <label class="field-label" for="homeTitle">Homepage Title Tag</label>
           <input
             id="homeTitle"
             v-model="form.homeTitle"
             type="text"
             required
             maxlength="70"
-            class="field mt-2"
+            class="field"
             :aria-invalid="Boolean(fields.homeTitle)"
           />
-          <p
-            v-if="fields.homeTitle"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ fields.homeTitle }}
-          </p>
+          <p v-if="fields.homeTitle" class="field-error">{{ fields.homeTitle }}</p>
         </div>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="homeDescription"
-          >
-            Homepage Meta Description *
-          </label>
+          <label class="field-label" for="homeDescription">Homepage Meta Description</label>
           <textarea
             id="homeDescription"
             v-model="form.homeDescription"
             rows="3"
             required
             maxlength="180"
-            class="field mt-2"
+            class="field field-textarea"
             :aria-invalid="Boolean(fields.homeDescription)"
-          />
-          <p
-            v-if="fields.homeDescription"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ fields.homeDescription }}
-          </p>
+          ></textarea>
+          <p v-if="fields.homeDescription" class="field-error">{{ fields.homeDescription }}</p>
         </div>
-      </div>
+      </section>
 
-      <!-- OPEN GRAPH -->
-      <div class="border-t border-line pt-8 space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Default Open Graph & Twitter / X
-        </h2>
+      <!-- Section 3: Open Graph & Social Cards -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
+        <h2 class="label" style="opacity: 0.5;">03 / Open Graph &amp; Social Distribution</h2>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="ogTitle"
-          >
-            Default OG Title *
-          </label>
+          <label class="field-label" for="ogTitle">Default og:title / Twitter Title</label>
           <input
             id="ogTitle"
             v-model="form.ogTitle"
             type="text"
             required
             maxlength="70"
-            class="field mt-2"
+            class="field"
             :aria-invalid="Boolean(fields.ogTitle)"
           />
-          <p v-if="fields.ogTitle" class="mt-1 font-mono text-xs text-zinc-400">
-            {{ fields.ogTitle }}
-          </p>
+          <p v-if="fields.ogTitle" class="field-error">{{ fields.ogTitle }}</p>
         </div>
 
         <div>
-          <label
-            class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-            for="ogDescription"
-          >
-            Default OG Description *
-          </label>
+          <label class="field-label" for="ogDescription">Default og:description / Twitter Description</label>
           <textarea
             id="ogDescription"
             v-model="form.ogDescription"
             rows="3"
             required
             maxlength="200"
-            class="field mt-2"
+            class="field field-textarea"
             :aria-invalid="Boolean(fields.ogDescription)"
-          />
-          <p
-            v-if="fields.ogDescription"
-            class="mt-1 font-mono text-xs text-zinc-400"
-          >
-            {{ fields.ogDescription }}
-          </p>
+          ></textarea>
+          <p v-if="fields.ogDescription" class="field-error">{{ fields.ogDescription }}</p>
         </div>
-      </div>
+      </section>
 
-      <!-- SEARCH CONSOLE VERIFICATION -->
-      <div class="border-t border-line pt-8 space-y-6">
-        <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-          Search Console Verification Tokens
-        </h2>
+      <!-- Section 4: Webmaster Verification Tokens -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
+        <h2 class="label" style="opacity: 0.5;">04 / Search Console Verification</h2>
 
-        <div class="grid gap-6 sm:grid-cols-2">
+        <div class="grid-2">
           <div>
-            <label
-              class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-              for="googleVerification"
-            >
-              Google Site Verification Token
-            </label>
+            <label class="field-label" for="googleVerification">Google Site Verification Token</label>
             <input
               id="googleVerification"
               v-model="form.googleVerification"
               type="text"
+              class="field"
               placeholder="e.g. a6ec85b552cbf948"
-              class="field mt-2 font-mono text-sm"
               :aria-invalid="Boolean(fields.googleVerification)"
             />
-            <p
-              v-if="fields.googleVerification"
-              class="mt-1 font-mono text-xs text-zinc-400"
-            >
-              {{ fields.googleVerification }}
-            </p>
-            <p class="mt-1 font-mono text-xs text-mute">
-              Renders meta name="google-site-verification"
-            </p>
+            <p v-if="fields.googleVerification" class="field-error">{{ fields.googleVerification }}</p>
           </div>
 
           <div>
-            <label
-              class="block font-mono text-xs uppercase tracking-[0.12em] text-mute"
-              for="bingVerification"
-            >
-              Bing Webmaster Token
-            </label>
+            <label class="field-label" for="bingVerification">Bing Webmaster Verification Token</label>
             <input
               id="bingVerification"
               v-model="form.bingVerification"
               type="text"
-              placeholder="e.g. 12345ABCDE"
-              class="field mt-2 font-mono text-sm"
+              class="field"
+              placeholder="e.g. 1234567890ABCDEF"
               :aria-invalid="Boolean(fields.bingVerification)"
             />
-            <p
-              v-if="fields.bingVerification"
-              class="mt-1 font-mono text-xs text-zinc-400"
-            >
-              {{ fields.bingVerification }}
-            </p>
-            <p class="mt-1 font-mono text-xs text-mute">
-              Renders meta name="msvalidate.01"
-            </p>
+            <p v-if="fields.bingVerification" class="field-error">{{ fields.bingVerification }}</p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="border-t border-line pt-8">
+      <!-- Submit Action -->
+      <div style="border-top: 1px solid var(--border-dim); padding-top: 1.5rem;">
         <button type="submit" class="btn" :disabled="pending">
-          {{ pending ? "Saving..." : "Save SEO Settings" }}
+          {{ pending ? "Synchronizing..." : "Save SEO Settings" }}
         </button>
       </div>
     </form>

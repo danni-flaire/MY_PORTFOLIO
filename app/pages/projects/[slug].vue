@@ -5,14 +5,8 @@ import { useSiteSeo } from "~/composables/useSiteSeo.js";
 const route = useRoute();
 const slug = route.params.slug;
 
-const { data, error } = await useFetch(`/api/public/projects/${slug}`);
-
-if (error.value || !data.value) {
-  throw createError({
-    statusCode: error.value?.statusCode || 404,
-    statusMessage: error.value?.statusMessage || "Project not found.",
-  });
-}
+const { fetchProject } = useContent();
+const data = await fetchProject(slug);
 
 const page = computed(() => data.value || {});
 const profile = computed(() => page.value.profile || {});

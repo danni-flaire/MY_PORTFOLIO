@@ -262,6 +262,9 @@ export function sitemapEntries({ profile, seo, projects, origin }) {
   return [
     { loc: `${origin}/`, lastmod: latestDate(dates) },
     { loc: absolute(origin, "/projects"), lastmod: projects[0]?.updatedAt || seo.updatedAt },
+    { loc: absolute(origin, "/tools"), lastmod: seo.updatedAt },
+    { loc: absolute(origin, "/about"), lastmod: profile.updatedAt },
+    { loc: absolute(origin, "/contact"), lastmod: profile.updatedAt },
     ...projects.map((project) => ({
       loc: absolute(origin, `/projects/${project.slug}`),
       lastmod: project.updatedAt,

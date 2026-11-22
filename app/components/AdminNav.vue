@@ -1,4 +1,6 @@
 <script setup>
+import { PhSignOut, PhArrowSquareOut, PhDatabase } from "@phosphor-icons/vue";
+
 const route = useRoute();
 const pending = ref(false);
 
@@ -23,25 +25,57 @@ async function logout() {
 </script>
 
 <template>
-  <aside class="border-b border-line md:sticky md:top-0 md:h-screen md:border-b-0 md:border-r">
-    <div class="flex items-center justify-between px-5 py-5 md:block md:px-6">
-      <a class="font-serif text-xl" href="/admin">Admin</a>
-      <a class="text-sm text-mute link md:mt-3 md:inline-block" href="/">View site</a>
+  <aside class="admin-sidebar" style="display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem 1.25rem;">
+    <div>
+      <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 2rem;">
+        <NuxtLink to="/admin" style="font-weight: 600; font-size: 1.125rem; letter-spacing: -0.02em;">
+          Admin
+        </NuxtLink>
+        <NuxtLink to="/" target="_blank" class="link label" style="opacity: 0.6; display: inline-flex; align-items: center; gap: 0.25rem;">
+          <span>Site</span>
+          <PhArrowSquareOut :size="12" aria-hidden="true" />
+        </NuxtLink>
+      </div>
+
+      <nav style="display: flex; flex-direction: column; gap: 0.5rem;" aria-label="Admin Navigation">
+        <NuxtLink
+          v-for="link in links"
+          :key="link.href"
+          :to="link.href"
+          style="padding: 0.5rem 0.75rem; font-size: 0.875rem; transition: background 150ms ease; display: block;"
+          :style="{
+            background: current(link.href) ? 'rgba(255, 255, 255, 0.08)' : 'transparent',
+            fontWeight: current(link.href) ? '500' : '400',
+            opacity: current(link.href) ? '1' : '0.6'
+          }"
+          :aria-current="current(link.href) ? 'page' : undefined"
+        >
+          {{ link.label }}
+        </NuxtLink>
+      </nav>
     </div>
-    <nav class="flex gap-5 overflow-x-auto px-5 pb-4 md:flex-col md:gap-3 md:px-6 md:pb-0" aria-label="Admin">
-      <NuxtLink
-        v-for="link in links"
-        :key="link.href"
-        :to="link.href"
-        class="shrink-0 text-sm"
-        :class="current(link.href) ? 'text-white' : 'text-mute'"
-        :aria-current="current(link.href) ? 'page' : undefined"
+
+    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-dim); display: flex; flex-direction: column; gap: 0.75rem;">
+      <a
+        href="/api/admin/content/export"
+        download="site.json"
+        class="btn btn-dim"
+        style="font-size: 0.625rem; width: 100%;"
       >
-        {{ link.label }}
-      </NuxtLink>
-    </nav>
-    <button class="btn-quiet btn mx-5 mb-5 mt-4 md:mx-6 md:mt-10" type="button" :disabled="pending" @click="logout">
-      Log out
-    </button>
+        <PhDatabase :size="14" aria-hidden="true" />
+        <span>Backup JSON</span>
+      </a>
+
+      <button
+        class="btn btn-outline"
+        type="button"
+        style="font-size: 0.625rem; width: 100%;"
+        :disabled="pending"
+        @click="logout"
+      >
+        <PhSignOut :size="14" aria-hidden="true" />
+        <span>Log Out</span>
+      </button>
+    </div>
   </aside>
 </template>

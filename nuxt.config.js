@@ -1,5 +1,4 @@
 import { fileURLToPath } from "node:url";
-import tailwindcss from "@tailwindcss/vite";
 
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
@@ -15,9 +14,6 @@ export default defineNuxtConfig({
     "#shared": fileURLToPath(new URL("./shared", import.meta.url)),
   },
   css: ["~/assets/css/main.css"],
-  vite: {
-    plugins: [tailwindcss()],
-  },
   app: {
     head: {
       htmlAttrs: { lang: "en" },
@@ -34,12 +30,6 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-        { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossorigin: "" },
-        {
-          rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap",
-        },
       ],
       script: [
         {

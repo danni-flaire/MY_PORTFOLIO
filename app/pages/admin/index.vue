@@ -1,7 +1,9 @@
 <script setup>
+import { PhPlus, PhFolder, PhWrench, PhUser, PhGlobe, PhDownloadSimple, PhUploadSimple } from "@phosphor-icons/vue";
+
 definePageMeta({ layout: "admin" });
 
-const { data: stats, refresh } = await useFetch("/api/admin/stats");
+const { data: stats, refresh: refreshStats } = await useFetch("/api/admin/stats");
 const { data: profileData } = await useFetch("/api/admin/profile");
 
 const counts = computed(
@@ -16,135 +18,185 @@ const counts = computed(
 );
 
 const profile = computed(() => profileData.value?.profile || {});
+
+const importPending = ref(false);
+const importMessage = ref("");
+const importError = ref("");
+const fileInputRef = ref(null);
+
+function triggerFileInput() {
+  fileInputRef.value?.click();
+}
+
+async function handleFileSelect(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  importPending.value = true;
+  importMessage.value = "";
+  importError.value = "";
+
+  try {
+    const text = await file.text();
+    const json = JSON.parse(text);
+    await $fetch("/api/admin/content/import", {
+      method: "POST",
+      body: json,
+    });
+    importMessage.value = "Content imported and synchronized with database.";
+    await refreshStats();
+  } catch (err) {
+    importError.value = err?.data?.statusMessage || err?.message || "Import failed. Verify JSON structure.";
+  } finally {
+    importPending.value = false;
+    if (fileInputRef.value) fileInputRef.value.value = "";
+  }
+}
 </script>
 
 <template>
-  <div class="space-y-12">
-    <header class="border-b border-line pb-8">
-      <div class="flex flex-wrap items-baseline justify-between gap-4">
+  <div style="display: flex; flex-direction: column; gap: 3rem;">
+    <!-- Header -->
+    <header style="border-bottom: 1px solid var(--border-dim); padding-bottom: 1.5rem;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
         <div>
-          <p class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-            Workspace
-          </p>
-          <h1
-            class="mt-2 font-serif text-4xl tracking-tight text-white md:text-5xl"
-          >
-            Portfolio Overview
+          <p class="label" style="opacity: 0.5;">Workspace / Management</p>
+          <h1 style="font-size: 2.25rem; font-weight: 500; letter-spacing: -0.02em; margin-top: 0.35rem;">
+            Portfolio Control Center
           </h1>
         </div>
         <AvailabilityMark
           :available="profile.available"
-          :label="profile.available ? 'Active & Available' : 'Not available'"
+          :label="profile.available ? 'Active & Available' : 'Inactive / Unavailable'"
         />
       </div>
-      <p class="mt-4 text-mute">
-        Control center for projects, engineering tools, profile biography, and
-        SEO parameters.
+      <p style="margin-top: 0.75rem; font-size: 0.875rem; opacity: 0.6; max-width: 40rem;">
+        Unified management interface for engineering projects, technology catalog, profile attributes, and SEO parameters.
       </p>
     </header>
 
-    <!-- METRICS GRID -->
+    <!-- METRICS OVERVIEW -->
     <section aria-label="Key metrics">
-      <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-        Metrics
-      </h2>
-      <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <div class="border border-line bg-panel p-5">
-          <p
-            class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute"
-          >
-            Total Projects
-          </p>
-          <p class="mt-3 font-serif text-4xl text-white">
-            {{ counts.projects }}
-          </p>
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 1rem;">Overview Metrics</h2>
+      <div class="grid-metrics">
+        <div class="metric-card">
+          <p class="metric-card__label">Total Projects</p>
+          <p class="metric-card__value">{{ counts.projects }}</p>
         </div>
-        <div class="border border-line bg-panel p-5">
-          <p
-            class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute"
-          >
-            Completed
-          </p>
-          <p class="mt-3 font-serif text-4xl text-white">
-            {{ counts.completed }}
-          </p>
+        <div class="metric-card">
+          <p class="metric-card__label">Completed</p>
+          <p class="metric-card__value">{{ counts.completed }}</p>
         </div>
-        <div class="border border-line bg-panel p-5">
-          <p
-            class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute"
-          >
-            In Progress
-          </p>
-          <p class="mt-3 font-serif text-4xl text-white">
-            {{ counts.inProgress }}
-          </p>
+        <div class="metric-card">
+          <p class="metric-card__label">In Progress</p>
+          <p class="metric-card__value">{{ counts.inProgress }}</p>
         </div>
-        <div class="border border-line bg-panel p-5">
-          <p
-            class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute"
-          >
-            Featured
-          </p>
-          <p class="mt-3 font-serif text-4xl text-white">
-            {{ counts.featured }}
-          </p>
+        <div class="metric-card">
+          <p class="metric-card__label">Featured</p>
+          <p class="metric-card__value">{{ counts.featured }}</p>
         </div>
-        <div class="border border-line bg-panel p-5">
-          <p
-            class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-mute"
-          >
-            Active Tools
-          </p>
-          <p class="mt-3 font-serif text-4xl text-white">{{ counts.tools }}</p>
+        <div class="metric-card">
+          <p class="metric-card__label">Active Tools</p>
+          <p class="metric-card__value">{{ counts.tools }}</p>
         </div>
       </div>
     </section>
 
     <!-- QUICK ACTIONS -->
-    <section class="border-t border-line pt-10" aria-label="Quick operations">
-      <h2 class="font-mono text-xs uppercase tracking-[0.16em] text-mute">
-        Actions
-      </h2>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <section aria-label="Quick operations">
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 1rem;">Operations</h2>
+      <div class="grid-2">
         <NuxtLink
           to="/admin/projects/new"
-          class="block border border-line bg-panel p-5 transition-colors hover:border-white"
+          class="metric-card"
+          style="display: flex; flex-direction: column; justify-content: space-between; min-height: 7rem; transition: border-color var(--transition);"
         >
-          <p class="font-serif text-xl text-white">+ New Project</p>
-          <p class="mt-2 text-xs text-mute">
-            Draft or publish a new engineering case study.
-          </p>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <p style="font-weight: 500; font-size: 1.125rem;">+ Create Project</p>
+            <PhPlus :size="18" aria-hidden="true" />
+          </div>
+          <p style="font-size: 0.75rem; opacity: 0.5;">Add a new engineering case study, specify technologies, and publish.</p>
         </NuxtLink>
 
         <NuxtLink
           to="/admin/projects"
-          class="block border border-line bg-panel p-5 transition-colors hover:border-white"
+          class="metric-card"
+          style="display: flex; flex-direction: column; justify-content: space-between; min-height: 7rem;"
         >
-          <p class="font-serif text-xl text-white">Manage Projects</p>
-          <p class="mt-2 text-xs text-mute">
-            Edit, feature, or archive existing projects.
-          </p>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <p style="font-weight: 500; font-size: 1.125rem;">Manage Projects</p>
+            <PhFolder :size="18" aria-hidden="true" />
+          </div>
+          <p style="font-size: 0.75rem; opacity: 0.5;">Edit metadata, feature on homepage, update status, or unpublish.</p>
         </NuxtLink>
 
         <NuxtLink
           to="/admin/tools"
-          class="block border border-line bg-panel p-5 transition-colors hover:border-white"
+          class="metric-card"
+          style="display: flex; flex-direction: column; justify-content: space-between; min-height: 7rem;"
         >
-          <p class="font-serif text-xl text-white">Manage Tools</p>
-          <p class="mt-2 text-xs text-mute">
-            Add technologies, reorder, or update links.
-          </p>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <p style="font-weight: 500; font-size: 1.125rem;">Manage Tools</p>
+            <PhWrench :size="18" aria-hidden="true" />
+          </div>
+          <p style="font-size: 0.75rem; opacity: 0.5;">Organize stack by category, reorder display sequence, and update documentation links.</p>
         </NuxtLink>
 
         <NuxtLink
           to="/admin/settings"
-          class="block border border-line bg-panel p-5 transition-colors hover:border-white"
+          class="metric-card"
+          style="display: flex; flex-direction: column; justify-content: space-between; min-height: 7rem;"
         >
-          <p class="font-serif text-xl text-white">Profile & Contact</p>
-          <p class="mt-2 text-xs text-mute">
-            Update bio, availability, GitHub, and email.
-          </p>
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <p style="font-weight: 500; font-size: 1.125rem;">Profile Attributes</p>
+            <PhUser :size="18" aria-hidden="true" />
+          </div>
+          <p style="font-size: 0.75rem; opacity: 0.5;">Update biography, title, availability, status, and contact links.</p>
         </NuxtLink>
+      </div>
+    </section>
+
+    <!-- CONTENT BACKUP / EXPORT & IMPORT -->
+    <section style="border-top: 1px solid var(--border-dim); padding-top: 2rem;" aria-label="Content backup">
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 0.5rem;">Data Architecture &amp; Synchronization</h2>
+      <p style="font-size: 0.875rem; opacity: 0.6; max-width: 44rem; margin-bottom: 1.5rem;">
+        Export all database state to standard JSON (`site.json`) or import an updated JSON payload.
+      </p>
+
+      <div v-if="importMessage" style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; margin-bottom: 1rem;">
+        {{ importMessage }}
+      </div>
+      <div v-if="importError" style="border: 1px solid var(--border); padding: 0.75rem; font-family: var(--font-mono); font-size: 0.75rem; margin-bottom: 1rem;">
+        {{ importError }}
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+        <a
+          href="/api/admin/content/export"
+          download="site.json"
+          class="btn btn-outline"
+        >
+          <PhDownloadSimple :size="16" aria-hidden="true" />
+          <span>Export Content JSON</span>
+        </a>
+
+        <button
+          type="button"
+          class="btn btn-dim"
+          :disabled="importPending"
+          @click="triggerFileInput"
+        >
+          <PhUploadSimple :size="16" aria-hidden="true" />
+          <span>{{ importPending ? "Importing..." : "Import Content JSON" }}</span>
+        </button>
+
+        <input
+          ref="fileInputRef"
+          type="file"
+          accept=".json,application/json"
+          style="display: none;"
+          @change="handleFileSelect"
+        />
       </div>
     </section>
   </div>

@@ -12,18 +12,28 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="mx-auto flex min-h-screen max-w-3xl flex-col justify-between px-5 py-8 md:px-8">
-    <a class="font-serif text-xl" href="/">Danni Flaire</a>
-    <main>
-      <p class="font-mono text-xs uppercase tracking-[0.16em] text-mute">{{ error.statusCode || 500 }}</p>
-      <h1 class="mt-4 font-serif text-5xl tracking-tight md:text-7xl">
-        {{ missing ? "This page is not on the site." : "This page could not be loaded." }}
+  <div class="container" style="min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; padding-top: 3rem; padding-bottom: 3rem;">
+    <NuxtLink to="/" class="link" style="font-weight: 500; font-size: 1.125rem;">
+      Danni Flaire
+    </NuxtLink>
+
+    <main style="max-width: 36rem;">
+      <p class="label" style="opacity: 0.5;">HTTP {{ error.statusCode || 500 }}</p>
+      <h1 style="font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 500; letter-spacing: -0.02em; margin-top: 1rem; line-height: 1.1;">
+        {{ missing ? "Resource Not Found" : "Execution Error Encountered" }}
       </h1>
-      <p class="mt-6 max-w-md text-mute">
-        {{ missing ? "The address may have changed, or the project is not published." : "Try again in a moment." }}
+      <p style="margin-top: 1.5rem; opacity: 0.6; font-size: 1rem; line-height: 1.6;">
+        {{ missing ? "The requested route is either unpublished, archived, or does not exist." : "An unhandled exception occurred during server rendering. Try refreshing." }}
       </p>
-      <a class="btn mt-10" href="/">Back home</a>
+      <div style="margin-top: 2.5rem;">
+        <NuxtLink to="/" class="btn">
+          Return to Homepage
+        </NuxtLink>
+      </div>
     </main>
-    <p class="text-sm text-mute">Danni Flaire</p>
+
+    <p class="label" style="opacity: 0.4;">
+      Danni Flaire — Systems &amp; Intelligence
+    </p>
   </div>
 </template>
