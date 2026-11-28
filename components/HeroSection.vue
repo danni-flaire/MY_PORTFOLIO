@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, nextTick } from "vue";
 import { gsap } from "gsap";
 import { TextPlugin } from "gsap/TextPlugin";
 import {
@@ -30,10 +30,14 @@ const firstNameEl = ref(null);
 const lastNameEl = ref(null);
 const roleLineEl = ref(null);
 const focusSummaryEl = ref(null);
+const heroActionsEl = ref(null);
 
 // Animate hero text on mount
-onMounted(() => {
+onMounted(async () => {
   if (!import.meta.client) return;
+
+  // Wait for buttons to render (conditional v-if)
+  await nextTick();
 
   const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
@@ -73,14 +77,21 @@ onMounted(() => {
     tl.to(focusSummaryEl.value, { opacity: 1, y: 0, duration: 0.6 }, 0.7);
   }
 
-  // Animate buttons and pills
-  gsap.from(".hero-btn, .hero-github-btn, .focus-pill", {
-    opacity: 0,
-    y: 20,
-    duration: 0.6,
-    stagger: 0.08,
-    ease: "power3.out",
-  }, 0.9);
+  // Animate buttons and pills - use ref to ensure elements exist
+  if (heroActionsEl.value) {
+    const buttons = heroActionsEl.value.querySelectorAll(".hero-btn, .hero-github-btn");
+    const pills = heroActionsEl.value.querySelectorAll(".focus-pill");
+    const elements = [...buttons, ...pills];
+    if (elements.length > 0) {
+      gsap.from(elements, {
+        opacity: 0,
+        y: 20,
+        duration: 0.6,
+        stagger: 0.08,
+        ease: "power3.out",
+      }, 0.9);
+    }
+  }
 });
 </script>
 
@@ -122,7 +133,7 @@ onMounted(() => {
         </div>
 
         <!-- Action Routes -->
-        <div class="hero-actions">
+        <div class="hero-actions" ref="heroActionsEl">
           <NuxtLink
             v-if="profile.heroButton1Label"
             :to="profile.heroButton1Url || '/projects'"
