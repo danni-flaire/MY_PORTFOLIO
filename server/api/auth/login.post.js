@@ -42,4 +42,5 @@ export default defineEventHandler(async (event) => {
   }
 
   setSession(event, admin);
-  return { authenticated: true, email: admin.email });
+  return { authenticated: true, email: admin.email };
+});
