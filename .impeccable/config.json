@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist sans",
+        "createdAt": "2026-11-28T11:41:07.677Z",
+        "reason": "user confirmed: specification explicitly mandates Geist Sans"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-11-28T11:41:12.860Z",
+        "reason": "user confirmed: specification explicitly mandates Geist Mono"
+      }
+    ]
+  }
+}

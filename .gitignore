@@ -22,3 +22,7 @@ dist/
 .cursor/
 .gemini/
 .opencode/
+
+# Impeccable local cache
+.impeccable/config.local.json
+.impeccable/hook.cache.json
