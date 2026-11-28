@@ -13,5 +13,5 @@ ADD COLUMN IF NOT EXISTS "heroImage1" TEXT NOT NULL DEFAULT '',
 ADD COLUMN IF NOT EXISTS "heroImage2" TEXT NOT NULL DEFAULT '';
 
 -- AlterTable Profile: Add contact page configurable fields
-ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "contactTitle" TEXT NOT NULL DEFAULT "Let's build something extraordinary.",
+ALTER TABLE "Profile" ADD COLUMN IF NOT EXISTS "contactTitle" TEXT NOT NULL DEFAULT 'Let''s build something extraordinary.',
 ADD COLUMN IF NOT EXISTS "contactSubtitle" TEXT NOT NULL DEFAULT '';
