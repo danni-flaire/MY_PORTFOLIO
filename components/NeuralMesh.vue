@@ -205,16 +205,19 @@ const initThree = async () => {
     const now = performance.now();
     const elapsed = now - formationStartTime;
 
+    // Compute easing value for formation phase
+    let eased = 1;
+    if (animationPhase === "forming" && elapsed < FORMATION_DURATION) {
+      formationProgress = elapsed / FORMATION_DURATION;
+      eased = 1 - Math.pow(1 - formationProgress, 3);
+    }
+
     const pos = brainPoints.geometry.attributes.position.array;
     let lineIndex = 0;
     const lPos = connectionLines.geometry.attributes.position.array;
 
     if (animationPhase === "forming" && elapsed < FORMATION_DURATION) {
       // --- FORMATION PHASE: particles converge to brain shape ---
-      formationProgress = elapsed / FORMATION_DURATION;
-      // Ease out cubic for natural deceleration
-      const eased = 1 - Math.pow(1 - formationProgress, 3);
-
       // Subtle rotation during formation
       scene.rotation.y += 0.0003;
       scene.rotation.x += 0.0001;
