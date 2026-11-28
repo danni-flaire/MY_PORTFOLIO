@@ -56,12 +56,13 @@ const initThree = async () => {
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  // Colors
-  const isDark = theme.value === "dark";
-  const particleColor = isDark ? 0xffffff : 0x111111;
-  const lineColor = isDark ? 0xffffff : 0x111111;
-  const particleOpacity = isDark ? 0.9 : 0.75;
-  const lineOpacity = isDark ? 0.22 : 0.16;
+  // --- Holographic brain color palette ---
+  // Iridescent hologram colors - cyan/purple/pink shifting tones
+  const hologramCyan = 0x00ffff;     // bright cyan
+  const hologramMagenta = 0xff00ff;  // bright magenta  
+  const hologramPink = 0xff69b4;     // deep pink
+  const hologramPurple = 0x994fff;   // vibrant purple
+  const hologramWhite = 0xffffff;    // white highlights
 
   // --- Generate brain particle positions (target positions) ---
   const targetPositions = new Float32Array(TOTAL_PARTICLES * 3);
@@ -159,21 +160,58 @@ const initThree = async () => {
   const brainGeometry = new THREE.BufferGeometry();
   brainGeometry.setAttribute(
     "position",
-    new THREE.BufferAttribute(initialPositions, 3),
+    new THREE.BufferAttribute(targetPositions, 3)
   );
 
-  // Larger particles with additive blending for glow
+  // Create per-particle holographic colors based on role
+  const particleColors = new Uint32Array(TOTAL_PARTICLES);
+  for (let i = 0; i < TOTAL_PARTICLES; i++) {
+    const role = particleRoles[i];
+    const hemi = particleHemisphere[i];
+    // Cortex (role 0): alternating cyan/magenta for holographic effect, varies by hemisphere
+    if (role === 0) {
+      // Left hemisphere: cyan, Right hemisphere: magenta for iridescent dual-brain look
+      particleColors[i] = hemi === 0 ? hologramCyan : hologramMagenta;
+    }
+    // White matter (role 1): soft white/pink glow
+    else if (role === 1) {
+      particleColors[i] = hologramPink;
+    }
+    // Connection zone (role 2): deep purple
+    else {
+      particleColors[i] = hologramPurple;
+    }
+  }
+
+  // Convert particle colors to RGB float array for vertex colors
+  const colorArray = new Float32Array(TOTAL_PARTICLES * 3);
+  for (let i = 0; i < TOTAL_PARTICLES; i++) {
+    const color = particleColors[i];
+    colorArray[i * 3] = (color >>> 16) / 255;       // red
+    colorArray[i * 3 + 1] = (color >>> 8 & 0xFF) / 255; // green
+    colorArray[i * 3 + 2] = (color & 0xFF) / 255;     // blue
+  }
+
+  // Larger particles with strong additive blending for hologram glow effect, using vertex colors
   const brainMaterial = new THREE.PointsMaterial({
-    color: particleColor,
-    size: 0.18,
+    size: 0.35,
     transparent: true,
-    opacity: particleOpacity,
+    opacity: 0.85,
     blending: THREE.AdditiveBlending,
     sizeAttenuation: true,
+    vertexColors: true,
+    // Make it emit more light for hologram effect
+    depthTest: true,
+    depthWrite: false,
   });
 
+  // Apply vertex colors to geometry
+  brainGeometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(colorArray, 3)
+  );
+
   brainPoints = new THREE.Points(brainGeometry, brainMaterial);
-  scene.add(brainPoints);
 
   // --- Connection lines geometry ---
   const maxLines = TOTAL_PARTICLES * 10;
@@ -184,11 +222,14 @@ const initThree = async () => {
     new THREE.BufferAttribute(linePositions, 3),
   );
 
+  // Holographic connection lines - cyan/magenta gradient based on connection type
+  // Use a mix of cyan and magenta for the holographic wireframe look
   const lineMaterial = new THREE.LineBasicMaterial({
-    color: lineColor,
+    color: hologramCyan,
     transparent: true,
-    opacity: lineOpacity,
+    opacity: 0.3,
     blending: THREE.AdditiveBlending,
+    linewidth: 0.5, // Note: linewidth may not work in all WebGL contexts, fallback to thicker lines
   });
 
   connectionLines = new THREE.LineSegments(lineGeometry, lineMaterial);
@@ -348,10 +389,9 @@ const handleVisibilityChange = () => {
 const updateThemeColors = (newTheme) => {
   if (!brainPoints || !connectionLines) return;
   const isDark = newTheme === "dark";
-  const color = isDark ? 0xffffff : 0x111111;
-  brainPoints.material.color.setHex(color);
+  // With vertex colors, we can adjust the opacity/blending but the base colors are baked in
+  // Just adjust opacity for dark/light mode
   brainPoints.material.opacity = isDark ? 0.9 : 0.75;
-  connectionLines.material.color.setHex(color);
   connectionLines.material.opacity = isDark ? 0.22 : 0.16;
 };
 
