@@ -1,4 +1,5 @@
 {
+  "buildPath": "comp",
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
@@ -7,13 +8,13 @@
         "rule": "overused-font",
         "value": "geist sans",
         "createdAt": "2026-11-28T11:41:07.677Z",
-        "reason": "user confirmed: specification explicitly mandates Geist Sans"
+        "reason": "incumbent implementation only: Geist Sans is replaceable, not a brand commitment"
       },
       {
         "rule": "overused-font",
         "value": "geist mono",
         "createdAt": "2026-11-28T11:41:12.860Z",
-        "reason": "user confirmed: specification explicitly mandates Geist Mono"
+        "reason": "incumbent implementation only: Geist Mono is replaceable, not a brand commitment"
       }
     ]
   }
