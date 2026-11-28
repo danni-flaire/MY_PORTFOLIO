@@ -22,13 +22,13 @@ let formationProgress = 0;
 const FORMATION_DURATION = 3000; // 3 seconds
 let formationStartTime = 0;
 
-// Configuration
-const HEMISPHERE_PARTICLES = 120; // per hemisphere
+// Configuration - increased particles for better brain shape
+const HEMISPHERE_PARTICLES = 300; // per hemisphere
 const TOTAL_PARTICLES = HEMISPHERE_PARTICLES * 2;
-const MAX_CONNECTION_DIST = 2.8;
-const BRAIN_WIDTH = 6;
-const BRAIN_HEIGHT = 4.5;
-const BRAIN_DEPTH = 3.5;
+const MAX_CONNECTION_DIST = 1.8;
+const BRAIN_WIDTH = 5.5;
+const BRAIN_HEIGHT = 4;
+const BRAIN_DEPTH = 3;
 
 const initThree = async () => {
   if (!import.meta.client || !canvasRef.value) return;
@@ -42,9 +42,9 @@ const initThree = async () => {
   // Scene
   scene = new THREE.Scene();
 
-  // Camera
-  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-  camera.position.z = 16;
+  // Camera - closer for better view
+  camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+  camera.position.set(0, 0, 12);
 
   // Renderer
   renderer = new THREE.WebGLRenderer({
@@ -60,8 +60,8 @@ const initThree = async () => {
   const isDark = theme.value === "dark";
   const particleColor = isDark ? 0xffffff : 0x111111;
   const lineColor = isDark ? 0xffffff : 0x111111;
-  const particleOpacity = isDark ? 0.8 : 0.65;
-  const lineOpacity = isDark ? 0.18 : 0.14;
+  const particleOpacity = isDark ? 0.9 : 0.75;
+  const lineOpacity = isDark ? 0.22 : 0.16;
 
   // --- Generate brain particle positions (target positions) ---
   const targetPositions = new Float32Array(TOTAL_PARTICLES * 3);
@@ -70,7 +70,7 @@ const initThree = async () => {
 
   let idx = 0;
   for (let hemi = 0; hemi < 2; hemi++) {
-    const hemiOffset = hemi === 0 ? -BRAIN_WIDTH * 0.3 : BRAIN_WIDTH * 0.3;
+    const hemiOffset = hemi === 0 ? -BRAIN_WIDTH * 0.28 : BRAIN_WIDTH * 0.28;
     const particlesPerHemi = HEMISPHERE_PARTICLES;
 
     for (let i = 0; i < particlesPerHemi; i++) {
@@ -85,10 +85,10 @@ const initThree = async () => {
         radius = 0.85 + Math.random() * 0.15; // outer shell
         role = 0;
       } else if (u < 0.9) {
-        radius = 0.4 + Math.random() * 0.35; // inner
+        radius = 0.35 + Math.random() * 0.4; // inner
         role = 1;
       } else {
-        radius = 0.6 + Math.random() * 0.3; // connection zone (corpus callosum area)
+        radius = 0.55 + Math.random() * 0.3; // connection zone (corpus callosum area)
         role = 2;
       }
 
@@ -96,11 +96,13 @@ const initThree = async () => {
       const phi = Math.acos(2 * v - 1); // 0 to PI
       const theta = 2 * Math.PI * Math.random(); // 0 to 2PI
 
-      // Distort for brain shape: flatten poles, widen equator
-      const latDistortion = 1.0 - 0.3 * Math.pow(Math.sin(phi), 2);
-      const longDistortion = 1.0 + 0.2 * Math.cos(2 * theta);
+      // Distort for brain shape: flatten poles, widen equator, temporal lobe bulge
+      const latDistortion = 1.0 - 0.35 * Math.pow(Math.sin(phi), 2);
+      // Temporal lobe bulge (front-bottom)
+      const temporalBulge = 1.0 + 0.15 * Math.max(0, Math.sin(phi - 0.5) * Math.cos(theta));
+      const longDistortion = 1.0 + 0.25 * Math.cos(2 * theta);
 
-      let x = radius * Math.sin(phi) * Math.cos(theta) * latDistortion * longDistortion;
+      let x = radius * Math.sin(phi) * Math.cos(theta) * latDistortion * longDistortion * temporalBulge;
       let y = radius * Math.cos(phi) * latDistortion;
       let z = radius * Math.sin(phi) * Math.sin(theta) * latDistortion;
 
@@ -113,9 +115,9 @@ const initThree = async () => {
       x += hemiOffset;
 
       // Add subtle noise for organic feel
-      x += (Math.random() - 0.5) * 0.15;
-      y += (Math.random() - 0.5) * 0.15;
-      z += (Math.random() - 0.5) * 0.15;
+      x += (Math.random() - 0.5) * 0.12;
+      y += (Math.random() - 0.5) * 0.12;
+      z += (Math.random() - 0.5) * 0.12;
 
       targetPositions[idx * 3] = x;
       targetPositions[idx * 3 + 1] = y;
@@ -126,11 +128,10 @@ const initThree = async () => {
     }
   }
 
-  // --- Initial positions (scattered) ---
+  // --- Initial positions (scattered sphere) ---
   const initialPositions = new Float32Array(TOTAL_PARTICLES * 3);
   for (let i = 0; i < TOTAL_PARTICLES; i++) {
-    // Start scattered in a large sphere
-    const r = 12 + Math.random() * 8;
+    const r = 14 + Math.random() * 6;
     const phi = Math.acos(2 * Math.random() - 1);
     const theta = 2 * Math.PI * Math.random();
     initialPositions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -142,15 +143,14 @@ const initThree = async () => {
   const idleVelocities = [];
   for (let i = 0; i < TOTAL_PARTICLES; i++) {
     idleVelocities.push({
-      x: (Math.random() - 0.5) * 0.003,
-      y: (Math.random() - 0.5) * 0.003,
-      z: (Math.random() - 0.5) * 0.002,
-      // Orbit parameters for subtle idle motion
+      x: (Math.random() - 0.5) * 0.002,
+      y: (Math.random() - 0.5) * 0.002,
+      z: (Math.random() - 0.5) * 0.0015,
       orbitCenterX: targetPositions[i * 3],
       orbitCenterY: targetPositions[i * 3 + 1],
       orbitCenterZ: targetPositions[i * 3 + 2],
-      orbitRadius: 0.02 + Math.random() * 0.03,
-      orbitSpeed: 0.0005 + Math.random() * 0.001,
+      orbitRadius: 0.015 + Math.random() * 0.025,
+      orbitSpeed: 0.0004 + Math.random() * 0.0008,
       orbitPhase: Math.random() * Math.PI * 2,
     });
   }
@@ -162,10 +162,10 @@ const initThree = async () => {
     new THREE.BufferAttribute(initialPositions, 3),
   );
 
-  // Custom shader for pulsing particles
+  // Larger particles with additive blending for glow
   const brainMaterial = new THREE.PointsMaterial({
     color: particleColor,
-    size: 0.1,
+    size: 0.18,
     transparent: true,
     opacity: particleOpacity,
     blending: THREE.AdditiveBlending,
@@ -176,7 +176,7 @@ const initThree = async () => {
   scene.add(brainPoints);
 
   // --- Connection lines geometry ---
-  const maxLines = TOTAL_PARTICLES * 8; // estimate
+  const maxLines = TOTAL_PARTICLES * 10;
   const linePositions = new Float32Array(maxLines * 6);
   const lineGeometry = new THREE.BufferGeometry();
   lineGeometry.setAttribute(
@@ -218,9 +218,8 @@ const initThree = async () => {
 
     if (animationPhase === "forming" && elapsed < FORMATION_DURATION) {
       // --- FORMATION PHASE: particles converge to brain shape ---
-      // Subtle rotation during formation
-      scene.rotation.y += 0.0003;
-      scene.rotation.x += 0.0001;
+      scene.rotation.y += 0.0004;
+      scene.rotation.x += 0.00015;
 
       for (let i = 0; i < TOTAL_PARTICLES; i++) {
         // Lerp from initial to target
@@ -229,7 +228,7 @@ const initThree = async () => {
         pos[i * 3 + 2] = initialPositions[i * 3 + 2] + (targetPositions[i * 3 + 2] - initialPositions[i * 3 + 2]) * eased;
 
         // Add subtle noise during formation
-        const noiseAmp = (1 - eased) * 0.3;
+        const noiseAmp = (1 - eased) * 0.4;
         pos[i * 3] += (Math.random() - 0.5) * noiseAmp;
         pos[i * 3 + 1] += (Math.random() - 0.5) * noiseAmp;
         pos[i * 3 + 2] += (Math.random() - 0.5) * noiseAmp;
@@ -246,8 +245,8 @@ const initThree = async () => {
       }
     } else {
       // --- IDLE PHASE: subtle organic motion ---
-      scene.rotation.y += 0.00015;
-      scene.rotation.x += 0.00005;
+      scene.rotation.y += 0.00012;
+      scene.rotation.x += 0.00004;
 
       for (let i = 0; i < TOTAL_PARTICLES; i++) {
         const v = idleVelocities[i];
@@ -267,7 +266,7 @@ const initThree = async () => {
         const dy = v.orbitCenterY - targetPositions[i * 3 + 1];
         const dz = v.orbitCenterZ - targetPositions[i * 3 + 2];
         const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-        if (dist > 0.15) {
+        if (dist > 0.12) {
           v.x -= dx * 0.001;
           v.y -= dy * 0.001;
           v.z -= dz * 0.001;
@@ -276,11 +275,9 @@ const initThree = async () => {
     }
 
     // --- Build connections (both phases) ---
-    // Only connect nearby particles within same hemisphere or across corpus callosum
     for (let i = 0; i < TOTAL_PARTICLES; i++) {
-      // Limit connections per particle for performance
       let connections = 0;
-      const maxConns = particleRoles[i] === 2 ? 6 : 4; // connection zone particles get more
+      const maxConns = particleRoles[i] === 2 ? 8 : 5;
 
       for (let j = i + 1; j < TOTAL_PARTICLES && connections < maxConns; j++) {
         const dx = pos[i * 3] - pos[j * 3];
@@ -288,21 +285,15 @@ const initThree = async () => {
         const dz = pos[i * 3 + 2] - pos[j * 3 + 2];
         const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
-        // Connection criteria
         let shouldConnect = false;
         if (particleHemisphere[i] === particleHemisphere[j]) {
-          // Same hemisphere - connect if close
           shouldConnect = dist < MAX_CONNECTION_DIST;
         } else {
-          // Cross-hemisphere - only connect in corpus callosum region (near center, role 2)
           const midX = (pos[i * 3] + pos[j * 3]) * 0.5;
-          shouldConnect = dist < MAX_CONNECTION_DIST * 0.8 && Math.abs(midX) < BRAIN_WIDTH * 0.25 && (particleRoles[i] === 2 || particleRoles[j] === 2);
+          shouldConnect = dist < MAX_CONNECTION_DIST * 0.85 && Math.abs(midX) < BRAIN_WIDTH * 0.22 && (particleRoles[i] === 2 || particleRoles[j] === 2);
         }
 
         if (shouldConnect) {
-          // Fade lines in during formation
-          const lineAlpha = animationPhase === "forming" ? eased * 0.5 : 1.0;
-
           lPos[lineIndex++] = pos[i * 3];
           lPos[lineIndex++] = pos[i * 3 + 1];
           lPos[lineIndex++] = pos[i * 3 + 2];
@@ -359,9 +350,9 @@ const updateThemeColors = (newTheme) => {
   const isDark = newTheme === "dark";
   const color = isDark ? 0xffffff : 0x111111;
   brainPoints.material.color.setHex(color);
-  brainPoints.material.opacity = isDark ? 0.8 : 0.65;
+  brainPoints.material.opacity = isDark ? 0.9 : 0.75;
   connectionLines.material.color.setHex(color);
-  connectionLines.material.opacity = isDark ? 0.18 : 0.14;
+  connectionLines.material.opacity = isDark ? 0.22 : 0.16;
 };
 
 watch(
@@ -416,7 +407,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 .three-canvas {

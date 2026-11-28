@@ -83,6 +83,8 @@ onMounted(async () => {
     const pills = heroActionsEl.value.querySelectorAll(".focus-pill");
     const elements = [...buttons, ...pills];
     if (elements.length > 0) {
+      // Ensure elements are visible before animating
+      gsap.set(elements, { opacity: 1, y: 0 });
       gsap.from(elements, {
         opacity: 0,
         y: 20,
