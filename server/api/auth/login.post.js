@@ -1,5 +1,9 @@
+import { getRequestHeader, readBody, setCookie, createError } from "h3";
+import { prisma } from "~/server/utils/prisma";
+import { setSession, hashPassword, verifyPassword } from "~/server/utils/auth";
+import { parseLogin } from "~/server/utils/validators";
+
 const attempts = new Map();
-let placeholderHash = "";
 
 function limited(event) {
   const forwarded = getRequestHeader(event, "x-forwarded-for") || "";
@@ -26,12 +30,16 @@ export default defineEventHandler(async (event) => {
   }
 
   const admin = await prisma.admin.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
-  if (!placeholderHash) placeholderHash = await hashPassword("invalid-login-placeholder");
-  const valid = await verifyPassword(parsed.data.password, admin?.passwordHash || placeholderHash);
-  if (!admin || !valid) {
+  if (!admin) {
+    // Timing attack mitigation: always run verifyPassword
+    await verifyPassword(parsed.data.password, await hashPassword("invalid-login-placeholder"));
+    throw createError({ statusCode: 401, statusMessage: "Email or password is incorrect." });
+  }
+
+  const valid = await verifyPassword(parsed.data.password, admin.passwordHash);
+  if (!valid) {
     throw createError({ statusCode: 401, statusMessage: "Email or password is incorrect." });
   }
 
   setSession(event, admin);
-  return { authenticated: true };
-});
+  return { authenticated: true, email: admin.email });

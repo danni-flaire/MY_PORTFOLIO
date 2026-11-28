@@ -1,9 +1,24 @@
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
 async function seed() {
   try {
+    // Seed admin user
+    const adminEmail = process.env.NUXT_ADMIN_EMAIL || process.env.ADMIN_EMAIL || 'danniflaire2009@gmail.com'
+    const adminPassword = process.env.NUXT_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || 'danniflaire2009'
+    const passwordHash = await bcrypt.hash(adminPassword, 12)
+
+    await prisma.admin.upsert({
+      where: { email: adminEmail.toLowerCase() },
+      update: { passwordHash },
+      create: {
+        email: adminEmail.toLowerCase(),
+        passwordHash,
+      },
+    })
+
     // Seed profile
     await prisma.profile.upsert({
       where: { id: 'default' },
