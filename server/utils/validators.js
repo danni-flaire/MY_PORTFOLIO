@@ -18,8 +18,12 @@ const requiredUrl = z
 const token = z
   .string()
   .trim()
-  .max(120)
-  .refine((value) => value === "" || /^[A-Za-z0-9_-]+$/.test(value), "Use only letters, numbers, hyphens, and underscores.");
+  .max(300)
+  .transform((value) => {
+    const match = value.match(/content=["']([^"']+)["']/i);
+    const clean = match ? match[1].trim() : value;
+    return clean.replace(/[<>"']/g, "");
+  });
 
 function fieldErrors(error) {
   const fields = {};
@@ -113,6 +117,9 @@ const profileSchema = z.object({
   professionalTitle: z.string().trim().min(1, "Professional title is required.").max(160),
   shortBio: z.string().trim().min(1, "Short biography is required.").max(600),
   about: z.string().trim().min(1, "About section is required.").max(8000),
+  currentCompany: z.string().trim().max(120).optional().default(""),
+  currentCompanyRole: z.string().trim().max(120).optional().default(""),
+  currentCompanyUrl: optionalUrl.optional().default(""),
   githubUrl: optionalUrl.optional().default(""),
   linkedinUrl: optionalUrl.optional().default(""),
   email: z
@@ -131,9 +138,43 @@ export function parseProfile(input) {
     ok: true,
     data: {
       ...result.data,
+      currentCompany: result.data.currentCompany || "",
+      currentCompanyRole: result.data.currentCompanyRole || "",
+      currentCompanyUrl: result.data.currentCompanyUrl || "",
       githubUrl: result.data.githubUrl || "",
       linkedinUrl: result.data.linkedinUrl || "",
       email: result.data.email.toLowerCase(),
+    },
+  };
+}
+
+const experienceSchema = z.object({
+  company: z.string().trim().min(1, "Company is required.").max(120),
+  role: z.string().trim().min(1, "Role is required.").max(120),
+  period: z.string().trim().min(1, "Period is required.").max(80),
+  location: z.string().trim().max(120).optional().default(""),
+  description: z.string().trim().min(1, "Description is required.").max(4000),
+  technologies: z.union([z.array(z.string()), z.string()]).optional().default(""),
+  current: z.boolean().optional().default(false),
+  websiteUrl: optionalUrl.optional().default(""),
+});
+
+export function parseExperience(input) {
+  const result = parsed(experienceSchema.safeParse(input || {}));
+  if (!result.ok) return result;
+  const tech = technologies(result.data.technologies);
+  if (tech.error) return { ok: false, fields: { technologies: tech.error } };
+  return {
+    ok: true,
+    data: {
+      company: result.data.company,
+      role: result.data.role,
+      period: result.data.period,
+      location: result.data.location || "",
+      description: result.data.description,
+      technologies: tech.items,
+      current: Boolean(result.data.current),
+      websiteUrl: result.data.websiteUrl || "",
     },
   };
 }

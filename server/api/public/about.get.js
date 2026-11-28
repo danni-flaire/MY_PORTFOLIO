@@ -2,11 +2,16 @@ import { jsonLdScript } from "#shared/jsonld.js";
 
 export default defineEventHandler(async () => {
   const { profile, seo, origin } = await loadContent();
-  const projects = await prisma.project.findMany({
-    where: { published: true },
-    orderBy: publishedOrder,
-    take: 4,
-  });
+  const [projects, experiences] = await Promise.all([
+    prisma.project.findMany({
+      where: { published: true },
+      orderBy: publishedOrder,
+      take: 4,
+    }),
+    prisma.experience.findMany({
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
+    }),
+  ]);
 
   const url = absolute(origin, "/about");
   const graph = {
@@ -34,6 +39,7 @@ export default defineEventHandler(async () => {
   return {
     profile: publicProfile(profile),
     projects: projects.map((p) => publicProject(p, origin)),
+    experiences,
     seo: {
       title: `About — ${profile.displayName}`,
       description: profile.shortBio,

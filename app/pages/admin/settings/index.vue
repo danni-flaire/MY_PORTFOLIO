@@ -14,6 +14,9 @@ const form = reactive({
   professionalTitle: profile.value.professionalTitle || "",
   shortBio: profile.value.shortBio || "",
   about: profile.value.about || "",
+  currentCompany: profile.value.currentCompany || "",
+  currentCompanyRole: profile.value.currentCompanyRole || "",
+  currentCompanyUrl: profile.value.currentCompanyUrl || "",
   githubUrl: profile.value.githubUrl || "",
   linkedinUrl: profile.value.linkedinUrl || "",
   email: profile.value.email || "",
@@ -174,9 +177,60 @@ async function changePassword() {
         </div>
       </section>
 
-      <!-- Section 2: Availability & Status -->
+      <!-- Section 2: Current Company & Role (Displayed at Top of Site) -->
       <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
-        <h2 class="label" style="opacity: 0.5;">02 / Availability &amp; Live Status</h2>
+        <div>
+          <h2 class="label" style="opacity: 0.5;">02 / Current Role &amp; Company (Site Top Banner)</h2>
+          <p style="margin-top: 0.25rem; font-size: 0.75rem; opacity: 0.5;">
+            Displayed prominently at the very top of the website in the hero bar and introduction.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="currentCompany">Current Company Name</label>
+            <input
+              id="currentCompany"
+              v-model="form.currentCompany"
+              type="text"
+              class="field"
+              placeholder="e.g. OpenAI / Google DeepMind / Linear"
+              :aria-invalid="Boolean(fields.currentCompany)"
+            />
+            <p v-if="fields.currentCompany" class="field-error">{{ fields.currentCompany }}</p>
+          </div>
+
+          <div>
+            <label class="field-label" for="currentCompanyRole">Role / Position Title</label>
+            <input
+              id="currentCompanyRole"
+              v-model="form.currentCompanyRole"
+              type="text"
+              class="field"
+              placeholder="e.g. Software Engineer / AI Systems Engineer"
+              :aria-invalid="Boolean(fields.currentCompanyRole)"
+            />
+            <p v-if="fields.currentCompanyRole" class="field-error">{{ fields.currentCompanyRole }}</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="currentCompanyUrl">Company Website URL (Optional)</label>
+          <input
+            id="currentCompanyUrl"
+            v-model="form.currentCompanyUrl"
+            type="url"
+            class="field"
+            placeholder="https://company.com"
+            :aria-invalid="Boolean(fields.currentCompanyUrl)"
+          />
+          <p v-if="fields.currentCompanyUrl" class="field-error">{{ fields.currentCompanyUrl }}</p>
+        </div>
+      </section>
+
+      <!-- Section 3: Availability & Status -->
+      <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
+        <h2 class="label" style="opacity: 0.5;">03 / Availability &amp; Live Status</h2>
 
         <div class="grid-2" style="align-items: center;">
           <div>
@@ -205,9 +259,9 @@ async function changePassword() {
         </div>
       </section>
 
-      <!-- Section 3: Contact Endpoints -->
+      <!-- Section 4: Contact Endpoints -->
       <section style="display: flex; flex-direction: column; gap: 1.25rem; border-top: 1px solid var(--border-dim); padding-top: 2rem;">
-        <h2 class="label" style="opacity: 0.5;">03 / Contact &amp; Network Endpoints</h2>
+        <h2 class="label" style="opacity: 0.5;">04 / Contact &amp; Network Endpoints</h2>
 
         <div>
           <label class="field-label" for="email">Gmail / Direct Contact Address</label>
@@ -260,9 +314,9 @@ async function changePassword() {
       </div>
     </form>
 
-    <!-- Section 4: Security / Admin Password Reset -->
+    <!-- Section 5: Security / Admin Password Reset -->
     <section style="border-top: 1px solid var(--border-dim); padding-top: 3rem;">
-      <h2 class="label" style="opacity: 0.5; margin-bottom: 0.5rem;">04 / Security &amp; Credentials</h2>
+      <h2 class="label" style="opacity: 0.5; margin-bottom: 0.5rem;">05 / Security &amp; Credentials</h2>
       <p style="font-size: 0.875rem; opacity: 0.6; margin-bottom: 1.5rem;">
         Change admin authentication credentials. Requires current active password.
       </p>

@@ -1,187 +1,294 @@
 <script setup>
 /**
- * HeroBackground — Cinematic computational background
- * Uses Canvas for GPU-friendly rendering of:
- * - Connected node network
- * - Scanning grid lines
- * - Data stream particles
- * - Morphing geometric structures
+ * HeroBackground — High-End Big Tech 3D Computational Background
+ * Powered by Three.js
  *
- * Falls back to video when /public/video/hero.mp4 or hero.webm exists.
- * Pauses when tab is hidden; respects prefers-reduced-motion.
+ * Visual Architecture:
+ * - Complex nested 3D geodesic wireframe polyhedron (icosahedron + dodecahedron dual)
+ * - 3D orbital particle field with dynamic line connections
+ * - Perspective ground vector grid receding into depth
+ * - Silky smooth cursor parallax with exponential damping (lerp)
+ * - Automatic pause on tab visibility change (GPU-efficient)
+ * - Native video support fallback if /video/hero.mp4 or hero.webm is provided
  */
 
-const canvasRef = ref(null);
+import * as THREE from "three";
+
+const containerRef = ref(null);
 const videoRef = ref(null);
 const hasVideo = ref(false);
-let animationId = null;
-let nodes = [];
-let particles = [];
-let scanLines = [];
-let time = 0;
 
 const webmUrl = "/video/hero.webm";
 const mp4Url = "/video/hero.mp4";
 
-const NODE_COUNT = 60;
-const PARTICLE_COUNT = 40;
-const SCAN_LINE_COUNT = 3;
-const CONNECTION_DIST = 180;
+let renderer = null;
+let scene = null;
+let camera = null;
+let animFrameId = null;
+let isTabActive = true;
 
-function random(min, max) {
-  return Math.random() * (max - min) + min;
-}
+// 3D Objects
+let outerPoly = null;
+let innerPoly = null;
+let particleSystem = null;
+let lineMesh = null;
+let gridHelper = null;
 
-function createNodes(w, h) {
-  nodes = [];
-  for (let i = 0; i < NODE_COUNT; i++) {
-    nodes.push({
-      x: random(0, w),
-      y: random(0, h),
-      vx: random(-0.3, 0.3),
-      vy: random(-0.3, 0.3),
-      radius: random(1, 2.5),
-      phase: random(0, Math.PI * 2),
+// Interaction State
+const mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+let scrollY = 0;
+
+function initThree() {
+  if (!containerRef.value || !import.meta.client) return;
+
+  const container = containerRef.value;
+  const width = container.clientWidth || window.innerWidth;
+  const height = container.clientHeight || window.innerHeight;
+
+  // Scene
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x000000, 0.0018);
+
+  // Camera
+  camera = new THREE.PerspectiveCamera(45, width / height, 1, 2000);
+  camera.position.set(0, 0, 420);
+
+  // Renderer
+  renderer = new THREE.WebGLRenderer({
+    powerPreference: "high-performance",
+    antialias: true,
+    alpha: true,
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(width, height);
+  renderer.setClearColor(0x000000, 1);
+  container.appendChild(renderer.domElement);
+
+  // 1. Perspective Horizon Grid (Big Tech Architectural Foundation)
+  const gridGeometry = new THREE.PlaneGeometry(1600, 1600, 40, 40);
+  const gridWireframe = new THREE.WireframeGeometry(gridGeometry);
+  const gridMaterial = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.045,
+  });
+  gridHelper = new THREE.LineSegments(gridWireframe, gridMaterial);
+  gridHelper.rotation.x = -Math.PI / 2.3;
+  gridHelper.position.y = -180;
+  gridHelper.position.z = -100;
+  scene.add(gridHelper);
+
+  // 2. Complex Nested Polyhedron: Outer Icosahedron
+  const outerGeom = new THREE.IcosahedronGeometry(110, 1);
+  const outerWireframe = new THREE.WireframeGeometry(outerGeom);
+  const outerMat = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.16,
+  });
+  outerPoly = new THREE.LineSegments(outerWireframe, outerMat);
+  outerPoly.position.set(90, 15, -40);
+  scene.add(outerPoly);
+
+  // 3. Inner Dual Polyhedron: Dodecahedron Counter-Rotation
+  const innerGeom = new THREE.DodecahedronGeometry(68, 0);
+  const innerWireframe = new THREE.WireframeGeometry(innerGeom);
+  const innerMat = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.32,
+  });
+  innerPoly = new THREE.LineSegments(innerWireframe, innerMat);
+  innerPoly.position.set(90, 15, -40);
+  scene.add(innerPoly);
+
+  // 4. Center Micro Core (High-density quantum point cluster)
+  const coreGeom = new THREE.OctahedronGeometry(28, 0);
+  const coreWireframe = new THREE.WireframeGeometry(coreGeom);
+  const coreMat = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.65,
+  });
+  const corePoly = new THREE.LineSegments(coreWireframe, coreMat);
+  innerPoly.add(corePoly);
+
+  // 5. Orbital Particles & Dynamic Network Lines
+  const particleCount = 140;
+  const particlePositions = new Float32Array(particleCount * 3);
+  const particleVelocities = [];
+
+  for (let i = 0; i < particleCount; i++) {
+    const radius = 90 + Math.random() * 260;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+
+    const x = 90 + radius * Math.sin(phi) * Math.cos(theta);
+    const y = 15 + radius * Math.sin(phi) * Math.sin(theta);
+    const z = -40 + radius * Math.cos(phi);
+
+    particlePositions[i * 3] = x;
+    particlePositions[i * 3 + 1] = y;
+    particlePositions[i * 3 + 2] = z;
+
+    particleVelocities.push({
+      x: (Math.random() - 0.5) * 0.18,
+      y: (Math.random() - 0.5) * 0.18,
+      z: (Math.random() - 0.5) * 0.18,
     });
   }
+
+  const pGeom = new THREE.BufferGeometry();
+  pGeom.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
+
+  // Circular white particle canvas sprite for crisp antialiased points
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 16;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(8, 8, 7, 0, Math.PI * 2);
+  ctx.fill();
+  const pointTexture = new THREE.CanvasTexture(canvas);
+
+  const pMat = new THREE.PointsMaterial({
+    size: 3.5,
+    map: pointTexture,
+    transparent: true,
+    opacity: 0.5,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+
+  particleSystem = new THREE.Points(pGeom, pMat);
+  scene.add(particleSystem);
+
+  // Dynamic Line Segments between close particles
+  const maxLines = 180;
+  const linePositions = new Float32Array(maxLines * 6);
+  const lineGeom = new THREE.BufferGeometry();
+  lineGeom.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
+  const lineMat = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.08,
+  });
+  lineMesh = new THREE.LineSegments(lineGeom, lineMat);
+  scene.add(lineMesh);
+
+  // Interaction handlers
+  window.addEventListener("resize", onWindowResize);
+  window.addEventListener("mousemove", onMouseMove, { passive: true });
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("visibilitychange", onVisibilityChange);
+
+  animate();
 }
 
-function createParticles(w, h) {
-  particles = [];
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    particles.push({
-      x: random(0, w),
-      y: random(0, h),
-      vy: random(-1.5, -0.3),
-      size: random(0.5, 1.5),
-      opacity: random(0.1, 0.4),
-      life: random(0, 1),
-    });
+function onMouseMove(e) {
+  mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+}
+
+function onScroll() {
+  scrollY = window.scrollY;
+}
+
+function onVisibilityChange() {
+  isTabActive = !document.hidden;
+  if (isTabActive && !animFrameId) {
+    animate();
   }
 }
 
-function createScanLines(h) {
-  scanLines = [];
-  for (let i = 0; i < SCAN_LINE_COUNT; i++) {
-    scanLines.push({
-      y: random(0, h),
-      speed: random(0.3, 0.8),
-      opacity: random(0.03, 0.08),
-    });
-  }
+function onWindowResize() {
+  if (!containerRef.value || !camera || !renderer) return;
+  const w = containerRef.value.clientWidth || window.innerWidth;
+  const h = containerRef.value.clientHeight || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 }
 
-function draw(ctx, w, h) {
-  ctx.clearRect(0, 0, w, h);
-  time += 0.008;
+let clock = new THREE.Clock();
 
-  /* Grid */
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.025)";
-  ctx.lineWidth = 0.5;
-  const gridSize = 80;
-  for (let x = 0; x < w; x += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-  }
-  for (let y = 0; y < h; y += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
+function animate() {
+  if (!isTabActive) {
+    animFrameId = null;
+    return;
   }
 
-  /* Scan lines */
-  for (const line of scanLines) {
-    line.y += line.speed;
-    if (line.y > h) line.y = -10;
-    ctx.fillStyle = `rgba(255, 255, 255, ${line.opacity})`;
-    ctx.fillRect(0, line.y, w, 1);
-    /* Subtle glow above scanline */
-    const grad = ctx.createLinearGradient(0, line.y - 40, 0, line.y);
-    grad.addColorStop(0, "rgba(255,255,255,0)");
-    grad.addColorStop(1, `rgba(255,255,255,${line.opacity * 0.5})`);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, line.y - 40, w, 40);
+  animFrameId = requestAnimationFrame(animate);
+
+  const delta = clock.getDelta();
+  const reducedMotion = document.documentElement.classList.contains("reduce");
+  const speedMult = reducedMotion ? 0.1 : 1.0;
+
+  // Smooth mouse lerping
+  mouse.x += (mouse.targetX - mouse.x) * 0.05;
+  mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+  // Camera parallax tracking
+  camera.position.x = mouse.x * 24;
+  camera.position.y = -mouse.y * 18 - scrollY * 0.08;
+  camera.lookAt(scene.position);
+
+  // Geometric rotations (Counter-balanced mathematical motion)
+  if (outerPoly) {
+    outerPoly.rotation.x += 0.0018 * speedMult;
+    outerPoly.rotation.y += 0.0032 * speedMult;
+  }
+  if (innerPoly) {
+    innerPoly.rotation.x -= 0.0028 * speedMult;
+    innerPoly.rotation.y -= 0.0042 * speedMult;
+    innerPoly.rotation.z += 0.0015 * speedMult;
+  }
+  if (gridHelper) {
+    gridHelper.position.z = -100 + ((clock.getElapsedTime() * 12 * speedMult) % 40);
   }
 
-  /* Nodes */
-  for (const node of nodes) {
-    node.x += node.vx;
-    node.y += node.vy;
-    if (node.x < 0 || node.x > w) node.vx *= -1;
-    if (node.y < 0 || node.y > h) node.vy *= -1;
-    node.x = Math.max(0, Math.min(w, node.x));
-    node.y = Math.max(0, Math.min(h, node.y));
+  // Update particles & 3D dynamic network lines
+  if (particleSystem) {
+    const positions = particleSystem.geometry.attributes.position.array;
+    const time = clock.getElapsedTime();
+    const count = positions.length / 3;
 
-    const pulse = 0.5 + 0.5 * Math.sin(time * 2 + node.phase);
-    const r = node.radius * (0.8 + 0.4 * pulse);
+    for (let i = 0; i < count; i++) {
+      positions[i * 3 + 1] += Math.sin(time * 0.8 + i * 0.4) * 0.12 * speedMult;
+      positions[i * 3] += Math.cos(time * 0.5 + i * 0.3) * 0.08 * speedMult;
+    }
+    particleSystem.geometry.attributes.position.needsUpdate = true;
 
-    ctx.beginPath();
-    ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = `rgba(255, 255, 255, ${0.15 + 0.2 * pulse})`;
-    ctx.fill();
-  }
+    if (lineMesh) {
+      const linePos = lineMesh.geometry.attributes.position.array;
+      let lineIdx = 0;
+      const maxDistSq = 55 * 55;
+      const maxSegments = 160;
 
-  /* Connections */
-  for (let i = 0; i < nodes.length; i++) {
-    for (let j = i + 1; j < nodes.length; j++) {
-      const dx = nodes[i].x - nodes[j].x;
-      const dy = nodes[i].y - nodes[j].y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < CONNECTION_DIST) {
-        const alpha = (1 - dist / CONNECTION_DIST) * 0.12;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
-        ctx.lineWidth = 0.5;
-        ctx.beginPath();
-        ctx.moveTo(nodes[i].x, nodes[i].y);
-        ctx.lineTo(nodes[j].x, nodes[j].y);
-        ctx.stroke();
+      for (let i = 0; i < count && lineIdx < maxSegments * 6; i++) {
+        for (let j = i + 1; j < count && lineIdx < maxSegments * 6; j++) {
+          const dx = positions[i * 3] - positions[j * 3];
+          const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
+          const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
+          const distSq = dx * dx + dy * dy + dz * dz;
+          if (distSq < maxDistSq) {
+            linePos[lineIdx++] = positions[i * 3];
+            linePos[lineIdx++] = positions[i * 3 + 1];
+            linePos[lineIdx++] = positions[i * 3 + 2];
+            linePos[lineIdx++] = positions[j * 3];
+            linePos[lineIdx++] = positions[j * 3 + 1];
+            linePos[lineIdx++] = positions[j * 3 + 2];
+          }
+        }
       }
+      lineMesh.geometry.setDrawRange(0, lineIdx / 3);
+      lineMesh.geometry.attributes.position.needsUpdate = true;
     }
   }
 
-  /* Data stream particles */
-  for (const p of particles) {
-    p.y += p.vy;
-    p.life += 0.003;
-    if (p.y < -10 || p.life > 1) {
-      p.y = h + 10;
-      p.x = random(0, w);
-      p.life = 0;
-    }
-    const fadeIn = Math.min(p.life * 5, 1);
-    const fadeOut = p.life > 0.8 ? (1 - p.life) * 5 : 1;
-    const alpha = p.opacity * fadeIn * fadeOut;
-    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
-    ctx.fillRect(p.x, p.y, p.size, p.size * 3);
-  }
-
-  /* Morphing hexagonal structure */
-  const cx = w * 0.65;
-  const cy = h * 0.4;
-  const hexRadius = Math.min(w, h) * 0.12;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
-  ctx.lineWidth = 0.5;
-  for (let ring = 0; ring < 3; ring++) {
-    const r = hexRadius * (0.5 + ring * 0.4) + Math.sin(time + ring) * 8;
-    const sides = 6;
-    ctx.beginPath();
-    for (let s = 0; s <= sides; s++) {
-      const angle = (s / sides) * Math.PI * 2 + time * 0.3 + ring * 0.2;
-      const px = cx + Math.cos(angle) * r;
-      const py = cy + Math.sin(angle) * r;
-      if (s === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
-  }
-}
-
-function animate(ctx, w, h) {
-  draw(ctx, w, h);
-  animationId = requestAnimationFrame(() => animate(ctx, w, h));
+  renderer.render(scene, camera);
 }
 
 function checkVideo() {
@@ -197,37 +304,22 @@ function checkVideo() {
 
 onMounted(() => {
   checkVideo();
+  initThree();
+});
 
-  if (document.documentElement.classList.contains("reduce")) return;
+onBeforeUnmount(() => {
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  window.removeEventListener("resize", onWindowResize);
+  window.removeEventListener("mousemove", onMouseMove);
+  window.removeEventListener("scroll", onScroll);
+  document.removeEventListener("visibilitychange", onVisibilityChange);
 
-  const canvas = canvasRef.value;
-  if (!canvas) return;
-
-  const ctx = canvas.getContext("2d");
-  const dpr = window.devicePixelRatio || 1;
-
-  function resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    canvas.style.width = w + "px";
-    canvas.style.height = h + "px";
-    ctx.scale(dpr, dpr);
-    createNodes(w, h);
-    createParticles(w, h);
-    createScanLines(h);
+  if (renderer) {
+    renderer.dispose();
+    if (renderer.domElement && renderer.domElement.parentNode) {
+      renderer.domElement.parentNode.removeChild(renderer.domElement);
+    }
   }
-
-  resize();
-  animate(ctx, window.innerWidth, window.innerHeight);
-
-  window.addEventListener("resize", resize);
-
-  onBeforeUnmount(() => {
-    if (animationId) cancelAnimationFrame(animationId);
-    window.removeEventListener("resize", resize);
-  });
 });
 </script>
 
@@ -247,11 +339,11 @@ onMounted(() => {
       <source :src="mp4Url" type="video/mp4" />
     </video>
 
-    <!-- Computational motion fallback: default experience -->
-    <canvas
+    <!-- Three.js 3D Computational Canvas Container -->
+    <div
       v-show="!hasVideo"
-      ref="canvasRef"
-      style="width: 100%; height: 100%;"
-    ></canvas>
+      ref="containerRef"
+      style="width: 100%; height: 100%; position: absolute; inset: 0;"
+    ></div>
   </div>
 </template>

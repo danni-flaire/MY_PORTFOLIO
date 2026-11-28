@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: "Invalid JSON payload." });
   }
 
-  const { profile, seo, projects, tools } = body;
+  const { profile, seo, projects, tools, experiences } = body;
 
   await prisma.$transaction(async (tx) => {
     if (profile && profile.displayName) {
@@ -17,6 +17,9 @@ export default defineEventHandler(async (event) => {
           professionalTitle: profile.professionalTitle,
           shortBio: profile.shortBio,
           about: profile.about,
+          currentCompany: profile.currentCompany || "",
+          currentCompanyRole: profile.currentCompanyRole || "",
+          currentCompanyUrl: profile.currentCompanyUrl || "",
           githubUrl: profile.githubUrl || "",
           linkedinUrl: profile.linkedinUrl || "",
           email: profile.email || "",
@@ -29,6 +32,9 @@ export default defineEventHandler(async (event) => {
           professionalTitle: profile.professionalTitle,
           shortBio: profile.shortBio,
           about: profile.about,
+          currentCompany: profile.currentCompany || "",
+          currentCompanyRole: profile.currentCompanyRole || "",
+          currentCompanyUrl: profile.currentCompanyUrl || "",
           githubUrl: profile.githubUrl || "",
           linkedinUrl: profile.linkedinUrl || "",
           email: profile.email || "",
@@ -123,6 +129,54 @@ export default defineEventHandler(async (event) => {
               websiteUrl: t.websiteUrl,
               docsUrl: t.docsUrl || "",
               displayOrder: typeof t.displayOrder === "number" ? t.displayOrder : i,
+            },
+          });
+        }
+      }
+    }
+
+    if (Array.isArray(experiences)) {
+      for (let i = 0; i < experiences.length; i++) {
+        const exp = experiences[i];
+        if (!exp.company || !exp.role || !exp.period) continue;
+        if (exp.id) {
+          await tx.experience.upsert({
+            where: { id: exp.id },
+            update: {
+              company: exp.company,
+              role: exp.role,
+              period: exp.period,
+              location: exp.location || "",
+              description: exp.description || "",
+              technologies: Array.isArray(exp.technologies) ? exp.technologies : [],
+              current: Boolean(exp.current),
+              websiteUrl: exp.websiteUrl || "",
+              displayOrder: typeof exp.displayOrder === "number" ? exp.displayOrder : i,
+            },
+            create: {
+              company: exp.company,
+              role: exp.role,
+              period: exp.period,
+              location: exp.location || "",
+              description: exp.description || "",
+              technologies: Array.isArray(exp.technologies) ? exp.technologies : [],
+              current: Boolean(exp.current),
+              websiteUrl: exp.websiteUrl || "",
+              displayOrder: typeof exp.displayOrder === "number" ? exp.displayOrder : i,
+            },
+          });
+        } else {
+          await tx.experience.create({
+            data: {
+              company: exp.company,
+              role: exp.role,
+              period: exp.period,
+              location: exp.location || "",
+              description: exp.description || "",
+              technologies: Array.isArray(exp.technologies) ? exp.technologies : [],
+              current: Boolean(exp.current),
+              websiteUrl: exp.websiteUrl || "",
+              displayOrder: typeof exp.displayOrder === "number" ? exp.displayOrder : i,
             },
           });
         }

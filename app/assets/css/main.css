@@ -604,6 +604,31 @@ html.js:not(.reduce) [data-reveal-scroll] {
   padding-top: var(--space-xl);
 }
 
+/* --- HERO TOP ROLE BADGE --- */
+.hero__top-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-dim);
+  background: rgba(255, 255, 255, 0.03);
+  width: fit-content;
+}
+.hero__top-role-text {
+  font-weight: 500;
+  color: var(--fg);
+}
+.hero__top-role-at {
+  opacity: 0.4;
+}
+.hero__top-role-company {
+  font-weight: 500;
+  color: var(--fg);
+}
+
 /* --- STATUS TERMINAL --- */
 .status-terminal {
   font-family: var(--font-mono);

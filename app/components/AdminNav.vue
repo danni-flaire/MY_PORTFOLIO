@@ -7,6 +7,7 @@ const pending = ref(false);
 const links = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/projects", label: "Projects" },
+  { href: "/admin/experience", label: "Experience" },
   { href: "/admin/tools", label: "Tools" },
   { href: "/admin/settings", label: "Profile" },
   { href: "/admin/seo", label: "SEO" },

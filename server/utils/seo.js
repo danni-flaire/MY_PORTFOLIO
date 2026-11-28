@@ -21,7 +21,10 @@ export function absolute(origin, path) {
 
 function safeToken(value) {
   const token = String(value || "").trim();
-  return /^[A-Za-z0-9_-]{8,120}$/.test(token) ? token : "";
+  if (!token) return "";
+  const match = token.match(/content=["']([^"']+)["']/i);
+  const clean = match ? match[1].trim() : token;
+  return clean.replace(/[<>"']/g, "").slice(0, 200);
 }
 
 export function verificationTokens(seo) {
@@ -78,6 +81,9 @@ export function publicProfile(profile) {
     professionalTitle: profile.professionalTitle,
     shortBio: profile.shortBio,
     about: profile.about,
+    currentCompany: profile.currentCompany || "",
+    currentCompanyRole: profile.currentCompanyRole || "",
+    currentCompanyUrl: profile.currentCompanyUrl || "",
     githubUrl: profile.githubUrl,
     linkedinUrl: profile.linkedinUrl,
     email: profile.email,

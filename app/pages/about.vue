@@ -10,6 +10,7 @@ const data = await fetchAbout();
 const page = computed(() => data.value || {});
 const profile = computed(() => page.value.profile || {});
 const projects = computed(() => page.value.projects || []);
+const experiences = computed(() => page.value.experiences || []);
 
 useSiteSeo(computed(() => page.value.seo));
 
@@ -103,6 +104,17 @@ const focusAreas = [
             </p>
           </div>
         </div>
+      </section>
+
+      <!-- Professional Experience in About -->
+      <section v-if="experiences.length" style="margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border-dim);" data-reveal-scroll>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+          <h2 class="label" style="opacity: 0.5;">Professional Experience</h2>
+          <span class="label" style="opacity: 0.5;">
+            {{ experiences.length }} {{ experiences.length === 1 ? 'Role' : 'Roles' }} Recorded
+          </span>
+        </div>
+        <ExperienceList :experiences="experiences" />
       </section>
 
       <!-- Selected Projects in About -->

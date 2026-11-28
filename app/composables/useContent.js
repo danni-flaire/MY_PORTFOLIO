@@ -74,6 +74,17 @@ export function useContent() {
     return data;
   }
 
+  async function fetchExperience(opts = {}) {
+    const { data, error } = await useFetch("/api/public/experience", opts);
+    if (error.value || !data.value) {
+      throw createError({
+        statusCode: error.value?.statusCode || 500,
+        statusMessage: error.value?.statusMessage || "Failed to load experience.",
+      });
+    }
+    return data;
+  }
+
   /* ---- ADMIN ---- */
 
   async function adminFetch(url, options = {}) {
@@ -96,6 +107,7 @@ export function useContent() {
     fetchTools,
     fetchAbout,
     fetchContact,
+    fetchExperience,
     adminFetch,
   };
 }

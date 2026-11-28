@@ -1,5 +1,5 @@
 <script setup>
-import { PhPlus, PhFolder, PhWrench, PhUser, PhGlobe, PhDownloadSimple, PhUploadSimple } from "@phosphor-icons/vue";
+import { PhPlus, PhFolder, PhWrench, PhUser, PhGlobe, PhDownloadSimple, PhUploadSimple, PhBriefcase } from "@phosphor-icons/vue";
 
 definePageMeta({ layout: "admin" });
 
@@ -14,6 +14,7 @@ const counts = computed(
       inProgress: 0,
       tools: 0,
       featured: 0,
+      experiences: 0,
     },
 );
 
@@ -99,6 +100,10 @@ async function handleFileSelect(e) {
           <p class="metric-card__label">Active Tools</p>
           <p class="metric-card__value">{{ counts.tools }}</p>
         </div>
+        <div class="metric-card">
+          <p class="metric-card__label">Experience Roles</p>
+          <p class="metric-card__value">{{ counts.experiences || 0 }}</p>
+        </div>
       </div>
     </section>
 
@@ -116,6 +121,18 @@ async function handleFileSelect(e) {
             <PhPlus :size="18" aria-hidden="true" />
           </div>
           <p style="font-size: 0.75rem; opacity: 0.5;">Add a new engineering case study, specify technologies, and publish.</p>
+        </NuxtLink>
+
+        <NuxtLink
+          to="/admin/experience"
+          class="metric-card"
+          style="display: flex; flex-direction: column; justify-content: space-between; min-height: 7rem;"
+        >
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <p style="font-weight: 500; font-size: 1.125rem;">Manage Experience</p>
+            <PhBriefcase :size="18" aria-hidden="true" />
+          </div>
+          <p style="font-size: 0.75rem; opacity: 0.5;">Manage companies, roles, career timeline, and set current position.</p>
         </NuxtLink>
 
         <NuxtLink

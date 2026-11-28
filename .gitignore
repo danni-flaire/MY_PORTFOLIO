@@ -13,3 +13,12 @@ node_modules/
 .DS_Store
 dist/
 .prisma/
+
+# Agent & IDE workspace directories
+.agent/
+.agents/
+.claude/
+.codex/
+.cursor/
+.gemini/
+.opencode/
