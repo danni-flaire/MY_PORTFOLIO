@@ -1,10 +1,14 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { gsap } from "gsap";
+import { TextPlugin } from "gsap/TextPlugin";
 import {
   PhArrowRight,
   PhGithubLogo,
   PhArrowUpRight,
 } from "@phosphor-icons/vue";
+
+gsap.registerPlugin(TextPlugin);
 
 const props = defineProps({
   profile: {
@@ -20,6 +24,63 @@ const heroNameParts = computed(() => {
     first: parts[0] || "Danni",
     rest: parts.slice(1).join(" ") || "Flaire",
   };
+});
+
+const firstNameEl = ref(null);
+const lastNameEl = ref(null);
+const roleLineEl = ref(null);
+const focusSummaryEl = ref(null);
+
+// Animate hero text on mount
+onMounted(() => {
+  if (!import.meta.client) return;
+
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+
+  // Animate first name
+  if (firstNameEl.value) {
+    gsap.set(firstNameEl.value, { opacity: 0, y: 30 });
+    tl.to(firstNameEl.value, { opacity: 1, y: 0, duration: 0.8 }, 0);
+  }
+
+  // Animate last name with slight delay
+  if (lastNameEl.value) {
+    gsap.set(lastNameEl.value, { opacity: 0, y: 30 });
+    tl.to(lastNameEl.value, { opacity: 1, y: 0, duration: 0.8 }, 0.1);
+  }
+
+  // Animate role line with text reveal
+  if (roleLineEl.value) {
+    const roleText = roleLineEl.value.textContent;
+    gsap.set(roleLineEl.value, { opacity: 0 });
+    tl.to(roleLineEl.value, { opacity: 1, duration: 0.3 }, 0.4);
+    tl.fromTo(
+      roleLineEl.value,
+      { text: "" },
+      {
+        text: roleText,
+        duration: 1.5,
+        ease: "power2.out",
+        splitBy: "chars",
+      },
+      0.4
+    );
+  }
+
+  // Animate focus summary
+  if (focusSummaryEl.value) {
+    gsap.set(focusSummaryEl.value, { opacity: 0, y: 20 });
+    tl.to(focusSummaryEl.value, { opacity: 1, y: 0, duration: 0.6 }, 0.7);
+  }
+
+  // Animate buttons and pills
+  gsap.from(".hero-btn, .hero-github-btn, .focus-pill", {
+    opacity: 0,
+    y: 20,
+    duration: 0.6,
+    stagger: 0.08,
+    ease: "power3.out",
+  }, 0.9);
 });
 </script>
 
@@ -44,17 +105,17 @@ const heroNameParts = computed(() => {
         <!-- Editorial Asymmetrical Layout: Name & Statement -->
         <div class="hero-title-group">
           <h1 class="hero-name">
-            <span class="first-name">{{ heroNameParts.first }}</span>
-            <span class="last-name">{{ heroNameParts.rest }}</span>
+            <span class="first-name" ref="firstNameEl">{{ heroNameParts.first }}</span>
+            <span class="last-name" ref="lastNameEl">{{ heroNameParts.rest }}</span>
           </h1>
 
           <div class="hero-statement">
-            <p class="role-line">
+            <p class="role-line" ref="roleLineEl">
               {{
                 profile.heroTitle || "Software Engineer · AI Engineer"
               }}
             </p>
-            <p class="focus-summary" v-if="profile.heroSummary">
+            <p class="focus-summary" ref="focusSummaryEl" v-if="profile.heroSummary">
               {{ profile.heroSummary }}
             </p>
           </div>
