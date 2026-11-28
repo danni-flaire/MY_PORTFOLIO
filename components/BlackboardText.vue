@@ -1,7 +1,7 @@
 <script setup>
 import { gsap } from 'gsap'
 import { TextPlugin } from 'gsap/TextPlugin'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 // Register the TextPlugin
 gsap.registerPlugin(TextPlugin)
@@ -39,40 +39,30 @@ function hexToRgb(hex) {
   ] : [255, 255, 255]
 }
 
+const titleElement = ref(null)
+
 // Initialize the writing animation when component mounts
 onMounted(() => {
   if (!import.meta.client) return
   
-  const title = props.title
-  const titleElement = document.querySelector('.blackboard-title .letters')
+  const el = titleElement.value
+  if (!el) return
   
-  if (titleElement) {
-    // Set initial state - empty or hidden
-    titleElement.textContent = ''
-    titleElement.style.color = props.color
-    
-    // Write the title letter by letter using GSAP TextPlugin
-    gsap.fromTo(
-      titleElement,
-      { text: '' },
-      {
-        text: title,
-        duration: 3,
-        ease: 'power2.out',
-        splitBy: 'chars',
-        onUpdate: () => {
-          // Add a subtle typewriter cursor effect
-          const chars = titleElement.textContent.split('')
-          titleElement.innerHTML = chars.map((char, i) => {
-            if (i < chars.length - 1) {
-              return `<span class="char" style="opacity: 1; color: ${props.color}">${char}</span>`
-            }
-            return `<span class="char-final" style="opacity: 1; color: ${props.color}">${char}</span>`
-          }).join('')
-        }
-      }
-    )
-  }
+  // Set initial state - empty
+  el.textContent = ''
+  el.style.color = props.color
+  
+  // Write the title letter by letter using GSAP TextPlugin
+  gsap.fromTo(
+    el,
+    { text: '' },
+    {
+      text: props.title,
+      duration: 3,
+      ease: 'power2.out',
+      splitBy: 'chars',
+    }
+  )
 })
 </script>
 
@@ -80,7 +70,7 @@ onMounted(() => {
   <div class="blackboard-container">
     <div class="blackboard" :style="styleObj">
       <h2 class="blackboard-title">
-        <span class="letters">{{ title }}</span>
+        <span class="letters" ref="titleElement"></span>
       </h2>
     </div>
   </div>
