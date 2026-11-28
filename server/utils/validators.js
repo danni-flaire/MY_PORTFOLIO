@@ -129,6 +129,22 @@ const profileSchema = z.object({
     .refine((value) => value === "" || isEmail(value), "Enter a valid email address."),
   available: z.boolean(),
   availabilityLabel: z.string().trim().min(1, "Availability label is required.").max(80),
+  // Hero page fields
+  heroName: z.string().trim().min(1, "Hero name is required.").max(120).optional().default("Danni Flaire"),
+  heroTitle: z.string().trim().min(1, "Hero title is required.").max(160).optional().default("Software Engineer · AI Engineer"),
+  heroSummary: z.string().trim().min(1, "Hero summary is required.").max(1000).optional().default(""),
+  focusPills: z.union([z.array(z.string()), z.string()]).optional().default([]),
+  heroButton1Label: z.string().trim().max(80).optional().default("Explore Projects"),
+  heroButton1Url: optionalUrl.optional().default("/projects"),
+  heroButton2Label: z.string().trim().max(80).optional().default("Get in Touch"),
+  heroButton2Url: optionalUrl.optional().default("/contact"),
+  heroButton3Label: z.string().trim().max(80).optional().default("GitHub"),
+  heroButton3Url: optionalUrl.optional().default("https://github.com/danni-flaire"),
+  heroImage1: optionalUrl.optional().default(""),
+  heroImage2: optionalUrl.optional().default(""),
+  // Contact page fields
+  contactTitle: z.string().trim().max(160).optional().default("Let's build something extraordinary."),
+  contactSubtitle: z.string().trim().max(400).optional().default(""),
 });
 
 export function parseProfile(input) {
@@ -144,6 +160,11 @@ export function parseProfile(input) {
       githubUrl: result.data.githubUrl || "",
       linkedinUrl: result.data.linkedinUrl || "",
       email: result.data.email.toLowerCase(),
+      focusPills: technologies(result.data.focusPills).items,
+      heroImage1: result.data.heroImage1 || "",
+      heroImage2: result.data.heroImage2 || "",
+      contactTitle: result.data.contactTitle || "Let's build something extraordinary.",
+      contactSubtitle: result.data.contactSubtitle || "",
     },
   };
 }

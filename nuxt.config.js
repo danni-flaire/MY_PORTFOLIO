@@ -17,7 +17,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: "en" },
-      title: "Danni Flaire",
+      title: "Danni Flaire — Software Engineer & AI Engineer",
       meta: [
         { charset: "utf-8" },
         {
@@ -25,24 +25,45 @@ export default defineNuxtConfig({
           content: "width=device-width, initial-scale=1, viewport-fit=cover",
         },
         { name: "theme-color", content: "#000000" },
-        { name: "color-scheme", content: "dark" },
+        { name: "color-scheme", content: "light dark" },
         { name: "format-detection", content: "telephone=no" },
       ],
       link: [
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        {
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+          crossorigin: "",
+        },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
+        },
       ],
       script: [
         {
-          innerHTML:
-            "document.documentElement.classList.add('js');try{if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reduce')}}catch(e){}",
+          innerHTML: `(function(){
+            try {
+              var stored = localStorage.getItem('df_theme');
+              var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+              var theme = stored ? stored : (prefersDark ? 'dark' : 'light');
+              document.documentElement.setAttribute('data-theme', theme);
+              document.documentElement.classList.add(theme);
+              if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('reduce');
+              }
+            } catch(e) {}
+          })();`,
           tagPosition: "head",
         },
       ],
     },
   },
   runtimeConfig: {
-    sessionSecret: "",
-    googleSiteVerification: "",
+    sessionSecret:
+      process.env.SESSION_SECRET || process.env.NUXT_SESSION_SECRET || "",
+    googleSiteVerification: "a6ec85b552cbf948",
     bingSiteVerification: "",
     public: {
       siteUrl: "https://danni-flaire.vercel.app",
@@ -51,6 +72,7 @@ export default defineNuxtConfig({
   routeRules: {
     "/**": { headers: securityHeaders },
     "/admin/**": {
+      ssr: false,
       headers: {
         ...securityHeaders,
         "X-Robots-Tag": "noindex, nofollow",

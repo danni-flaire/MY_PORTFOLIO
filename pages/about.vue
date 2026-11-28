@@ -1,11 +1,215 @@
-<script setup>
-defineOptions(AboutPage, { inheritAttrs: false })
+  <script setup>
+import { computed } from 'vue';
+import { PhGithubLogo, PhLinkedinLogo, PhEnvelopeSimple, PhArrowUpRight } from '@phosphor-icons/vue';
+
+const { fetchAbout } = useContent();
+const { data } = await fetchAbout();
+
+const profile = computed(() => data.value?.profile || {});
+const seo = computed(() => data.value?.seo || {});
+
+useHead(() => {
+  if (!seo.value) return {};
+  return {
+    title: seo.value.title || 'About — Danni Flaire',
+    meta: [
+      { name: 'description', content: seo.value.description },
+      { property: 'og:title', content: seo.value.ogTitle || seo.value.title },
+      { property: 'og:description', content: seo.value.ogDescription || seo.value.description },
+      { property: 'og:type', content: 'profile' },
+      { property: 'og:url', content: seo.value.url },
+    ],
+    link: [
+      { rel: 'canonical', href: seo.value.url },
+    ],
+    script: seo.value.jsonLd ? [
+      {
+        type: 'application/ld+json',
+        innerHTML: seo.value.jsonLd,
+      },
+    ] : [],
+  };
+});
 </script>
 
 <template>
-  <PageLayout>
-    <section id="about" class="about-page__section">
-      <About />
-    </section>
-  </PageLayout>
+  <div class="about-page">
+    <div class="about-hero">
+      <div class="container-editorial">
+        <span class="page-eyebrow">Engineering Profile</span>
+        <h1 class="page-title">About Danni Flaire</h1>
+        <p class="page-lead">{{ profile.professionalTitle || 'Software Engineer · AI Engineer' }}</p>
+      </div>
+    </div>
+
+    <div class="container-editorial about-content-wrap">
+      <div class="about-narrative">
+        <div
+          v-for="(para, idx) in (profile.about || profile.shortBio || '').split('\n\n')"
+          :key="idx"
+          class="about-para-block"
+        >
+          <p>{{ para }}</p>
+        </div>
+      </div>
+
+      <div class="about-identity-box">
+        <h2 class="identity-heading">Verified Profiles & Inquiries</h2>
+        <div class="identity-links">
+          <a
+            v-if="profile.githubUrl"
+            :href="profile.githubUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="identity-link-item"
+          >
+            <PhGithubLogo :size="20" weight="bold" />
+            <div class="link-meta">
+              <span class="link-label">GitHub</span>
+              <span class="link-value">{{ profile.githubUrl }}</span>
+            </div>
+            <PhArrowUpRight :size="16" class="link-arrow" />
+          </a>
+
+          <a
+            v-if="profile.linkedinUrl"
+            :href="profile.linkedinUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="identity-link-item"
+          >
+            <PhLinkedinLogo :size="20" weight="bold" />
+            <div class="link-meta">
+              <span class="link-label">LinkedIn</span>
+              <span class="link-value">{{ profile.linkedinUrl }}</span>
+            </div>
+            <PhArrowUpRight :size="16" class="link-arrow" />
+          </a>
+
+          <a
+            v-if="profile.email"
+            :href="`mailto:${profile.email}`"
+            class="identity-link-item"
+          >
+            <PhEnvelopeSimple :size="20" weight="bold" />
+            <div class="link-meta">
+              <span class="link-label">Email</span>
+              <span class="link-value">{{ profile.email }}</span>
+            </div>
+            <PhArrowUpRight :size="16" class="link-arrow" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 </template>
+
+<style scoped>
+.about-hero {
+  padding: 5rem 0 3rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-secondary);
+}
+
+.page-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.page-lead {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+}
+
+.about-content-wrap {
+  padding: 4rem 2rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+}
+
+.about-narrative {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.about-identity-box {
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.identity-heading {
+  font-family: var(--font-sans);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+}
+
+.identity-links {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.identity-link-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+}
+
+.identity-link-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.link-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.link-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.link-value {
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.link-arrow {
+  color: var(--text-muted);
+}
+</style>

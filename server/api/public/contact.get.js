@@ -2,8 +2,25 @@ import { jsonLdScript } from "#shared/jsonld.js";
 
 export default defineEventHandler(async () => {
   const { profile, seo, origin } = await loadContent();
-
   const url = absolute(origin, "/contact");
+  const tokens = verificationTokens(seo);
+
+  const personGraph = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.displayName,
+    jobTitle: profile.professionalTitle,
+    description: profile.shortBio,
+    url: origin,
+    sameAs: [profile.githubUrl, profile.linkedinUrl].filter(Boolean),
+    knowsAbout: [
+      "Software Engineering",
+      "AI Engineering",
+      "LLM Systems",
+      "Machine Learning",
+    ],
+  };
+
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -12,8 +29,21 @@ export default defineEventHandler(async () => {
         "@id": `${url}#page`,
         url,
         name: `Contact — ${profile.displayName}`,
-        description: `Get in touch with ${profile.displayName}.`,
+        description: `Get in touch with ${profile.displayName} for engineering roles, technical collaboration, and consulting.`,
         isPartOf: { "@id": `${origin}/#website` },
+        mainEntity: personGraph,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${origin}/`,
+          },
+          { "@type": "ListItem", position: 2, name: "Contact", item: url },
+        ],
       },
     ],
   };
@@ -22,14 +52,14 @@ export default defineEventHandler(async () => {
     profile: publicProfile(profile),
     seo: {
       title: `Contact — ${profile.displayName}`,
-      description: `Get in touch with ${profile.displayName} for engineering work, collaborations, and inquiries.`,
+      description: `Get in touch with ${profile.displayName} for engineering roles, technical collaboration, and consulting.`,
       ogTitle: `Contact — ${profile.displayName}`,
       ogDescription: `Contact ${profile.displayName}.`,
       ogType: "website",
       url,
       indexable: seo.indexable,
-      googleVerification: verificationTokens(seo).google,
-      bingVerification: verificationTokens(seo).bing,
+      googleVerification: tokens.google,
+      bingVerification: tokens.bing,
       jsonLd: jsonLdScript(graph),
     },
   };

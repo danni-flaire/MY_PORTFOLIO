@@ -1,34 +1,197 @@
-# Danni Flaire — Portfolio
+# Danni Flaire — Personal Portfolio & Search Presence
 
-Nuxt 4 portfolio for Akinlabi Daniel (Danni Flaire), with an SSR public site, Prisma/PostgreSQL content backend, an authenticated admin workspace, responsive themes, and refined typography and motion.
+## Overview
 
-## Local setup
+A personal portfolio website for Danni Flaire, Software Engineer & AI Engineer, built with Nuxt 3, Vue 3, and Prisma/PostgreSQL. The website features:
 
-1. Use Node.js 20 or newer and install dependencies: `npm install`.
+- **Dual-theme support**: Dark mode (Vercel-inspired) and Light mode (Tom Brown Design-inspired)
+- **Full SEO infrastructure**: Structured data, sitemap, robots.txt, Google Search Console readiness
+- **GitHub discoverability**: Profile optimization and linking strategy
+- **Admin dashboard**: Content management for projects, tools, profile, and SEO
+- **Server-side rendering**: For optimal Google indexing
+
+## Technology Stack
+
+- Nuxt 3, Vue 3, JavaScript only
+- GSAP, GSAP ScrollTrigger, GSAP Flip
+- Three.js
+- Phosphor Icons
+- Plain CSS with dual-theme variables
+- PostgreSQL via Prisma
+- Nuxt server routes
+- GitHub, Vercel for deployment
+
+## Pages
+
+### Public Pages (each with meaningful content, title, description, canonical URL)
+
+| Page | Route |
+|------|-------|
+| Home | `/` |
+| About | `/about` |
+| Projects | `/projects` |
+| Project Detail | `/projects/[slug]` |
+| Tools | `/tools` |
+| Contact | `/contact` |
+
+### Admin Routes (protected)
+
+| Route | Description |
+|-------|-------------|
+| `/admin/login` | Admin authentication |
+| `/admin` | Dashboard overview |
+| `/admin/projects` | Manage projects (CRUD, publish/unpublish) |
+| `/admin/tools` | Manage tools (CRUD, reorder) |
+| `/admin/profile` | Edit profile (bio, social links, contact) |
+| `/admin/seo` | SEO metadata configuration |
+
+## Google Search Visibility
+
+### Personal Brand Entity
+
+- **Name**: Danni Flaire
+- **Professional identity**: Software Engineer / AI Engineer
+- Consistent identity across all pages, metadata, and structured data
+
+### Person Structured Data (JSON-LD)
+
+Implemented on the homepage with:
+
+- `name`: "Danni Flaire"
+- `url`: canonical website URL
+- `jobTitle`: "Software Engineer / AI Engineer"
+- `description`: professional summary
+- `sameAs`: verified public profiles (GitHub, LinkedIn)
+- `knowsAbout`: relevant technical areas
+
+### Website Structured Data
+
+- `WebSite` schema
+- `Person` schema
+- `ProfilePage` schema
+- `BreadcrumbList`
+- `ItemList` for projects and tools
+- `CreativeWork`/`SoftwareSourceCode` for qualifying projects
+
+### Sitemap & robots.txt
+
+- **Sitemap**: `/sitemap.xml` — dynamically generated from published projects, profile, and static routes
+- **robots.txt**: Excludes `/admin` and `/api` routes, includes sitemap reference
+
+### Google Search Console
+
+- Google verification token: `a6ec85b552cbf948`
+- Domain: `danni-flaire.vercel.app`
+- Sitemap submitted: `/sitemap.xml`
+- Indexability: All public pages are indexable; admin routes are noindexed
+
+### GitHub Discoverability
+
+- GitHub profile link: `https://github.com/danni-flaire`
+- Links displayed in: Footer, Homepage contact section, About page, Contact page
+- Verified URLs included in Person schema's `sameAs` property
+- Repository URLs link back to portfolio
+
+### Desired Google Search Results
+
+- `Danni Flaire — Personal Website`
+- `Danni Flaire — Projects`
+- `Danni Flaire — Tools`
+- `Danni Flaire — About`
+- `Danni Flaire — GitHub`
+
+Supported by clear page titles, distinctive meta descriptions, logical URL structures, internal linking, and structured data.
+
+## SEO Features
+
+- **SSR**: All pages render server-side for Google crawler access
+- **Unique metadata**: Per-page titles, descriptions, Open Graph tags
+- **Canonical URLs**: Unique canonical URL per page
+- **JSON-LD**: Person, ProfilePage, ItemList, WebSite, BreadcrumbList schemas
+- **Crawlable anchors**: All links are HTML anchors, not JavaScript-only
+- **Proper HTTP status codes**: 200 for indexable pages, 404 for missing resources
+- **Admin noindex/nofollow**: Admin routes protected from indexing
+
+## Project Management
+
+Each project supports:
+
+- Title, slug, short description, detailed description
+- Technologies (array), live URL, GitHub repository URL
+- Status: In Progress / Completed / Archived
+- Publication status: published / unpublished
+- Featured status
+- SEO title and description
+
+## Tools Management
+
+Each tool supports:
+
+- Name, description, category
+- Official website URL, documentation URL
+- Manageable from admin dashboard
+
+## Admin Dashboard
+
+- **Projects**: Create, edit, delete, publish, unpublish, mark complete, add live/GitHub links, manage SEO
+- **Tools**: Create, edit, delete, reorder
+- **Profile**: Edit biography, professional title, GitHub, LinkedIn, Gmail, availability
+- **SEO**: Homepage metadata, project metadata, canonical domain, Google/Bing verification
+
+## Development
+
+### Local Setup
+
+1. Use Node.js 20 or newer and install dependencies: `npm install`
 2. Copy `.env.example` to `.env` and provide a PostgreSQL connection. Do not commit `.env`.
-3. Apply migrations: `npm run db:migrate` (for local migration authoring use Prisma migrate dev).
-4. Create the first admin interactively: `npm run admin:create`. Use an email and a password of at least 14 characters.
-5. Start Nuxt: `npm run dev`.
+3. Apply migrations: `npm run db:migrate`
+4. Create the first admin: `npm run admin:create`
+5. Start Nuxt: `npm run dev`
 
-The public content endpoint provides empty project/tool/experience collections until managed content is published. The portfolio avoids invented work history and fabricated project claims. Nuxt's application entry is `pages/index.vue`; keep the root `app.vue` to the application shell (`<NuxtPage />`) so the homepage remains file-based and routed normally.
+### Database Seed
 
-## Configuration
+Run `node scripts/seed.js` to populate the database with initial content.
 
-Copy `.env.example` to `.env` for local development. The committed `.env.example` is a template only; replace placeholders with your provider values and never commit real secrets. Set `DATABASE_URL` and `DIRECT_URL` for Prisma CLI commands, plus `NUXT_SESSION_SECRET` (at least 32 characters) and `NUXT_PUBLIC_SITE_URL` for canonical production origin.
+### Deployment
 
-## Admin
+1. Run production build: `npm run build`
+2. Test every route
+3. Verify metadata and structured data
+4. Verify sitemap and robots.txt
+5. Configure Vercel with environment variables
+6. Deploy to Vercel
 
-Routes: `/admin/login`, `/admin`, `/admin/projects`, `/admin/tools`, `/admin/settings`, `/admin/seo`. The public portfolio includes crawlable `/projects` and `/projects/:slug` case-study routes. Authentication and write endpoints verify the database session server-side. Admin cookies are HttpOnly, SameSite=Lax, and Secure in production. Run `npm run admin:create` only after the database migration has been applied.
+## Dual Themes
 
-## Database and deployment
+### Dark Mode (Vercel-inspired)
 
-Prisma schema is in `prisma/schema.prisma`; migrations live in `prisma/migrations`. Import the repository into Vercel as a Nuxt project, configure the environment variables above, and deploy. Run `npm run db:migrate` (or `npx prisma migrate deploy`) against the production database before enabling admin operations.
+- Sophisticated technology company experience
+- Dark background with careful contrast
+- Minimal, clean interface
+- Subtle motion and micro-interactions
 
-`/sitemap.xml` is generated dynamically from published projects, and `/robots.txt` excludes admin routes.
+### Light Mode (Tom Brown Design-inspired)
 
-## Checks
+- Spacious composition
+- Strong typographic hierarchy
+- Asymmetrical layouts
+- Large headlines
+- Minimal navigation
+- Generous negative space
+- Carefully positioned content
 
-- `npm run test`
-- `npm run build`
+Both themes work throughout the entire website, including the admin dashboard.
 
-The test suite covers slugs, URL and email validation, status labels, date formatting, sitemap XML generation, and content validators.
+## Final Deliverables
+
+- Complete portfolio website with dual-theme support
+- Functional admin dashboard with CRUD operations
+- Individual project pages with server-rendered URLs
+- Dedicated tools page with manageable content
+- About and contact pages with structured data
+- Working SEO infrastructure (sitemap, robots.txt, JSON-LD)
+- Google Search Console setup instructions
+- GitHub discoverability implementation
+- Dynamic sitemap generation
+- Vercel deployment configuration
+- Technical documentation

@@ -1,53 +1,49 @@
 import { jsonLdScript } from "#shared/jsonld.js";
 
 export default defineEventHandler(async () => {
-  const { profile, seo, origin } = await loadContent();
+  const { seo, origin } = await loadContent();
+  const url = absolute(origin, "/tools");
+  const tokens = verificationTokens(seo);
+
   const tools = await prisma.tool.findMany({
     orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
   });
 
-  const url = absolute(origin, "/tools");
+  const itemListItems = tools.map((tool, index) => ({
+    "@type": "SoftwareApplication",
+    name: tool.name,
+    description: tool.description,
+    url:
+      tool.websiteUrl ||
+      `${origin}/tools#${encodeURIComponent(tool.name.toLowerCase().replace(/\s+/g, "-"))}`,
+    applicationCategory: tool.category || "Developer Tools",
+    operatingSystem: "Platform independent",
+  }));
+
   const graph = {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${url}#page`,
-        url,
-        name: `Tools — ${profile.displayName}`,
-        description: `Technologies and tools used by ${profile.displayName}.`,
-        isPartOf: { "@id": `${origin}/#website` },
-      },
-    ],
+    "@type": "ItemList",
+    name: "Tools & Technologies — Danni Flaire",
+    description:
+      "Technologies, frameworks, runtime environments and models used by Danni Flaire.",
+    itemListElement: itemListItems,
   };
 
   return {
-    profile: publicProfile(profile),
     tools,
-    seo: meta({
-      title: `Tools — ${profile.displayName}`,
-      description: `Technologies and tools used by ${profile.displayName} for software engineering, AI, and machine learning.`,
-      ogTitle: `Tools — ${profile.displayName}`,
-      ogDescription: seo.ogDescription,
+    seo: {
+      title: "Tools & Technologies — Danni Flaire",
+      description:
+        "Technologies, frameworks, runtime environments and models used by Danni Flaire for software engineering and applied AI.",
+      ogTitle: "Tools & Technologies — Danni Flaire",
+      ogDescription:
+        "Technologies, frameworks, runtime environments and models used by Danni Flaire for software engineering and applied AI.",
+      ogType: "website",
       url,
       indexable: seo.indexable,
-      tokens: verificationTokens(seo),
-      graph,
-    }),
+      googleVerification: tokens.google,
+      bingVerification: tokens.bing,
+      jsonLd: jsonLdScript(graph),
+    },
   };
 });
-
-function meta({ title, description, ogTitle, ogDescription, url, indexable, tokens, graph }) {
-  return {
-    title,
-    description,
-    ogTitle,
-    ogDescription,
-    ogType: "website",
-    url,
-    indexable,
-    googleVerification: tokens.google,
-    bingVerification: tokens.bing,
-    jsonLd: jsonLdScript(graph),
-  };
-}

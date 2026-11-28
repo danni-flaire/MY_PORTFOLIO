@@ -66,6 +66,22 @@ model Profile {
   email              String   @default("")
   available          Boolean  @default(true)
   availabilityLabel  String   @default("Available for selected work")
+  // Hero page customizable fields
+  heroName           String   @default("Danni Flaire")
+  heroTitle          String   @default("Software Engineer · AI Engineer")
+  heroSummary        String   @default("Building low-latency LLM systems, intelligent agent architectures, and resilient distributed backends with mathematical rigor and visual restraint.")
+  focusPills         String[] @default(["LLM Systems", "AI Agents", "Distributed Backends", "Strict Schema Inference", "Nuxt 4 / Vue 3"])
+  heroButton1Label   String   @default("Explore Projects")
+  heroButton1Url     String   @default("/projects")
+  heroButton2Label   String   @default("Get in Touch")
+  heroButton2Url     String   @default("/contact")
+  heroButton3Label   String   @default("GitHub")
+  heroButton3Url     String   @default("https://github.com/danni-flaire")
+  heroImage1         String   @default("")
+  heroImage2         String   @default("")
+  // Contact page fields
+  contactTitle       String   @default("Let's build something extraordinary.")
+  contactSubtitle    String   @default("Available for selected senior engineering roles, LLM systems architecture, and specialized technical contracts.")
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
 }

@@ -2,18 +2,28 @@ import { jsonLdScript } from "#shared/jsonld.js";
 
 export default defineEventHandler(async () => {
   const { profile, seo, origin } = await loadContent();
-  const [projects, experiences] = await Promise.all([
-    prisma.project.findMany({
-      where: { published: true },
-      orderBy: publishedOrder,
-      take: 4,
-    }),
-    prisma.experience.findMany({
-      orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-    }),
-  ]);
-
   const url = absolute(origin, "/about");
+  const tokens = verificationTokens(seo);
+
+  const personGraph = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.displayName,
+    jobTitle: profile.professionalTitle,
+    description: profile.shortBio,
+    url: origin,
+    sameAs: [profile.githubUrl, profile.linkedinUrl].filter(Boolean),
+    knowsAbout: [
+      "Software Engineering",
+      "AI Engineering",
+      "LLM Systems",
+      "Machine Learning",
+      "Distributed Systems",
+      "Backend Architecture",
+      "Applied AI",
+    ],
+  };
+
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -24,32 +34,35 @@ export default defineEventHandler(async () => {
         name: `About — ${profile.displayName}`,
         description: profile.shortBio,
         isPartOf: { "@id": `${origin}/#website` },
-        mainEntity: {
-          "@type": "Person",
-          name: profile.displayName,
-          jobTitle: profile.professionalTitle,
-          description: profile.shortBio,
-          url: origin,
-          ...(profile.githubUrl ? { sameAs: [profile.githubUrl, profile.linkedinUrl].filter(Boolean) } : {}),
-        },
+        mainEntity: personGraph,
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: `${origin}/`,
+          },
+          { "@type": "ListItem", position: 2, name: "About", item: url },
+        ],
       },
     ],
   };
 
   return {
     profile: publicProfile(profile),
-    projects: projects.map((p) => publicProject(p, origin)),
-    experiences,
     seo: {
       title: `About — ${profile.displayName}`,
       description: profile.shortBio,
       ogTitle: `About — ${profile.displayName}`,
       ogDescription: profile.shortBio,
-      ogType: "website",
+      ogType: "profile",
       url,
       indexable: seo.indexable,
-      googleVerification: verificationTokens(seo).google,
-      bingVerification: verificationTokens(seo).bing,
+      googleVerification: tokens.google,
+      bingVerification: tokens.bing,
       jsonLd: jsonLdScript(graph),
     },
   };

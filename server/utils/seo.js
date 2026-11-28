@@ -89,6 +89,22 @@ export function publicProfile(profile) {
     email: profile.email,
     available: profile.available,
     availabilityLabel: profile.availabilityLabel,
+    // Hero page customizable fields
+    heroName: profile.heroName || "Danni Flaire",
+    heroTitle: profile.heroTitle || "Software Engineer · AI Engineer",
+    heroSummary: profile.heroSummary || "",
+    focusPills: Array.isArray(profile.focusPills) ? profile.focusPills : [],
+    heroButton1Label: profile.heroButton1Label || "Explore Projects",
+    heroButton1Url: profile.heroButton1Url || "/projects",
+    heroButton2Label: profile.heroButton2Label || "Get in Touch",
+    heroButton2Url: profile.heroButton2Url || "/contact",
+    heroButton3Label: profile.heroButton3Label || "GitHub",
+    heroButton3Url: profile.heroButton3Url || "https://github.com/danni-flaire",
+    heroImage1: profile.heroImage1 || "",
+    heroImage2: profile.heroImage2 || "",
+    // Contact page fields
+    contactTitle: profile.contactTitle || "Let's build something extraordinary.",
+    contactSubtitle: profile.contactSubtitle || "",
     updatedAt: profile.updatedAt,
   };
 }
