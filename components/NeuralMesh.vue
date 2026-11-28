@@ -1,9 +1,13 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount, watch } from "vue";
-import { useTheme } from "@vueuse/core";
+import { ref, onMounted, onBeforeUnmount, watch, computed } from "vue";
 
 const canvasRef = ref(null);
-const { theme } = useTheme();
+
+// Simple theme detection without @vueuse/core
+const theme = computed(() => {
+  if (!import.meta.client) return "dark";
+  return document.documentElement.getAttribute("data-theme") || "dark";
+});
 
 let renderer = null;
 let scene = null;
