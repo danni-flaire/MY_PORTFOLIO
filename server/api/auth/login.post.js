@@ -6,10 +6,10 @@ function limited(event) {
   const ip = forwarded.split(",")[0].trim() || "local";
   const now = Date.now();
   const current = attempts.get(ip);
-  const entry = !current || current.reset < now ? { count: 0, reset: now + 15 * 60 * 1000 } : current;
+  const entry = !current || current.reset < now ? { count: 0, reset: now + 5 * 60 * 1000 } : current;
   entry.count += 1;
   attempts.set(ip, entry);
-  return entry.count > 8;
+  return entry.count > 50;
 }
 
 export default defineEventHandler(async (event) => {
