@@ -151,10 +151,11 @@ watch(() => route.path, () => {
   margin: 0 auto;
   padding: 0 1.5rem;
   border-radius: 9999px;
-  background: color-mix(in srgb, var(--bg-secondary) 92%, transparent);
-  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(18px) saturate(1.2);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  background: color-mix(in srgb, var(--bg-secondary) 88%, transparent);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   pointer-events: auto;
 }
 
@@ -206,20 +207,30 @@ watch(() => route.path, () => {
   font-size: 0.875rem;
   font-weight: 400;
   color: var(--text-secondary);
-  transition: color 0.15s ease, background-color 0.15s ease;
+  transition: color 0.15s ease;
   position: relative;
-  padding: 0.55rem 0.9rem;
-  border-radius: 9999px;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
 }
 
-.nav-link:hover,
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
 .nav-link.is-active {
   color: var(--text-primary);
-  background: var(--bg-hover);
 }
 
 .nav-link.is-active::after {
-  display: none;
+  content: "";
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 0.1rem;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.65;
 }
 
 .header-actions {
@@ -233,20 +244,19 @@ watch(() => route.path, () => {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 2.55rem;
-  padding: 0.55rem 1rem;
+  min-height: 2.4rem;
+  padding: 0.5rem 0.95rem;
   border-radius: 9999px;
   background: var(--text-primary);
   color: var(--bg-primary);
   font-size: 0.8rem;
-  font-weight: 550;
+  font-weight: 500;
   white-space: nowrap;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 
 .nav-contact-link:hover {
-  transform: translateY(-1px);
-  opacity: 0.86;
+  opacity: 0.85;
 }
 
 .theme-toggle-btn {
@@ -258,12 +268,11 @@ watch(() => route.path, () => {
   border-radius: 9999px;
   background: transparent;
   color: var(--text-secondary);
-  transition: all 0.2s ease;
+  transition: color 0.15s ease;
 }
 
 .theme-toggle-btn:hover {
   color: var(--text-primary);
-  background: var(--bg-hover);
 }
 
 .mobile-menu-btn {
@@ -318,12 +327,12 @@ watch(() => route.path, () => {
   right: 1rem;
   max-height: calc(100dvh - 7rem);
   overflow-y: auto;
-  background: color-mix(in srgb, var(--bg-secondary) 96%, transparent);
-  border: 0;
-  border-radius: 1.5rem;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  background: color-mix(in srgb, var(--bg-secondary) 92%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   z-index: 99;
   padding: 1.5rem;
 }
