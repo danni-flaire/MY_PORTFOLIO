@@ -46,9 +46,10 @@ const heroNameParts = computed(() => {
                 profile.heroTitle || "Software Engineer · AI Engineer"
               }}
             </p>
-            <p class="focus-summary" v-if="profile.heroSummary">
-              {{ profile.heroSummary }}
-            </p>
+            <BlackboardText
+              v-if="profile.heroSummary"
+              :text="profile.heroSummary"
+            />
           </div>
         </div>
 
@@ -140,25 +141,23 @@ const heroNameParts = computed(() => {
   --world-map-dot-color: var(--text-primary);
   position: absolute;
   z-index: 1;
-  top: 9%;
-  right: -7%;
-  width: min(75vw, 1050px);
-  opacity: 0.12;
+  top: 8%;
+  right: -5%;
+  width: min(85vw, 1150px);
+  opacity: 0.32;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 82%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 82%, transparent 100%);
 }
 
 /* Dotted map theming */
 [data-theme="light"] .hero-map-wrap {
   --world-map-dot-color: #1a1a18;
-  opacity: 0.17;
+  opacity: 0.28;
 }
 
 [data-theme="dark"] .hero-map-wrap,
 :root:not([data-theme="light"]) .hero-map-wrap {
-  --world-map-dot-color: #d8e4e8;
-  opacity: 0.16;
+  --world-map-dot-color: #9ec5e8;
+  opacity: 0.35;
 }
 
 /* Entrance is CSS-only: if animation is unavailable or disabled, the hero
@@ -387,61 +386,64 @@ const heroNameParts = computed(() => {
 @media (max-width: 768px) {
   .hero-section {
     min-height: min(780px, 90svh);
-    padding: 8rem 0 4.25rem;
+    padding: 7.5rem 0 4rem;
   }
 
   .hero-map-wrap {
-    top: 20%;
-    right: -34%;
-    width: 120vw;
-    opacity: 0.1;
+    top: 14%;
+    right: -25%;
+    width: 130vw;
+    opacity: 0.22;
   }
 
   .hero-content {
-    gap: 1.65rem;
+    gap: 1.5rem;
   }
 
   .hero-name {
-    font-size: clamp(4.25rem, 15vw, 6.25rem);
-    line-height: 0.86;
+    font-size: clamp(3rem, 11vw, 4.75rem);
+    line-height: 0.9;
   }
 
   .hero-name .last-name {
-    padding-left: 0.2em;
+    padding-left: 0.15em;
   }
 
   .hero-title-group {
-    gap: 1.1rem;
+    gap: 1rem;
+    width: 100%;
   }
 
   .hero-actions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
+    width: 100%;
   }
 
   .hero-btn {
-    width: auto;
+    flex: 1 1 auto;
+    min-width: 140px;
     justify-content: center;
-    padding: 0.78rem 1rem;
+    padding: 0.75rem 1rem;
     font-size: 0.82rem;
   }
 
   .hero-github-btn {
-    width: auto;
+    flex: 0 0 auto;
     align-self: center;
-    padding: 0.78rem 0.75rem;
-    font-size: 0.78rem;
+    padding: 0.75rem 0.85rem;
+    font-size: 0.8rem;
   }
 
   .hero-focus-wrap {
     align-items: flex-start;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.5rem;
   }
 
   .hero-focus-strip {
-    gap: 0.45rem 0.95rem;
+    gap: 0.35rem 0.85rem;
   }
 
   .hero-status {
@@ -457,6 +459,41 @@ const heroNameParts = computed(() => {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;
+  }
+}
+
+/* Specific optimizations for Galaxy Fold / small Android phones (width <= 360px) */
+@media (max-width: 360px) {
+  .hero-section {
+    padding: 6.5rem 0 3rem;
+  }
+
+  .hero-name {
+    font-size: 2.5rem;
+    line-height: 0.95;
+  }
+
+  .hero-statement .focus-summary {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-btn,
+  .hero-github-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Surface Duo and Foldable Dual-Screen Layouts */
+@media (min-width: 540px) and (max-width: 720px) {
+  .hero-name {
+    font-size: 3.8rem;
   }
 }
 </style>

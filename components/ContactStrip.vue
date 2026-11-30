@@ -74,27 +74,25 @@ defineProps({
 }
 
 .world-map-wrap {
-  --world-map-dot-color: #d8e4e8;
+  --world-map-dot-color: #9ec5e8;
   position: absolute;
-  width: min(58%, 720px);
-  right: -3%;
-  bottom: -8%;
-  opacity: 0.18;
+  width: min(65%, 780px);
+  right: -2%;
+  bottom: -6%;
+  opacity: 0.35;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 100%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 100%);
 }
 
 /* Dotted map theming */
 [data-theme="light"] .world-map-wrap {
   --world-map-dot-color: #1a1a18;
-  opacity: 0.17;
+  opacity: 0.28;
 }
 
 [data-theme="dark"] .world-map-wrap,
 :root:not([data-theme="light"]) .world-map-wrap {
-  --world-map-dot-color: #d8e4e8;
-  opacity: 0.18;
+  --world-map-dot-color: #9ec5e8;
+  opacity: 0.35;
 }
 
 .section-eyebrow {

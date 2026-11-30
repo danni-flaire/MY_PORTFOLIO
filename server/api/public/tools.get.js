@@ -20,7 +20,7 @@ export default defineEventHandler(async () => {
   const graph = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Tools & Technologies — Danni Flaire",
+    name: "Stack & Technologies — Danni Flaire",
     description:
       "Technologies, frameworks, runtime environments and models used by Danni Flaire.",
     itemListElement: itemListItems,
@@ -29,10 +29,10 @@ export default defineEventHandler(async () => {
   return {
     tools,
     seo: {
-      title: "Tools & Technologies — Danni Flaire",
+      title: "Stack & Technologies — Danni Flaire",
       description:
         "Technologies, frameworks, runtime environments and models used by Danni Flaire for software engineering and applied AI.",
-      ogTitle: "Tools & Technologies — Danni Flaire",
+      ogTitle: "Stack & Technologies — Danni Flaire",
       ogDescription:
         "Technologies, frameworks, runtime environments and models used by Danni Flaire for software engineering and applied AI.",
       ogType: "website",

@@ -666,9 +666,9 @@ useHead({
 }
 
 .badge-active {
-  background-color: rgba(34, 197, 94, 0.1);
-  color: #22c55e;
-  border-color: rgba(34, 197, 94, 0.25);
+  background-color: var(--success-subtle);
+  color: var(--success);
+  border-color: var(--success-border);
 }
 
 .badge-inactive {
@@ -715,8 +715,8 @@ useHead({
 }
 
 .action-btn.text-danger:hover {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
 .modal-backdrop {
@@ -852,9 +852,9 @@ useHead({
 .error-alert {
   padding: 0.75rem 1rem;
   border-radius: 6px;
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: #ef4444;
+  background-color: var(--danger-subtle);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
   font-size: 0.875rem;
 }
 

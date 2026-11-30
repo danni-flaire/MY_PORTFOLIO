@@ -39,7 +39,7 @@ onMounted(async () => {
             to="/admin/tools"
             class="admin-nav-link"
             :class="{ 'is-active': route.path.startsWith('/admin/tools') }"
-            >Tools</NuxtLink
+            >Stack</NuxtLink
           >
           <NuxtLink
             to="/admin/experience"
@@ -177,9 +177,9 @@ onMounted(async () => {
 }
 
 .admin-logout-btn:hover {
-  background-color: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-  border-color: #ef4444;
+  background-color: var(--danger-subtle);
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
 .admin-main {
@@ -195,5 +195,58 @@ onMounted(async () => {
   height: 50vh;
   font-family: var(--font-mono);
   color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  .admin-header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 0.75rem 1.25rem;
+    gap: 0.65rem;
+  }
+
+  .admin-nav {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 1.25rem;
+    padding-bottom: 0.35rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .admin-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-nav-link {
+    white-space: nowrap;
+  }
+
+  .admin-main {
+    padding: 1.75rem 1.25rem 4rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-header-inner {
+    padding: 0.65rem 1rem;
+  }
+
+  .admin-brand-title {
+    font-size: 0.8rem;
+  }
+
+  .admin-actions {
+    gap: 0.5rem;
+  }
+
+  .admin-theme-btn,
+  .admin-view-site,
+  .admin-logout-btn {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.5rem;
+  }
 }
 </style>

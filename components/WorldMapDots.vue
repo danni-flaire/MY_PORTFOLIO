@@ -1,7 +1,9 @@
 <script setup>
 import { useId } from "vue";
+import { naturalEarthContinentPath } from "#shared/world-map-path.js";
 
 const mapId = useId();
+const continentPath = naturalEarthContinentPath;
 </script>
 
 <template>
@@ -9,28 +11,25 @@ const mapId = useId();
     class="world-map-dots"
     viewBox="0 0 1000 500"
     role="img"
-    aria-label="Dotted vector map of the world"
+    aria-label="Accurate vector dot-matrix world map"
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
+      <!-- Refined dot-matrix pattern with subtle spacing -->
       <pattern
         :id="`${mapId}-dot-pattern`"
-        width="14"
-        height="14"
+        width="8"
+        height="8"
         patternUnits="userSpaceOnUse"
       >
-        <circle cx="3" cy="3" r="2" fill="currentColor" />
+        <circle cx="2" cy="2" r="1.35" fill="currentColor" />
       </pattern>
+      <!-- Realistic Natural Earth 1 continent boundaries -->
       <clipPath :id="`${mapId}-land`">
-        <path
-          d="M74 93 102 75 137 70 157 81 179 73 206 82 222 100 246 106 250 125 236 139 225 161 210 171 201 193 182 202 173 224 155 239 149 263 135 269 125 251 115 235 105 220 91 211 86 189 70 175 61 155 65 137 54 122 60 106ZM218 194 232 205 239 221 251 231 255 250 268 261 272 279 282 295 277 314 268 329 264 350 253 371 249 395 238 418 225 438 214 420 211 396 199 378 193 353 184 331 187 308 177 287 180 267 169 247 180 230 194 218ZM297 82 315 72 334 75 344 88 361 84 376 91 393 89 411 99 430 97 449 104 466 96 488 100 509 91 531 95 550 89 573 96 592 88 616 95 637 91 661 100 681 96 701 108 722 108 741 119 758 116 778 126 799 122 817 135 837 136 854 150 867 167 859 183 843 190 825 187 808 197 790 193 779 208 763 205 752 222 734 226 723 242 706 248 692 263 673 267 660 283 643 291 627 282 613 265 600 250 589 230 574 218 562 201 543 198 531 184 515 181 500 168 480 171 466 183 451 181 441 194 426 191 414 177 399 173 390 157 376 154 362 143 347 146 334 133 319 129 307 115 294 103ZM432 190 448 192 461 204 475 210 481 226 494 237 499 254 514 267 518 285 532 296 538 316 531 336 525 356 517 378 507 397 500 419 489 432 477 416 472 396 460 379 455 358 443 340 440 318 429 299 426 278 415 258 418 239 409 222 418 205ZM754 328 773 320 795 323 812 334 827 348 823 365 811 381 792 388 775 382 760 369 750 350Z"
-        />
-        <path d="M58 100 40 95 29 105 43 116 60 116Z" />
-        <path d="M183 225 197 216 209 220 215 233 207 244 192 241Z" />
-        <path d="M877 177 890 168 902 175 899 188 887 193Z" />
-        <path d="M683 300 696 294 704 302 698 311 685 311Z" />
+        <path :d="continentPath" />
       </clipPath>
     </defs>
+    <!-- Continental dot matrix -->
     <rect
       width="1000"
       height="500"

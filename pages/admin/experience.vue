@@ -387,15 +387,15 @@ useHead({
 .current-badge {
   padding: 0.2rem 0.5rem;
   border-radius: 99px;
-  color: #22c55e;
-  background: rgba(34, 197, 94, 0.1);
+  color: var(--success);
+  background: var(--success-subtle);
   font-size: 0.75rem;
 }
 .card-actions {
   gap: 0.5rem;
 }
 .danger:hover {
-  color: #ef4444;
+  color: var(--danger);
 }
 .empty-state {
   text-align: center;
@@ -460,8 +460,8 @@ useHead({
 }
 .error-alert {
   padding: 0.75rem 1rem;
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  background: var(--danger-subtle);
   border-radius: 6px;
 }
 @media (max-width: 640px) {

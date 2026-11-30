@@ -84,19 +84,19 @@ const handleSave = async () => {
     await loadTools();
   } catch (err) {
     errorMessage.value =
-      err?.data?.statusMessage || err?.message || "Failed to save tool.";
+      err?.data?.statusMessage || err?.message || "Failed to save stack entry.";
   } finally {
     saving.value = false;
   }
 };
 
 const handleDelete = async (tool) => {
-  if (!confirm(`Delete tool "${tool.name}"?`)) return;
+  if (!confirm(`Remove "${tool.name}" from your stack?`)) return;
   try {
     await deleteAdminTool(tool.id);
     await loadTools();
   } catch (err) {
-    alert(err?.data?.statusMessage || err?.message || "Failed to delete tool.");
+    alert(err?.data?.statusMessage || err?.message || "Failed to delete stack entry.");
   }
 };
 
@@ -105,7 +105,7 @@ onMounted(() => {
 });
 
 useHead({
-  title: "Manage Tools — Admin",
+  title: "Manage Stack — Admin",
   meta: [{ name: "robots", content: "noindex, nofollow" }],
 });
 </script>
@@ -114,20 +114,20 @@ useHead({
   <div class="admin-tools-page">
     <div class="page-top-bar">
       <div>
-        <h1 class="page-title">Tools & Technologies</h1>
+        <h1 class="page-title">Stack & Technologies</h1>
         <p class="page-sub">
-          Manage developer tools, AI frameworks, categories and documentation
+          Manage stack entries, AI frameworks, categories and documentation
           links.
         </p>
       </div>
       <button @click="openCreateModal" class="btn btn-primary">
         <PhPlus :size="16" weight="bold" />
-        <span>Add Tool</span>
+        <span>Add to Stack</span>
       </button>
     </div>
 
     <div v-if="loading" class="table-loading">
-      <span>Loading tools...</span>
+      <span>Loading stack...</span>
     </div>
 
     <div v-else class="table-container">
@@ -175,7 +175,7 @@ useHead({
       <div class="modal-dialog">
         <div class="modal-header">
           <h2 class="modal-title">
-            {{ editingTool ? "Edit Tool" : "New Tool" }}
+            {{ editingTool ? "Edit Stack Entry" : "New Stack Entry" }}
           </h2>
           <button @click="closeModal" class="modal-close-btn">
             <PhX :size="20" />
@@ -187,7 +187,7 @@ useHead({
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Tool Name</label>
+              <label class="form-label">Stack Entry Name</label>
               <input
                 v-model="form.name"
                 type="text"
@@ -213,7 +213,7 @@ useHead({
               v-model="form.description"
               rows="3"
               class="form-textarea"
-              placeholder="How and why this tool is used..."
+              placeholder="How and why this belongs in your stack..."
             ></textarea>
           </div>
 
@@ -244,7 +244,7 @@ useHead({
               Cancel
             </button>
             <button type="submit" :disabled="saving" class="btn btn-primary">
-              {{ saving ? "Saving..." : "Save Tool" }}
+              {{ saving ? "Saving..." : "Save Stack Entry" }}
             </button>
           </div>
         </form>
@@ -326,8 +326,8 @@ useHead({
 }
 
 .action-btn.text-danger:hover {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
 .url-link {
@@ -430,9 +430,9 @@ useHead({
 
 .error-alert {
   padding: 0.75rem;
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid #ef4444;
-  color: #ef4444;
+  background-color: var(--danger-subtle);
+  border: 1px solid var(--danger);
+  color: var(--danger);
   border-radius: 6px;
   font-size: 0.8125rem;
 }

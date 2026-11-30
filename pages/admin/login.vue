@@ -144,9 +144,9 @@ useHead({
 .login-error {
   padding: 0.75rem 1rem;
   border-radius: 6px;
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #ef4444;
+  background-color: var(--danger-subtle);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
   font-size: 0.8125rem;
   line-height: 1.4;
 }

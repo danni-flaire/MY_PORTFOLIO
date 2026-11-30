@@ -16,7 +16,7 @@ const headerProfile = computed(() => headerProfileData.value?.profile || {});
 const navLinks = [
   { label: 'Home', to: '/' },
   { label: 'Projects', to: '/projects' },
-  { label: 'Tools', to: '/tools' },
+  { label: 'Stack', to: '/tools' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
@@ -67,7 +67,6 @@ watch(() => route.path, () => {
 
         <button
           @click="toggleTheme"
-          onclick="window.__dfToggleTheme && window.__dfToggleTheme()"
           class="theme-toggle-btn"
           :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         >
@@ -116,6 +115,14 @@ watch(() => route.path, () => {
               </NuxtLink>
             </li>
           </ul>
+          <button
+            @click="toggleTheme"
+            class="theme-toggle-btn mobile-theme-btn"
+            :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          >
+            <PhSun v-if="theme === 'dark'" :size="18" weight="bold" />
+            <PhMoon v-else :size="18" weight="bold" />
+          </button>
         </div>
       </div>
     </transition>
@@ -353,6 +360,15 @@ watch(() => route.path, () => {
 .mobile-contact-link:hover {
   color: var(--bg-primary);
   opacity: 0.88;
+}
+
+.mobile-theme-btn {
+  margin-top: 0.5rem;
+  align-self: flex-start;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
 }
 
 .drawer-enter-active,

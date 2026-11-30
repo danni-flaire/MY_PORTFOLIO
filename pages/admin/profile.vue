@@ -488,7 +488,7 @@ useHead({
 .alert-success {
   padding: 0.85rem 1rem;
   border-radius: 6px;
-  background-color: rgba(16, 185, 129, 0.1);
+  background-color: var(--success-subtle);
   border: 1px solid var(--accent-signal);
   color: var(--accent-signal);
   font-size: 0.875rem;
@@ -497,9 +497,9 @@ useHead({
 .alert-danger {
   padding: 0.85rem 1rem;
   border-radius: 6px;
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid #ef4444;
-  color: #ef4444;
+  background-color: var(--danger-subtle);
+  border: 1px solid var(--danger);
+  color: var(--danger);
   font-size: 0.875rem;
 }
 

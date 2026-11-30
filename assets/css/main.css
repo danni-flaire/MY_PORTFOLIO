@@ -10,16 +10,19 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --transition-theme:
-    background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
+    fill 0.35s ease, stroke 0.35s ease, box-shadow 0.35s ease;
 }
 
 html[data-theme="dark"],
 html:not([data-theme="light"]) {
+  color-scheme: dark;
   background-color: #000000;
   color: #ededed;
 }
 
 html[data-theme="light"] {
+  color-scheme: light;
   background-color: #fbfbfa;
   color: #111111;
 }
@@ -42,11 +45,20 @@ html[data-theme="light"] {
 
   --text-primary: #ededed;
   --text-secondary: #a1a1a1;
-  --text-muted: #707070;
+  --text-muted: #8a8a8a;
   --text-inverse: #000000;
 
   --accent: #ffffff;
   --accent-muted: #888888;
+  --accent-signal: #22c55e;
+  --success: #22c55e;
+  --success-subtle: rgba(34, 197, 94, 0.12);
+  --success-border: rgba(34, 197, 94, 0.28);
+  --danger: #f87171;
+  --danger-subtle: rgba(248, 113, 113, 0.12);
+  --danger-border: rgba(248, 113, 113, 0.32);
+  --warning: #fbbf24;
+  --warning-subtle: rgba(251, 191, 36, 0.12);
   --badge-bg: rgba(255, 255, 255, 0.06);
   --badge-text: #eaeaea;
 
@@ -65,28 +77,37 @@ html[data-theme="light"] {
   --bg-secondary: #f4f3f0;
   --bg-tertiary: #ebe9e4;
   --bg-elevated: #ffffff;
-  --bg-subtle: rgba(0, 0, 0, 0.03);
-  --bg-hover: rgba(0, 0, 0, 0.06);
+  --bg-subtle: rgba(0, 0, 0, 0.05);
+  --bg-hover: rgba(0, 0, 0, 0.08);
 
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.2);
+  --border-subtle: rgba(0, 0, 0, 0.12);
+  --border-strong: rgba(0, 0, 0, 0.28);
   --border-focus: #111111;
 
   --text-primary: #111111;
-  --text-secondary: #555552;
-  --text-muted: #8c8b85;
+  --text-secondary: #444440;
+  --text-muted: #6e6d67;
   --text-inverse: #ffffff;
 
   --accent: #111111;
-  --accent-muted: #666663;
-  --badge-bg: rgba(0, 0, 0, 0.05);
-  --badge-text: #222220;
+  --accent-muted: #555550;
+  --accent-signal: #15803d;
+  --success: #15803d;
+  --success-subtle: rgba(21, 128, 61, 0.1);
+  --success-border: rgba(21, 128, 61, 0.28);
+  --danger: #dc2626;
+  --danger-subtle: rgba(220, 38, 38, 0.09);
+  --danger-border: rgba(220, 38, 38, 0.3);
+  --warning: #b45309;
+  --warning-subtle: rgba(180, 83, 9, 0.1);
+  --badge-bg: rgba(0, 0, 0, 0.06);
+  --badge-text: #181816;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.06);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.09);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
 
-  --canvas-grid: rgba(0, 0, 0, 0.03);
+  --canvas-grid: rgba(0, 0, 0, 0.04);
 }
 
 /* ==========================================================================
@@ -118,6 +139,19 @@ body {
   color: var(--text-primary);
   overflow-x: hidden;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  transition: var(--transition-theme);
+}
+
+/* Animate color changes everywhere so switching themes cross-fades instead of
+   snapping. Only color-related properties transition, so layout stays instant.
+   Reduced-motion users get an instant switch via the media query below. */
+*,
+*::before,
+*::after {
+  transition-property: background-color, border-color, color, fill, stroke,
+    box-shadow;
+  transition-duration: 0.35s;
+  transition-timing-function: ease;
 }
 
 a {
@@ -165,6 +199,15 @@ canvas {
 
 .content-main {
   flex: 1 0 auto;
+  /* Breathing room below the sticky header. The header overhangs by its own
+     height, so this padding is what separates it from page content. */
+  padding-top: 3.5rem;
+}
+
+@media (max-width: 768px) {
+  .content-main {
+    padding-top: 2.5rem;
+  }
 }
 
 .container-wide {
@@ -193,6 +236,14 @@ canvas {
   .container-content,
   .container-editorial {
     padding: 0 1.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .container-wide,
+  .container-content,
+  .container-editorial {
+    padding: 0 1rem;
   }
 }
 

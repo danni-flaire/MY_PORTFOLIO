@@ -261,18 +261,45 @@ const statusConfig = {
 }
 
 @media (max-width: 860px) {
+  .projects-section {
+    padding: 4.5rem 0;
+  }
+
   .section-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
   }
 
   .project-item {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.25rem;
+    padding: 1.75rem 0;
+  }
+
+  .project-title {
+    font-size: 1.4rem;
   }
 
   .project-links {
     flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .section-heading {
+    font-size: 1.95rem;
+  }
+
+  .project-title {
+    font-size: 1.25rem;
+  }
+
+  .project-links .btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 </style>

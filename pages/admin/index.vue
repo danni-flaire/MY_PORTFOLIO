@@ -91,9 +91,9 @@ useHead({
       </div>
 
       <div class="metric-card">
-        <span class="metric-label">Total Tools</span>
+        <span class="metric-label">Total Stack</span>
         <span class="metric-val">{{ stats.totalTools }}</span>
-        <span class="metric-note">Active Stack</span>
+        <span class="metric-note">Frameworks & runtimes</span>
       </div>
 
       <div class="metric-card">
@@ -127,10 +127,10 @@ useHead({
         </NuxtLink>
 
         <NuxtLink to="/admin/tools" class="quick-action-card">
-          <h3>Manage Tools →</h3>
+          <h3>Manage Stack →</h3>
           <p>
             Update technologies, categorize frameworks, and reorder engineering
-            tools.
+            stack.
           </p>
         </NuxtLink>
 

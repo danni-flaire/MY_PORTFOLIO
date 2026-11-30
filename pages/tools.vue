@@ -19,7 +19,7 @@ const groupedTools = computed(() => {
 useHead(() => {
   if (!seo.value) return {};
   return {
-    title: seo.value.title || "Tools & Technologies — Danni Flaire",
+    title: seo.value.title || "Stack — Danni Flaire",
     meta: [
       { name: "description", content: seo.value.description },
       { property: "og:title", content: seo.value.ogTitle || seo.value.title },

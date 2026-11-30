@@ -44,7 +44,7 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          innerHTML: `(function(){
+          children: `(function(){
             try {
               window.__dfToggleTheme = function() {
                 try {

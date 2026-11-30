@@ -180,9 +180,30 @@ defineProps({
 }
 
 @media (max-width: 860px) {
+  .tools-section {
+    padding: 4.5rem 0;
+  }
+
   .section-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  .tools-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .section-heading {
+    font-size: 1.95rem;
+  }
+
+  .tool-card {
+    padding: 1.25rem 1rem;
   }
 }
 </style>

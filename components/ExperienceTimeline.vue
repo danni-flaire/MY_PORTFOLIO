@@ -199,15 +199,30 @@ defineProps({
 }
 
 @media (max-width: 720px) {
+  .experience-section {
+    padding: 4.5rem 0;
+  }
+
   .experience-item {
     grid-template-columns: 1fr;
     gap: 0.75rem;
+    padding: 1.75rem 0;
   }
 
   .experience-period {
     flex-direction: row;
     align-items: center;
     gap: 0.75rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .section-heading {
+    font-size: 1.95rem;
+  }
+
+  .experience-role {
+    font-size: 1.15rem;
   }
 }
 </style>

@@ -89,4 +89,20 @@ defineProps({
 .editorial-actions {
   margin-top: 1rem;
 }
+
+@media (max-width: 640px) {
+  .about-brief-section {
+    padding: 4rem 0;
+  }
+
+  .editorial-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .editorial-actions .btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 0.82rem;
+  }
+}
 </style>

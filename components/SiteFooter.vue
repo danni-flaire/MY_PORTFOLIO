@@ -188,13 +188,20 @@ const profile = computed(() => profileData.value?.profile || {});
 }
 
 @media (max-width: 860px) {
+  .site-footer {
+    margin-top: 5rem;
+    padding: 3.5rem 0 2rem;
+  }
+
   .footer-inner {
     grid-template-columns: 1fr;
-    gap: 3rem;
+    gap: 2.25rem;
+    margin-bottom: 2.5rem;
   }
 
   .footer-nav-groups {
     grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
   }
 
   .footer-bottom {
@@ -207,6 +214,7 @@ const profile = computed(() => profileData.value?.profile || {});
 @media (max-width: 520px) {
   .footer-nav-groups {
     grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 }
 </style>

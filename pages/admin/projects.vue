@@ -451,8 +451,8 @@ useHead({
 }
 
 .action-btn.text-danger:hover {
-  color: #ef4444;
-  border-color: #ef4444;
+  color: var(--danger);
+  border-color: var(--danger);
 }
 
 .status-pill {
@@ -463,12 +463,12 @@ useHead({
 }
 
 .status-pill.completed {
-  background-color: rgba(16, 185, 129, 0.1);
+  background-color: var(--success-subtle);
   color: var(--accent-signal);
 }
 
 .status-pill.in_progress {
-  background-color: rgba(245, 158, 11, 0.1);
+  background-color: var(--warning-subtle);
   color: var(--text-secondary);
 }
 
@@ -617,9 +617,9 @@ useHead({
 
 .error-alert {
   padding: 0.75rem;
-  background-color: rgba(239, 68, 68, 0.1);
-  border: 1px solid #ef4444;
-  color: #ef4444;
+  background-color: var(--danger-subtle);
+  border: 1px solid var(--danger);
+  color: var(--danger);
   border-radius: 6px;
   font-size: 0.8125rem;
 }

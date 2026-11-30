@@ -205,12 +205,12 @@ useHead({
   font-size: 0.875rem;
 }
 .success-alert {
-  color: #22c55e;
-  background: rgba(34, 197, 94, 0.1);
+  color: var(--success);
+  background: var(--success-subtle);
 }
 .error-alert {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+  background: var(--danger-subtle);
 }
 @media (max-width: 640px) {
   .settings-panel {
