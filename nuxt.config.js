@@ -82,7 +82,15 @@ export default defineNuxtConfig({
     },
   },
   routeRules: {
-    "/**": { headers: securityHeaders },
+    "/**": {
+      headers: {
+        ...securityHeaders,
+        "Cache-Control": "public, max-age=0, must-revalidate, no-store",
+      },
+    },
+    "/_nuxt/**": {
+      headers: { "Cache-Control": "public, max-age=31536000, immutable" },
+    },
     "/admin/**": {
       ssr: false,
       headers: {
