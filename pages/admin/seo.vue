@@ -97,33 +97,30 @@ useHead({
         <h2 class="section-title">Default Metadata & Canonical Origin</h2>
 
         <div class="form-group">
-          <label class="form-label">Canonical Site URL *</label>
+          <label class="form-label">Canonical Site URL</label>
           <input
             v-model="form.canonicalUrl"
             type="url"
-            required
             class="form-input"
             placeholder="https://danni-flaire.vercel.app"
           />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Homepage Title *</label>
+          <label class="form-label">Homepage Title</label>
           <input
             v-model="form.homeTitle"
             type="text"
-            required
             class="form-input"
             placeholder="Danni Flaire — Software Engineer & AI Engineer"
           />
         </div>
 
         <div class="form-group">
-          <label class="form-label">Homepage Description *</label>
+          <label class="form-label">Homepage Description</label>
           <textarea
             v-model="form.homeDescription"
             rows="3"
-            required
             class="form-textarea"
             placeholder="Danni Flaire is a software engineer focused on AI engineering..."
           ></textarea>
@@ -201,7 +198,7 @@ useHead({
 .page-title {
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .page-sub {
@@ -284,8 +281,8 @@ useHead({
   padding: 0.85rem 1rem;
   border-radius: 6px;
   background-color: rgba(16, 185, 129, 0.1);
-  border: 1px solid #10b981;
-  color: #10b981;
+  border: 1px solid var(--accent-signal);
+  color: var(--accent-signal);
   font-size: 0.875rem;
 }
 

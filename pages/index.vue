@@ -5,6 +5,10 @@ const { data, error } = await fetchHome();
 const profile = computed(() => data.value?.profile || {});
 const projects = computed(() => data.value?.projects || []);
 const tools = computed(() => data.value?.tools || []);
+const experiences = computed(() => data.value?.experiences || []);
+const metrics = computed(() => data.value?.metrics || []);
+const marqueeItems = computed(() => data.value?.marqueeItems || []);
+const sectionSettings = computed(() => data.value?.sectionSettings || {});
 const seo = computed(() => data.value?.seo || {});
 
 useHead(() => {
@@ -48,6 +52,9 @@ useHead(() => {
 <template>
   <div class="home-page">
     <HeroSection :profile="profile" />
+    <BuiltMarqueeSection :items="marqueeItems" :section-settings="sectionSettings" />
+    <MetricsSection :metrics="metrics" :section-settings="sectionSettings" />
+    <ExperienceTimeline :experiences="experiences" />
     <ProjectsList :projects="projects" :show-view-all="true" />
     <ToolsGrid :tools="tools" :show-view-all="true" />
     <AboutBrief :profile="profile" :show-full-link="true" />

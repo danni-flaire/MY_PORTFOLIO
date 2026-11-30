@@ -11,14 +11,24 @@ export function invalid(fields) {
 export async function saveProject(input, id) {
   const parsed = parseProject(input);
   if (!parsed.ok) invalid(parsed.fields);
-  const existingSlug = await prisma.project.findUnique({ where: { slug: parsed.data.slug } });
+  const existing = id ? await prisma.project.findUnique({ where: { id } }) : null;
+  if (id && !existing) throw createError({ statusCode: 404, statusMessage: "Project not found." });
+  const data = existing
+    ? Object.fromEntries(Object.entries(parsed.data).map(([key, value]) => [
+        key,
+        value === "" && ["name", "shortDescription", "detailedDescription"].includes(key)
+          ? existing[key]
+          : key === "slug" && !(typeof input?.slug === "string" && input.slug.trim()) && !(typeof input?.name === "string" && input.name.trim())
+            ? existing.slug
+            : value,
+      ]))
+    : parsed.data;
+  const existingSlug = await prisma.project.findUnique({ where: { slug: data.slug } });
   if (existingSlug && existingSlug.id !== id) invalid({ slug: "That slug is already in use." });
   if (id) {
-    const existing = await prisma.project.findUnique({ where: { id } });
-    if (!existing) throw createError({ statusCode: 404, statusMessage: "Project not found." });
-    return prisma.project.update({ where: { id }, data: parsed.data });
+    return prisma.project.update({ where: { id }, data });
   }
-  return prisma.project.create({ data: parsed.data });
+  return prisma.project.create({ data });
 }
 
 export const publishedOrder = [{ featured: "desc" }, { updatedAt: "desc" }];

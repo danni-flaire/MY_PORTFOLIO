@@ -42,6 +42,30 @@ onMounted(async () => {
             >Tools</NuxtLink
           >
           <NuxtLink
+            to="/admin/experience"
+            class="admin-nav-link"
+            :class="{ 'is-active': route.path.startsWith('/admin/experience') }"
+            >Experience</NuxtLink
+          >
+          <NuxtLink
+            to="/admin/metrics"
+            class="admin-nav-link"
+            :class="{ 'is-active': route.path.startsWith('/admin/metrics') }"
+            >Metrics</NuxtLink
+          >
+          <NuxtLink
+            to="/admin/marquee"
+            class="admin-nav-link"
+            :class="{ 'is-active': route.path.startsWith('/admin/marquee') }"
+            >Built &amp; Shipped</NuxtLink
+          >
+          <NuxtLink
+            to="/admin/sections"
+            class="admin-nav-link"
+            :class="{ 'is-active': route.path.startsWith('/admin/sections') }"
+            >Section Settings</NuxtLink
+          >
+          <NuxtLink
             to="/admin/profile"
             class="admin-nav-link"
             :class="{ 'is-active': route.path.startsWith('/admin/profile') }"

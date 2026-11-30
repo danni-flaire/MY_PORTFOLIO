@@ -1,6 +1,8 @@
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { isSlug, slugify } from "#shared/slug.js";
 import { isEmail, isHttpUrl } from "#shared/url.js";
+import { sanitizeSvg } from "./managed-content.js";
 
 const optionalUrl = z
   .string()
@@ -8,12 +10,14 @@ const optionalUrl = z
   .max(500)
   .refine((value) => value === "" || isHttpUrl(value), "Enter a valid http(s) URL.");
 
-const requiredUrl = z
+const optionalLink = z
   .string()
   .trim()
-  .min(1, "A URL is required.")
   .max(500)
-  .refine((value) => isHttpUrl(value), "Enter a valid http(s) URL.");
+  .refine(
+    (value) => value === "" || isHttpUrl(value) || (value.startsWith("/") && !value.startsWith("//")),
+    "Enter a valid URL or site path.",
+  );
 
 const token = z
   .string()
@@ -56,12 +60,12 @@ function technologies(value) {
 }
 
 const projectSchema = z.object({
-  name: z.string().trim().min(1, "Name is required.").max(120),
+  name: z.string().trim().max(120).optional().default(""),
   slug: z.string().trim().max(80).optional().default(""),
-  shortDescription: z.string().trim().min(1, "Short description is required.").max(280),
-  detailedDescription: z.string().trim().min(1, "Detailed description is required.").max(20000),
+  shortDescription: z.string().trim().max(280).optional().default(""),
+  detailedDescription: z.string().trim().max(20000).optional().default(""),
   technologies: z.union([z.array(z.string()), z.string()]).optional().default(""),
-  status: z.enum(["IN_PROGRESS", "COMPLETED", "ARCHIVED"], { errorMap: () => ({ message: "Choose a project status." }) }),
+  status: z.enum(["IN_PROGRESS", "COMPLETED", "ARCHIVED"]).optional().default("IN_PROGRESS"),
   liveUrl: optionalUrl.optional().default(""),
   githubUrl: optionalUrl.optional().default(""),
   seoTitle: z.string().trim().max(70).optional().default(""),
@@ -73,7 +77,7 @@ const projectSchema = z.object({
 export function parseProject(input) {
   const result = parsed(projectSchema.safeParse(input || {}));
   if (!result.ok) return result;
-  const slug = result.data.slug || slugify(result.data.name);
+  const slug = result.data.slug || slugify(result.data.name) || `untitled-${randomUUID().slice(0, 8)}`;
   if (!isSlug(slug)) {
     return { ok: false, fields: { slug: "Use a lowercase slug with letters, numbers, and hyphens." } };
   }
@@ -99,10 +103,10 @@ export function parseProject(input) {
 }
 
 const toolSchema = z.object({
-  name: z.string().trim().min(1, "Name is required.").max(80),
-  description: z.string().trim().min(1, "Description is required.").max(400),
-  category: z.string().trim().min(1, "Category is required.").max(60),
-  websiteUrl: requiredUrl,
+  name: z.string().trim().max(80).optional().default(""),
+  description: z.string().trim().max(400).optional().default(""),
+  category: z.string().trim().max(60).optional().default(""),
+  websiteUrl: optionalUrl.optional().default(""),
   docsUrl: optionalUrl.optional().default(""),
 });
 
@@ -113,10 +117,10 @@ export function parseTool(input) {
 }
 
 const profileSchema = z.object({
-  displayName: z.string().trim().min(1, "Display name is required.").max(80),
-  professionalTitle: z.string().trim().min(1, "Professional title is required.").max(160),
-  shortBio: z.string().trim().min(1, "Short biography is required.").max(600),
-  about: z.string().trim().min(1, "About section is required.").max(8000),
+  displayName: z.string().trim().max(80).optional().default(""),
+  professionalTitle: z.string().trim().max(160).optional().default(""),
+  shortBio: z.string().trim().max(600).optional().default(""),
+  about: z.string().trim().max(8000).optional().default(""),
   currentCompany: z.string().trim().max(120).optional().default(""),
   currentCompanyRole: z.string().trim().max(120).optional().default(""),
   currentCompanyUrl: optionalUrl.optional().default(""),
@@ -126,20 +130,22 @@ const profileSchema = z.object({
     .string()
     .trim()
     .max(200)
+    .optional()
+    .default("")
     .refine((value) => value === "" || isEmail(value), "Enter a valid email address."),
-  available: z.boolean(),
-  availabilityLabel: z.string().trim().min(1, "Availability label is required.").max(80),
+  available: z.boolean().optional().default(true),
+  availabilityLabel: z.string().trim().max(80).optional().default(""),
   // Hero page fields
-  heroName: z.string().trim().min(1, "Hero name is required.").max(120).optional().default("Danni Flaire"),
-  heroTitle: z.string().trim().min(1, "Hero title is required.").max(160).optional().default("Software Engineer · AI Engineer"),
-  heroSummary: z.string().trim().min(1, "Hero summary is required.").max(1000).optional().default(""),
+  heroName: z.string().trim().max(120).optional().default("Danni Flaire"),
+  heroTitle: z.string().trim().max(160).optional().default("Software Engineer · AI Engineer"),
+  heroSummary: z.string().trim().max(1000).optional().default(""),
   focusPills: z.union([z.array(z.string()), z.string()]).optional().default([]),
   heroButton1Label: z.string().trim().max(80).optional().default("Explore Projects"),
-  heroButton1Url: optionalUrl.optional().default("/projects"),
+  heroButton1Url: optionalLink.optional().default("/projects"),
   heroButton2Label: z.string().trim().max(80).optional().default("Get in Touch"),
-  heroButton2Url: optionalUrl.optional().default("/contact"),
+  heroButton2Url: optionalLink.optional().default("/contact"),
   heroButton3Label: z.string().trim().max(80).optional().default("GitHub"),
-  heroButton3Url: optionalUrl.optional().default("https://github.com/danni-flaire"),
+  heroButton3Url: optionalLink.optional().default("https://github.com/danni-flaire"),
   heroImage1: optionalUrl.optional().default(""),
   heroImage2: optionalUrl.optional().default(""),
   // Contact page fields
@@ -170,11 +176,11 @@ export function parseProfile(input) {
 }
 
 const experienceSchema = z.object({
-  company: z.string().trim().min(1, "Company is required.").max(120),
-  role: z.string().trim().min(1, "Role is required.").max(120),
-  period: z.string().trim().min(1, "Period is required.").max(80),
+  company: z.string().trim().max(120).optional().default(""),
+  role: z.string().trim().max(120).optional().default(""),
+  period: z.string().trim().max(80).optional().default(""),
   location: z.string().trim().max(120).optional().default(""),
-  description: z.string().trim().min(1, "Description is required.").max(4000),
+  description: z.string().trim().max(4000).optional().default(""),
   technologies: z.union([z.array(z.string()), z.string()]).optional().default(""),
   current: z.boolean().optional().default(false),
   websiteUrl: optionalUrl.optional().default(""),
@@ -200,13 +206,81 @@ export function parseExperience(input) {
   };
 }
 
+const metricSchema = z.object({
+  label: z.string().trim().min(1, "Label is required.").max(80),
+  category: z.string().trim().max(60).optional().default(""),
+  value: z.coerce.number().finite().min(-1_000_000_000).max(1_000_000_000),
+  prefix: z.string().trim().max(12).optional().default(""),
+  suffix: z.string().trim().max(16).optional().default(""),
+  description: z.string().trim().max(240).optional().default(""),
+  displayFormat: z.enum(["number", "currency", "percentage", "compact"]).optional().default("number"),
+  decimalPlaces: z.coerce.number().int().min(0).max(6).optional().default(0),
+  animationDuration: z.coerce.number().int().min(0).max(10000).optional().default(1400),
+  isActive: z.boolean().optional().default(false),
+  displayOrder: z.coerce.number().int().min(0).max(10000).optional().default(0),
+});
+
+export function parseMetric(input) {
+  const result = parsed(metricSchema.safeParse(input || {}));
+  if (!result.ok) return result;
+  return {
+    ok: true,
+    data: {
+      ...result.data,
+      prefix: result.data.prefix || "",
+      suffix: result.data.suffix || "",
+      description: result.data.description || "",
+    },
+  };
+}
+
+const marqueeSchema = z.object({
+  name: z.string().trim().min(1, "Name is required.").max(100),
+  category: z.string().trim().max(60).optional().default(""),
+  logoType: z.enum(["text", "svg", "url"]).optional().default("text"),
+  logoUrl: z.string().trim().max(2000).optional().default(""),
+  svgContent: z.string().max(20000).optional().default(""),
+  destinationUrl: optionalLink.optional().default(""),
+  altText: z.string().trim().max(180).optional().default(""),
+  isActive: z.boolean().optional().default(false),
+  displayOrder: z.coerce.number().int().min(0).max(10000).optional().default(0),
+});
+
+export function parseMarqueeItem(input) {
+  const result = parsed(marqueeSchema.safeParse(input || {}));
+  if (!result.ok) return result;
+  const data = result.data;
+  if (data.logoType === "url" && (!data.logoUrl || !isHttpUrl(data.logoUrl))) {
+    return { ok: false, fields: { logoUrl: "Enter a valid http(s) logo URL." } };
+  }
+  if (data.logoType === "svg") {
+    const svgContent = sanitizeSvg(data.svgContent);
+    if (!svgContent) {
+      return { ok: false, fields: { svgContent: "SVG contains unsupported or unsafe markup." } };
+    }
+    data.svgContent = svgContent;
+  } else {
+    data.svgContent = "";
+  }
+  if (data.logoType !== "url") data.logoUrl = "";
+  return {
+    ok: true,
+    data: {
+      ...data,
+      logoUrl: data.logoUrl || "",
+      destinationUrl: data.destinationUrl || "",
+      altText: data.altText || data.name,
+    },
+  };
+}
+
 const seoSchema = z.object({
-  homeTitle: z.string().trim().min(1, "Homepage title is required.").max(70),
-  homeDescription: z.string().trim().min(1, "Homepage description is required.").max(180),
-  ogTitle: z.string().trim().min(1, "Open Graph title is required.").max(70),
-  ogDescription: z.string().trim().min(1, "Open Graph description is required.").max(200),
-  canonicalUrl: requiredUrl,
-  indexable: z.boolean(),
+  homeTitle: z.string().trim().max(70).optional().default(""),
+  homeDescription: z.string().trim().max(180).optional().default(""),
+  ogTitle: z.string().trim().max(70).optional().default(""),
+  ogDescription: z.string().trim().max(200).optional().default(""),
+  canonicalUrl: optionalUrl.optional().default(""),
+  indexable: z.boolean().optional().default(true),
   googleVerification: token.optional().default(""),
   bingVerification: token.optional().default(""),
 });

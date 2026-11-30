@@ -103,6 +103,50 @@ model Experience {
   @@index([displayOrder])
 }
 
+model Metric {
+  id                String   @id @default(cuid())
+  label             String
+  category          String   @default("")
+  value             Float
+  prefix            String   @default("")
+  suffix            String   @default("")
+  description       String   @default("")
+  displayFormat     String   @default("number")
+  decimalPlaces     Int      @default(0)
+  animationDuration Int      @default(1400)
+  isActive          Boolean  @default(false)
+  displayOrder      Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  @@index([isActive, displayOrder])
+}
+
+model MarqueeItem {
+  id              String   @id @default(cuid())
+  name            String
+  category        String   @default("")
+  logoType        String   @default("text")
+  logoUrl         String   @default("")
+  svgContent      String   @default("")
+  destinationUrl  String   @default("")
+  altText         String   @default("")
+  isActive        Boolean  @default(false)
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@index([isActive, displayOrder])
+}
+
+model SectionSettings {
+  id             String   @id @default("default")
+  metricsHeading String   @default("Engineering by the numbers.")
+  metricsKicker  String   @default("Quantified Output")
+  marqueeHeading String   @default("Built & Shipped:")
+  marqueeKicker  String   @default("Ecosystem & Production")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
 model SeoSettings {
   id                 String   @id
   homeTitle          String

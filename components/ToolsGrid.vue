@@ -10,19 +10,22 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  bare: {
+    type: Boolean,
+    default: false,
+  },
 });
 </script>
 
 <template>
-  <section class="tools-section">
-    <div class="container-wide">
-      <div class="section-header">
+  <section :class="bare ? 'tools-grid-bare' : 'tools-section'">
+    <div :class="bare ? '' : 'container-wide'">
+      <div v-if="!bare" class="section-header">
         <div class="header-titles">
           <span class="section-eyebrow">Technical Stack</span>
-          <h2 class="section-heading">Tools & Technologies</h2>
+          <h2 class="section-heading">Stack</h2>
           <p class="section-sub">
-            The programming languages, frameworks, runtime environments and
-            models powering high-performance production systems.
+            Frameworks and runtimes I use, and where each one earns its place.
           </p>
         </div>
         <NuxtLink
@@ -30,7 +33,7 @@ defineProps({
           to="/tools"
           class="btn btn-secondary header-action"
         >
-          <span>Explore All Tools</span>
+          <span>View Full Stack</span>
           <PhArrowRight :size="14" />
         </NuxtLink>
       </div>
@@ -71,6 +74,11 @@ defineProps({
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.tools-grid-bare {
+  padding: 0;
+  border: 0;
+}
+
 .section-header {
   display: flex;
   align-items: flex-end;
@@ -80,11 +88,11 @@ defineProps({
 }
 
 .section-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
   display: block;
   margin-bottom: 0.5rem;
@@ -92,12 +100,13 @@ defineProps({
 
 .section-heading {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.1;
+  line-height: 1.05;
   margin-bottom: 0.75rem;
+  text-wrap: balance;
 }
 
 .section-sub {
@@ -139,11 +148,11 @@ defineProps({
 }
 
 .tool-category {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.7rem;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   color: var(--text-muted);
 }
 

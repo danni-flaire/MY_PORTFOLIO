@@ -121,7 +121,7 @@ useHead({
 .login-title {
   font-family: var(--font-display);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--text-primary);
 }

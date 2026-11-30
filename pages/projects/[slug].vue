@@ -25,10 +25,25 @@ const related = computed(() => data.value.related || []);
 const seo = computed(() => data.value.seo);
 
 const statusConfig = {
-  COMPLETED: { label: "Completed", icon: PhCheckCircle, color: "#10b981" },
-  IN_PROGRESS: { label: "In Progress", icon: PhClock, color: "#f59e0b" },
-  ARCHIVED: { label: "Archived", icon: PhArchive, color: "#6b7280" },
+  COMPLETED: { label: "Completed", icon: PhCheckCircle, color: "var(--accent-signal)" },
+  IN_PROGRESS: { label: "In Progress", icon: PhClock, color: "var(--text-secondary)" },
+  ARCHIVED: { label: "Archived", icon: PhArchive, color: "var(--text-muted)" },
 };
+
+// The long-form body supports optional `## Section` headings so a case study
+// can follow problem / role / outcome without a schema migration.
+const blocks = computed(() => {
+  const text = project.value?.detailedDescription || "";
+  return text
+    .split(/\n{2,}/)
+    .map((raw) => raw.trim())
+    .filter(Boolean)
+    .map((raw) => {
+      if (raw.startsWith("## ")) return { type: "heading", text: raw.slice(3) };
+      if (raw.startsWith("# ")) return { type: "heading", text: raw.slice(2) };
+      return { type: "paragraph", text: raw };
+    });
+});
 
 useHead(() => {
   if (!seo.value) return {};
@@ -140,15 +155,12 @@ useHead(() => {
         <div class="specification-panel">
           <h2 class="spec-heading">Engineering Architecture & Details</h2>
           <div class="spec-content">
-            <div
-              v-for="(paragraph, index) in project.detailedDescription.split(
-                '\n\n',
-              )"
-              :key="index"
-              class="spec-block"
-            >
-              <p>{{ paragraph }}</p>
-            </div>
+            <template v-for="(block, index) in blocks" :key="index">
+              <h3 v-if="block.type === 'heading'" class="spec-subheading">
+                {{ block.text }}
+              </h3>
+              <p v-else>{{ block.text }}</p>
+            </template>
           </div>
         </div>
       </div>
@@ -217,7 +229,7 @@ useHead(() => {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.8125rem;
   font-weight: 500;
 }
@@ -225,7 +237,7 @@ useHead(() => {
 .project-name {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: var(--text-primary);
@@ -258,7 +270,7 @@ useHead(() => {
 }
 
 .matrix-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
@@ -290,11 +302,27 @@ useHead(() => {
 .spec-content {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.35rem;
   font-size: 1.05rem;
   line-height: 1.7;
   color: var(--text-secondary);
-  white-space: pre-line;
+}
+
+.spec-content p {
+  max-width: 70ch;
+}
+
+.spec-subheading {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-top: 1.25rem;
+}
+
+.spec-subheading:first-child {
+  margin-top: 0;
 }
 
 .related-section {
@@ -346,7 +374,7 @@ useHead(() => {
 }
 
 .related-cta {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-primary);

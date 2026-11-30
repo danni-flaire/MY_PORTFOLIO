@@ -31,8 +31,10 @@ watch(() => route.path, () => {
     <div class="header-inner container-wide">
       <div class="brand">
         <NuxtLink to="/" class="brand-link" aria-label="Danni Flaire homepage">
-          <span class="brand-name">Danni Flaire</span>
-          <span class="brand-sub">Software · AI Engineer</span>
+          <span class="brand-copy">
+            <span class="brand-name">Danni Flaire</span>
+            <span class="brand-sub">AI &amp; Software Engineer</span>
+          </span>
         </NuxtLink>
       </div>
 
@@ -51,17 +53,13 @@ watch(() => route.path, () => {
       </nav>
 
       <div class="header-actions">
-        <a
-          v-if="headerProfile.githubUrl"
-          :href="headerProfile.githubUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="nav-github-link"
-          aria-label="GitHub Profile"
+        <NuxtLink
+          :to="headerProfile.heroButton2Url || '/contact'"
+          class="nav-contact-link"
         >
-          <span>GitHub</span>
-          <PhArrowUpRight :size="14" weight="bold" />
-        </a>
+          <span>{{ headerProfile.heroButton2Label || 'Get in touch' }}</span>
+          <PhArrowUpRight :size="15" weight="bold" />
+        </NuxtLink>
 
         <button
           @click="toggleTheme"
@@ -104,16 +102,13 @@ watch(() => route.path, () => {
               </NuxtLink>
             </li>
             <li>
-              <a
-                v-if="headerProfile.githubUrl"
-                :href="headerProfile.githubUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mobile-nav-link external"
+              <NuxtLink
+                :to="headerProfile.heroButton2Url || '/contact'"
+                class="mobile-nav-link mobile-contact-link"
               >
-                <span>GitHub Profile</span>
+                <span>{{ headerProfile.heroButton2Label || 'Get in touch' }}</span>
                 <PhArrowUpRight :size="18" weight="bold" />
-              </a>
+              </NuxtLink>
             </li>
           </ul>
         </div>
@@ -125,13 +120,14 @@ watch(() => route.path, () => {
 <style scoped>
 .site-header {
   position: sticky;
-  top: 0;
+  top: 1rem;
   z-index: 100;
-  background-color: var(--bg-primary);
-  border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+  padding: 0 1rem;
+  margin-bottom: -5.25rem;
+  background: transparent;
   transition: var(--transition-theme);
+  pointer-events: none;
 }
 
 .header-inner {
@@ -139,28 +135,46 @@ watch(() => route.path, () => {
   align-items: center;
   justify-content: space-between;
   height: 4.25rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--bg-secondary) 92%, transparent);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  pointer-events: auto;
 }
 
 .brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: max-content;
+}
+
+.brand-copy {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  line-height: 1.1;
+  gap: 0.2rem;
 }
 
 .brand-name {
   font-family: var(--font-sans);
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .brand-sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.58rem;
   color: var(--text-muted);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .desktop-nav {
@@ -171,58 +185,56 @@ watch(() => route.path, () => {
 .nav-list {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  gap: 0.15rem;
 }
 
 .nav-link {
+  display: inline-flex;
+  align-items: center;
   font-size: 0.875rem;
   font-weight: 400;
   color: var(--text-secondary);
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
   position: relative;
-  padding: 0.5rem 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 9999px;
 }
 
 .nav-link:hover,
 .nav-link.is-active {
   color: var(--text-primary);
+  background: var(--bg-hover);
 }
 
 .nav-link.is-active::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: var(--text-primary);
-  border-radius: 1px;
+  display: none;
 }
 
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.65rem;
 }
 
-.nav-github-link {
+.nav-contact-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.35rem 0.75rem;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.55rem;
+  padding: 0.55rem 1rem;
   border-radius: 9999px;
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  transition: all 0.2s ease;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 0.8rem;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
-.nav-github-link:hover {
-  color: var(--text-primary);
-  background: var(--bg-hover);
-  border-color: var(--border-strong);
+.nav-contact-link:hover {
+  transform: translateY(-1px);
+  opacity: 0.86;
 }
 
 .theme-toggle-btn {
@@ -232,15 +244,13 @@ watch(() => route.path, () => {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 9999px;
-  background: var(--bg-subtle);
+  background: transparent;
   color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
   transition: all 0.2s ease;
 }
 
 .theme-toggle-btn:hover {
   color: var(--text-primary);
-  border-color: var(--border-strong);
   background: var(--bg-hover);
 }
 
@@ -255,26 +265,55 @@ watch(() => route.path, () => {
 }
 
 @media (max-width: 768px) {
-  .desktop-nav,
-  .nav-github-link {
+  .site-header {
+    top: 0.65rem;
+    padding: 0 0.75rem;
+    margin-bottom: -4.9rem;
+  }
+
+  .header-inner {
+    height: 3.9rem;
+    padding: 0 1.1rem;
+  }
+
+  .desktop-nav {
     display: none;
+  }
+
+  .header-actions {
+    gap: 0.4rem;
+  }
+
+  .nav-contact-link {
+    min-height: 2.25rem;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.74rem;
   }
 
   .mobile-menu-btn {
     display: inline-flex;
   }
+
+  .brand-sub {
+    display: none;
+  }
 }
 
 .mobile-drawer {
   position: fixed;
-  top: 4.25rem;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--bg-primary);
-  border-top: 1px solid var(--border-subtle);
+  top: 5.6rem;
+  left: 1rem;
+  right: 1rem;
+  max-height: calc(100dvh - 7rem);
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--bg-secondary) 96%, transparent);
+  border: 0;
+  border-radius: 1.5rem;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
   z-index: 99;
-  padding: 2rem 1.5rem;
+  padding: 1.5rem;
 }
 
 .mobile-nav-list {
@@ -295,6 +334,20 @@ watch(() => route.path, () => {
 .mobile-nav-link:hover,
 .mobile-nav-link.is-active {
   color: var(--text-primary);
+}
+
+.mobile-contact-link {
+  margin-top: 0.25rem;
+  padding: 0.8rem 1rem;
+  border-radius: 9999px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 1rem;
+}
+
+.mobile-contact-link:hover {
+  color: var(--bg-primary);
+  opacity: 0.88;
 }
 
 .drawer-enter-active,

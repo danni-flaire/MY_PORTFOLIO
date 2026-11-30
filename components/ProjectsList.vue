@@ -23,14 +23,14 @@ defineProps({
   subtitle: {
     type: String,
     default:
-      "Production engineering and intelligent architectures built for deterministic performance.",
+      "Selected work, with the problem and the outcome in view.",
   },
 });
 
 const statusConfig = {
-  COMPLETED: { label: "Completed", icon: PhCheckCircle, color: "#10b981" },
-  IN_PROGRESS: { label: "In Progress", icon: PhClock, color: "#f59e0b" },
-  ARCHIVED: { label: "Archived", icon: PhArchive, color: "#6b7280" },
+  COMPLETED: { label: "Completed", icon: PhCheckCircle, color: "var(--accent-signal)" },
+  IN_PROGRESS: { label: "In Progress", icon: PhClock, color: "var(--text-secondary)" },
+  ARCHIVED: { label: "Archived", icon: PhArchive, color: "var(--text-muted)" },
 };
 </script>
 
@@ -156,11 +156,11 @@ const statusConfig = {
 }
 
 .section-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
   display: block;
   margin-bottom: 0.5rem;
@@ -168,12 +168,13 @@ const statusConfig = {
 
 .section-heading {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
-  line-height: 1.1;
+  line-height: 1.05;
   margin-bottom: 0.75rem;
+  text-wrap: balance;
 }
 
 .section-sub {
@@ -212,7 +213,7 @@ const statusConfig = {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 500;
 }

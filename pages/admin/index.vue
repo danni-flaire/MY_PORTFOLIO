@@ -11,22 +11,43 @@ const stats = ref({
   featuredProjects: 0,
   inProgressProjects: 0,
   totalTools: 0,
+  totalExperiences: 0,
 });
 
 const loading = ref(true);
+const refreshing = ref(false);
 
-onMounted(async () => {
+const refreshStats = async () => {
+  refreshing.value = true;
   try {
     const data = await fetchAdminStats();
     if (data?.stats) {
-      stats.value = data.stats;
+      stats.value = { ...stats.value, ...data.stats };
     }
   } catch (err) {
     console.error("Error fetching admin stats:", err);
   } finally {
     loading.value = false;
+    refreshing.value = false;
   }
+};
+
+const refreshWhenVisible = () => {
+  if (document.visibilityState === "visible") refreshStats();
+};
+
+onMounted(() => {
+  refreshStats();
+  window.addEventListener("focus", refreshStats);
+  document.addEventListener("visibilitychange", refreshWhenVisible);
 });
+
+onBeforeUnmount(() => {
+  window.removeEventListener("focus", refreshStats);
+  document.removeEventListener("visibilitychange", refreshWhenVisible);
+});
+
+onActivated(refreshStats);
 
 useHead({
   title: "Admin Dashboard — Danni Flaire",
@@ -39,8 +60,11 @@ useHead({
     <div class="dashboard-header">
       <h1 class="page-title">Dashboard Overview</h1>
       <p class="page-sub">
-        Central control system for projects, tools, profile identity and SEO.
+        Manage the portfolio content, experience, metrics, marquee, profile and SEO.
       </p>
+      <button class="btn btn-secondary" type="button" :disabled="refreshing" @click="refreshStats">
+        {{ refreshing ? "Refreshing..." : "Refresh counts" }}
+      </button>
     </div>
 
     <div v-if="loading" class="dashboard-loading">
@@ -71,6 +95,24 @@ useHead({
         <span class="metric-val">{{ stats.totalTools }}</span>
         <span class="metric-note">Active Stack</span>
       </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Work Experience</span>
+        <span class="metric-val">{{ stats.totalExperiences }}</span>
+        <span class="metric-note">Experience entries</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Engineering Metrics</span>
+        <span class="metric-val">{{ stats.totalMetrics ?? 0 }}</span>
+        <span class="metric-note">{{ stats.activeMetrics ?? 0 }} Active</span>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Marquee Logos</span>
+        <span class="metric-val">{{ stats.totalMarqueeItems ?? 0 }}</span>
+        <span class="metric-note">{{ stats.activeMarqueeItems ?? 0 }} Active</span>
+      </div>
     </div>
 
     <div class="quick-links-section">
@@ -89,6 +131,27 @@ useHead({
           <p>
             Update technologies, categorize frameworks, and reorder engineering
             tools.
+          </p>
+        </NuxtLink>
+
+        <NuxtLink to="/admin/experience" class="quick-action-card">
+          <h3>Manage Experience →</h3>
+          <p>Edit roles, career history, dates, descriptions and technologies.</p>
+        </NuxtLink>
+
+        <NuxtLink to="/admin/metrics" class="quick-action-card">
+          <h3>Engineering Metrics →</h3>
+          <p>
+            Configure live quantitative metrics, count-up animation speed,
+            prefixes, suffixes and display order.
+          </p>
+        </NuxtLink>
+
+        <NuxtLink to="/admin/marquee" class="quick-action-card">
+          <h3>Built &amp; Shipped Marquee →</h3>
+          <p>
+            Manage horizontal marquee logos, wordmarks, sanitized SVGs,
+            destination links and display ordering.
           </p>
         </NuxtLink>
 
@@ -122,13 +185,14 @@ useHead({
 .dashboard-header {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.5rem;
 }
 
 .page-title {
   font-family: var(--font-display);
   font-size: 2.25rem;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 

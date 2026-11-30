@@ -1,9 +1,7 @@
 <script setup>
 import {
-  PhGithubLogo,
-  PhLinkedinLogo,
   PhEnvelopeSimple,
-  PhArrowUpRight,
+  PhArrowRight,
 } from "@phosphor-icons/vue";
 
 defineProps({
@@ -15,66 +13,36 @@ defineProps({
 </script>
 
 <template>
-  <section class="contact-strip-section">
+  <section class="contact-strip-section" aria-labelledby="contact-strip-title">
     <div class="container-wide">
       <div class="contact-box">
         <div class="contact-message">
-          <span class="section-eyebrow">Direct Contact</span>
-          <h2 class="contact-title">{{ profile.contactTitle || "Let's build something extraordinary." }}</h2>
+          <span class="section-eyebrow">Next step</span>
+          <h2 id="contact-strip-title" class="contact-title">
+            {{ profile.contactTitle || "Let's build something extraordinary." }}
+          </h2>
           <p class="contact-sub" v-if="profile.contactSubtitle">
             {{ profile.contactSubtitle }}
           </p>
         </div>
 
-        <div class="contact-channels">
+        <div class="contact-actions">
           <a
             v-if="profile.email"
             :href="`mailto:${profile.email}`"
-            class="channel-card email-card"
+            class="btn btn-primary contact-btn"
           >
-            <div class="channel-icon-wrap">
-              <PhEnvelopeSimple :size="24" weight="bold" />
-            </div>
-            <div class="channel-info">
-              <span class="channel-label">Email Directly</span>
-              <span class="channel-value">{{ profile.email }}</span>
-            </div>
-            <PhArrowUpRight :size="18" class="channel-arrow" />
+            <PhEnvelopeSimple :size="17" weight="bold" />
+            <span>Email {{ profile.email }}</span>
           </a>
 
-          <a
-            v-if="profile.githubUrl"
-            :href="profile.githubUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="channel-card github-card"
-          >
-            <div class="channel-icon-wrap">
-              <PhGithubLogo :size="24" weight="bold" />
-            </div>
-            <div class="channel-info">
-              <span class="channel-label">GitHub Profile</span>
-              <span class="channel-value">{{ profile.githubUrl }}</span>
-            </div>
-            <PhArrowUpRight :size="18" class="channel-arrow" />
-          </a>
-
-          <NuxtLink
-            v-if="profile.linkedinUrl"
-            :to="profile.linkedinUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="channel-card linkedin-card"
-          >
-            <div class="channel-icon-wrap">
-              <PhLinkedinLogo :size="24" weight="bold" />
-            </div>
-            <div class="channel-info">
-              <span class="channel-label">LinkedIn Connection</span>
-              <span class="channel-value">{{ profile.linkedinUrl }}</span>
-            </div>
-            <PhArrowUpRight :size="18" class="channel-arrow" />
+          <NuxtLink to="/contact" class="btn btn-secondary contact-btn">
+            <span>More ways to reach me</span>
+            <PhArrowRight :size="15" />
           </NuxtLink>
+        </div>
+        <div class="world-map-wrap" aria-hidden="true">
+          <WorldMapDots />
         </div>
       </div>
     </div>
@@ -87,109 +55,92 @@ defineProps({
 }
 
 .contact-box {
+  position: relative;
+  overflow: hidden;
   background-color: var(--bg-secondary);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
-  padding: 4rem 3.5rem;
+  padding: 3.5rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3.5rem;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 3rem;
   align-items: center;
 }
 
+.contact-message,
+.contact-actions {
+  position: relative;
+  z-index: 1;
+}
+
+.world-map-wrap {
+  position: absolute;
+  width: min(58%, 720px);
+  right: -3%;
+  bottom: -8%;
+  opacity: 0.16;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 100%);
+}
+
+:global([data-theme="light"]) .world-map-wrap {
+  opacity: 0.13;
+}
+
 .section-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.6rem;
 }
 
 .contact-title {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 2.75rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  font-size: clamp(2.1rem, 3.6vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
   color: var(--text-primary);
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
+  text-wrap: balance;
 }
 
 .contact-sub {
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: var(--text-secondary);
   line-height: 1.6;
+  max-width: 46ch;
 }
 
-.contact-channels {
+.contact-actions {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
-.channel-card {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  transition: all 0.2s var(--ease-out);
-  color: var(--text-primary);
-}
-
-.channel-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.channel-icon-wrap {
-  color: var(--text-primary);
-}
-
-.channel-info {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  flex: 1;
-}
-
-.channel-label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.channel-value {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.channel-arrow {
-  color: var(--text-muted);
-  transition:
-    transform 0.15s ease,
-    color 0.15s ease;
-}
-
-.channel-card:hover .channel-arrow {
-  transform: translate(2px, -2px);
-  color: var(--text-primary);
+.contact-btn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0.95rem 1.25rem;
+  text-align: left;
 }
 
 @media (max-width: 900px) {
   .contact-box {
     grid-template-columns: 1fr;
     padding: 2.5rem 1.75rem;
-    gap: 2.5rem;
+    gap: 2rem;
+  }
+
+  .world-map-wrap {
+    width: 100%;
+    right: -22%;
+    bottom: 5%;
+    opacity: 0.11;
   }
 }
 </style>

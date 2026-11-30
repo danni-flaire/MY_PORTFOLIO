@@ -13,8 +13,8 @@ const profile = computed(() => profileData.value?.profile || {});
     <div class="footer-inner container-wide">
       <div class="footer-col-main">
         <div class="footer-brand">
-          <span class="footer-name">{{ profile.displayName || 'Danni Flaire' }}</span>
-          <span class="footer-title">{{ profile.professionalTitle || 'Software Engineer · AI Engineer' }}</span>
+          <span class="footer-name">{{ profile.displayName || 'Portfolio' }}</span>
+          <span class="footer-title">{{ profile.professionalTitle || '' }}</span>
         </div>
         <p v-if="profile.shortBio" class="footer-bio">
           {{ profile.shortBio }}
@@ -27,7 +27,7 @@ const profile = computed(() => profileData.value?.profile || {});
           <ul class="footer-links">
             <li><NuxtLink to="/">Home</NuxtLink></li>
             <li><NuxtLink to="/projects">Projects</NuxtLink></li>
-            <li><NuxtLink to="/tools">Tools & Tech</NuxtLink></li>
+            <li><NuxtLink to="/tools">Stack</NuxtLink></li>
             <li><NuxtLink to="/about">About</NuxtLink></li>
             <li><NuxtLink to="/contact">Contact</NuxtLink></li>
           </ul>
@@ -71,8 +71,8 @@ const profile = computed(() => profileData.value?.profile || {});
 
     <div class="footer-bottom container-wide">
       <div class="footer-copy">
-        © {{ currentYear }} Danni Flaire. Engineered with Nuxt 4, Vue 3,
-        Three.js & GSAP.
+        © {{ currentYear }} {{ profile.displayName || 'Portfolio owner' }}.
+        {{ profile.professionalTitle || '' }}
       </div>
       <div class="footer-status">
         <span class="status-indicator"></span>
@@ -113,7 +113,7 @@ const profile = computed(() => profileData.value?.profile || {});
 }
 
 .footer-title {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -135,7 +135,7 @@ const profile = computed(() => profileData.value?.profile || {});
 
 .footer-group-label {
   display: block;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -184,7 +184,7 @@ const profile = computed(() => profileData.value?.profile || {});
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--accent-signal);
 }
 
 @media (max-width: 860px) {

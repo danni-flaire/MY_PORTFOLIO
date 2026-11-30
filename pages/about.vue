@@ -6,6 +6,7 @@ const { fetchAbout } = useContent();
 const { data } = await fetchAbout();
 
 const profile = computed(() => data.value?.profile || {});
+const experiences = computed(() => data.value?.experiences || []);
 const seo = computed(() => data.value?.seo || {});
 
 useHead(() => {
@@ -37,7 +38,7 @@ useHead(() => {
     <div class="about-hero">
       <div class="container-editorial">
         <span class="page-eyebrow">Engineering Profile</span>
-        <h1 class="page-title">About Danni Flaire</h1>
+        <h1 class="page-title">About {{ profile.displayName || 'me' }}</h1>
         <p class="page-lead">{{ profile.professionalTitle || 'Software Engineer · AI Engineer' }}</p>
       </div>
     </div>
@@ -54,7 +55,7 @@ useHead(() => {
       </div>
 
       <div class="about-identity-box">
-        <h2 class="identity-heading">Verified Profiles & Inquiries</h2>
+        <h2 class="identity-heading">Profiles & contact</h2>
         <div class="identity-links">
           <a
             v-if="profile.githubUrl"
@@ -101,6 +102,12 @@ useHead(() => {
         </div>
       </div>
     </div>
+
+    <ExperienceTimeline
+      :experiences="experiences"
+      title="Experience"
+      subtitle="The teams, systems, and problem domains behind the work."
+    />
   </div>
 </template>
 
@@ -112,11 +119,11 @@ useHead(() => {
 }
 
 .page-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
   display: block;
   margin-bottom: 0.75rem;
@@ -125,7 +132,7 @@ useHead(() => {
 .page-title {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: var(--text-primary);
@@ -133,13 +140,13 @@ useHead(() => {
 }
 
 .page-lead {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 1.15rem;
   color: var(--text-secondary);
 }
 
 .about-content-wrap {
-  padding: 4rem 2rem 6rem;
+  padding: 4rem 2rem 2rem;
   display: flex;
   flex-direction: column;
   gap: 3.5rem;
@@ -160,9 +167,10 @@ useHead(() => {
 }
 
 .identity-heading {
-  font-family: var(--font-sans);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
   margin-bottom: 1.5rem;
   color: var(--text-primary);
 }
@@ -198,10 +206,12 @@ useHead(() => {
 }
 
 .link-label {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.7rem;
+  font-weight: 500;
   color: var(--text-muted);
   text-transform: uppercase;
+  letter-spacing: 0.1em;
 }
 
 .link-value {

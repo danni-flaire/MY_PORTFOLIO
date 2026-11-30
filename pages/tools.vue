@@ -47,12 +47,11 @@ useHead(() => {
   <div class="tools-page">
     <div class="tools-page-hero">
       <div class="container-wide">
-        <span class="page-eyebrow">Engineering Toolchain</span>
-        <h1 class="page-title">Tools & Technologies</h1>
+        <span class="page-eyebrow">Working stack</span>
+        <h1 class="page-title">Stack</h1>
         <p class="page-lead">
-          The verified runtime environments, machine learning libraries,
-          frameworks, and deployment engines chosen for deterministic
-          performance and reliability.
+          The frameworks and runtimes I reach for, and the role each one plays
+          in the systems I build.
         </p>
       </div>
     </div>
@@ -64,7 +63,11 @@ useHead(() => {
         class="category-block"
       >
         <h2 class="category-title">{{ categoryName }}</h2>
-        <ToolsGrid :tools="categoryTools" :show-view-all="false" />
+        <ToolsGrid
+          :tools="categoryTools"
+          :show-view-all="false"
+          bare
+        />
       </div>
     </div>
   </div>
@@ -78,11 +81,11 @@ useHead(() => {
 }
 
 .page-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
   display: block;
   margin-bottom: 0.75rem;
@@ -91,7 +94,7 @@ useHead(() => {
 .page-title {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 6vw, 4.5rem);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.05;
   color: var(--text-primary);
@@ -116,7 +119,7 @@ useHead(() => {
 .category-title {
   font-family: var(--font-display);
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--text-primary);
   margin-bottom: 1.5rem;

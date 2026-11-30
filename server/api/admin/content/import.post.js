@@ -6,9 +6,28 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: "Invalid JSON payload." });
   }
 
-  const { profile, seo, projects, tools, experiences } = body;
+  const { profile, seo, projects, tools, experiences, metrics, marqueeItems, sectionSettings } = body;
 
   await prisma.$transaction(async (tx) => {
+    if (sectionSettings) {
+      await tx.sectionSettings.upsert({
+        where: { id: "default" },
+        update: {
+          metricsHeading: sectionSettings.metricsHeading || "Engineering by the numbers.",
+          metricsKicker: sectionSettings.metricsKicker || "Quantified Output",
+          marqueeHeading: sectionSettings.marqueeHeading || "Built & Shipped:",
+          marqueeKicker: sectionSettings.marqueeKicker || "Ecosystem & Production",
+        },
+        create: {
+          id: "default",
+          metricsHeading: sectionSettings.metricsHeading || "Engineering by the numbers.",
+          metricsKicker: sectionSettings.metricsKicker || "Quantified Output",
+          marqueeHeading: sectionSettings.marqueeHeading || "Built & Shipped:",
+          marqueeKicker: sectionSettings.marqueeKicker || "Ecosystem & Production",
+        },
+      });
+    }
+
     if (profile && profile.displayName) {
       await tx.profile.upsert({
         where: { id: "default" },
@@ -179,6 +198,62 @@ export default defineEventHandler(async (event) => {
               displayOrder: typeof exp.displayOrder === "number" ? exp.displayOrder : i,
             },
           });
+        }
+      }
+    }
+
+    if (Array.isArray(metrics)) {
+      for (let i = 0; i < metrics.length; i++) {
+        const m = metrics[i];
+        if (!m.label || typeof m.value !== "number") continue;
+        const metricData = {
+          label: m.label,
+          category: m.category || "",
+          value: m.value,
+          prefix: m.prefix || "",
+          suffix: m.suffix || "",
+          description: m.description || "",
+          displayFormat: m.displayFormat || "number",
+          decimalPlaces: typeof m.decimalPlaces === "number" ? m.decimalPlaces : 0,
+          animationDuration: typeof m.animationDuration === "number" ? m.animationDuration : 1400,
+          isActive: Boolean(m.isActive),
+          displayOrder: typeof m.displayOrder === "number" ? m.displayOrder : i,
+        };
+        if (m.id) {
+          await tx.metric.upsert({
+            where: { id: m.id },
+            update: metricData,
+            create: { id: m.id, ...metricData },
+          });
+        } else {
+          await tx.metric.create({ data: metricData });
+        }
+      }
+    }
+
+    if (Array.isArray(marqueeItems)) {
+      for (let i = 0; i < marqueeItems.length; i++) {
+        const item = marqueeItems[i];
+        if (!item.name) continue;
+        const itemData = {
+          name: item.name,
+          category: item.category || "",
+          logoType: item.logoType || "text",
+          logoUrl: item.logoUrl || "",
+          svgContent: item.svgContent || "",
+          destinationUrl: item.destinationUrl || "",
+          altText: item.altText || item.name,
+          isActive: Boolean(item.isActive),
+          displayOrder: typeof item.displayOrder === "number" ? item.displayOrder : i,
+        };
+        if (item.id) {
+          await tx.marqueeItem.upsert({
+            where: { id: item.id },
+            update: itemData,
+            create: { id: item.id, ...itemData },
+          });
+        } else {
+          await tx.marqueeItem.create({ data: itemData });
         }
       }
     }

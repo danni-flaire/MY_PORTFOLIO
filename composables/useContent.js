@@ -88,6 +88,99 @@ export const useContent = () => {
     });
   };
 
+  const fetchAdminExperiences = async () => {
+    return $fetch("/api/admin/experience");
+  };
+
+  const createAdminExperience = async (data) => {
+    return $fetch("/api/admin/experience", { method: "POST", body: data });
+  };
+
+  const updateAdminExperience = async (id, data) => {
+    return $fetch(`/api/admin/experience/${id}`, { method: "PATCH", body: data });
+  };
+
+  const deleteAdminExperience = async (id) => {
+    return $fetch(`/api/admin/experience/${id}`, { method: "DELETE" });
+  };
+
+  const reorderAdminExperiences = async (ids) => {
+    return $fetch("/api/admin/experience/reorder", { method: "POST", body: { ids } });
+  };
+
+  const fetchAdminMetrics = async () => {
+    return $fetch("/api/admin/metrics");
+  };
+
+  const fetchAdminSectionSettings = async () => {
+    return $fetch("/api/admin/sections");
+  };
+
+  const updateAdminSectionSettings = async (data) => {
+    return $fetch("/api/admin/sections", {
+      method: "PATCH",
+      body: data,
+    });
+  };
+
+  const createAdminMetric = async (data) => {
+    return $fetch("/api/admin/metrics", {
+      method: "POST",
+      body: data,
+    });
+  };
+
+  const updateAdminMetric = async (id, data) => {
+    return $fetch(`/api/admin/metrics/${id}`, {
+      method: "PATCH",
+      body: data,
+    });
+  };
+
+  const deleteAdminMetric = async (id) => {
+    return $fetch(`/api/admin/metrics/${id}`, {
+      method: "DELETE",
+    });
+  };
+
+  const reorderAdminMetrics = async (ids) => {
+    return $fetch("/api/admin/metrics/reorder", {
+      method: "POST",
+      body: { ids },
+    });
+  };
+
+  const fetchAdminMarquee = async () => {
+    return $fetch("/api/admin/marquee");
+  };
+
+  const createAdminMarqueeItem = async (data) => {
+    return $fetch("/api/admin/marquee", {
+      method: "POST",
+      body: data,
+    });
+  };
+
+  const updateAdminMarqueeItem = async (id, data) => {
+    return $fetch(`/api/admin/marquee/${id}`, {
+      method: "PATCH",
+      body: data,
+    });
+  };
+
+  const deleteAdminMarqueeItem = async (id) => {
+    return $fetch(`/api/admin/marquee/${id}`, {
+      method: "DELETE",
+    });
+  };
+
+  const reorderAdminMarquee = async (ids) => {
+    return $fetch("/api/admin/marquee/reorder", {
+      method: "POST",
+      body: { ids },
+    });
+  };
+
   const fetchAdminProfile = async () => {
     return $fetch("/api/admin/profile");
   };
@@ -135,6 +228,23 @@ export const useContent = () => {
     updateAdminTool,
     deleteAdminTool,
     reorderAdminTools,
+    fetchAdminExperiences,
+    createAdminExperience,
+    updateAdminExperience,
+    deleteAdminExperience,
+    reorderAdminExperiences,
+    fetchAdminMetrics,
+    fetchAdminSectionSettings,
+    updateAdminSectionSettings,
+    createAdminMetric,
+    updateAdminMetric,
+    deleteAdminMetric,
+    reorderAdminMetrics,
+    fetchAdminMarquee,
+    createAdminMarqueeItem,
+    updateAdminMarqueeItem,
+    deleteAdminMarqueeItem,
+    reorderAdminMarquee,
     fetchAdminProfile,
     updateAdminProfile,
     fetchAdminSeo,

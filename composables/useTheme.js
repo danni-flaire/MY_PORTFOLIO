@@ -1,6 +1,13 @@
 export const useTheme = () => {
   const theme = useState("theme", () => "dark");
 
+  // The inline head script has already chosen the theme before hydration.
+  // Sync state to it so the toggle icon and label match on the first paint.
+  if (import.meta.client) {
+    const current = document.documentElement.getAttribute("data-theme");
+    if (current === "light" || current === "dark") theme.value = current;
+  }
+
   const setTheme = (newTheme) => {
     theme.value = newTheme;
     if (import.meta.client) {

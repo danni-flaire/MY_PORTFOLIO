@@ -1,8 +1,6 @@
-import { prisma } from "../../utils/prisma.js";
+import { publicData } from "../../utils/public-data.js";
 
 export default defineEventHandler(async () => {
-  const experiences = await prisma.experience.findMany({
-    orderBy: [{ displayOrder: "asc" }, { createdAt: "desc" }],
-  });
+  const { experiences } = await publicData();
   return { experiences };
 });

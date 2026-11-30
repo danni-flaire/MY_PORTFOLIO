@@ -1,7 +1,8 @@
 import { jsonLdScript } from "#shared/jsonld.js";
+import { publicData } from "../../utils/public-data.js";
 
 export default defineEventHandler(async () => {
-  const { profile, seo, origin } = await loadContent();
+  const { profile, seo, origin } = await publicData();
   const url = absolute(origin, "/contact");
   const tokens = verificationTokens(seo);
 

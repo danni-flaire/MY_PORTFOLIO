@@ -1,14 +1,6 @@
 <script setup>
-import { computed, onMounted, ref, nextTick } from "vue";
-import { gsap } from "gsap";
-import { TextPlugin } from "gsap/TextPlugin";
-import {
-  PhArrowRight,
-  PhGithubLogo,
-  PhArrowUpRight,
-} from "@phosphor-icons/vue";
-
-gsap.registerPlugin(TextPlugin);
+import { computed } from "vue";
+import { PhArrowRight, PhGithubLogo, PhArrowUpRight } from "@phosphor-icons/vue";
 
 const props = defineProps({
   profile: {
@@ -25,157 +17,84 @@ const heroNameParts = computed(() => {
     rest: parts.slice(1).join(" ") || "Flaire",
   };
 });
-
-const firstNameEl = ref(null);
-const lastNameEl = ref(null);
-const roleLineEl = ref(null);
-const focusSummaryEl = ref(null);
-const heroActionsEl = ref(null);
-
-// Animate hero text on mount
-onMounted(async () => {
-  if (!import.meta.client) return;
-
-  // Wait for buttons to render (conditional v-if)
-  await nextTick();
-
-  const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-  // Animate first name
-  if (firstNameEl.value) {
-    gsap.set(firstNameEl.value, { opacity: 0, y: 30 });
-    tl.to(firstNameEl.value, { opacity: 1, y: 0, duration: 0.8 }, 0);
-  }
-
-  // Animate last name with slight delay
-  if (lastNameEl.value) {
-    gsap.set(lastNameEl.value, { opacity: 0, y: 30 });
-    tl.to(lastNameEl.value, { opacity: 1, y: 0, duration: 0.8 }, 0.1);
-  }
-
-  // Animate role line with text reveal
-  if (roleLineEl.value) {
-    const roleText = roleLineEl.value.textContent;
-    gsap.set(roleLineEl.value, { opacity: 0 });
-    tl.to(roleLineEl.value, { opacity: 1, duration: 0.3 }, 0.4);
-    tl.fromTo(
-      roleLineEl.value,
-      { text: "" },
-      {
-        text: roleText,
-        duration: 1.5,
-        ease: "power2.out",
-        splitBy: "chars",
-      },
-      0.4
-    );
-  }
-
-  // Animate focus summary
-  if (focusSummaryEl.value) {
-    gsap.set(focusSummaryEl.value, { opacity: 0, y: 20 });
-    tl.to(focusSummaryEl.value, { opacity: 1, y: 0, duration: 0.6 }, 0.7);
-  }
-
-  // Animate buttons and pills - use ref to ensure elements exist
-  if (heroActionsEl.value) {
-    const buttons = heroActionsEl.value.querySelectorAll(".hero-btn, .hero-github-btn");
-    const pills = heroActionsEl.value.querySelectorAll(".focus-pill");
-    const elements = [...buttons, ...pills];
-    if (elements.length > 0) {
-      // Ensure elements are visible before animating
-      gsap.set(elements, { opacity: 1, y: 0 });
-      gsap.from(elements, {
-        opacity: 0,
-        y: 20,
-        duration: 0.6,
-        stagger: 0.08,
-        ease: "power3.out",
-      }, 0.9);
-    }
-  }
-});
 </script>
 
 <template>
   <section class="hero-section">
-    <!-- Interactive Three.js Computational Neural Mesh -->
-    <NeuralMesh />
-
     <div class="hero-inner container-wide">
       <div class="hero-content">
-        <!-- Status Indicator / Badge -->
-        <div class="hero-badge-wrap">
-          <span class="badge">
-            <span class="badge-dot"></span>
-            {{
-              profile.availabilityLabel ||
-              "Available for engineering roles & select contracts"
-            }}
-          </span>
+        <!-- Editorial availability line, kept intentionally quiet and badge-free. -->
+        <div class="hero-status hero-reveal">
+          <span class="status-label">Availability</span>
+          <span class="status-divider" aria-hidden="true"></span>
+          <span class="status-copy">{{ profile.availabilityLabel || "Open to selected opportunities" }}</span>
         </div>
 
         <!-- Editorial Asymmetrical Layout: Name & Statement -->
-        <div class="hero-title-group">
+        <div class="hero-title-group hero-reveal hero-reveal-2">
           <h1 class="hero-name">
-            <span class="first-name" ref="firstNameEl">{{ heroNameParts.first }}</span>
-            <span class="last-name" ref="lastNameEl">{{ heroNameParts.rest }}</span>
+            <span class="first-name">{{ heroNameParts.first }}</span>
+            <span class="last-name">{{ heroNameParts.rest }}</span>
           </h1>
 
           <div class="hero-statement">
-            <p class="role-line" ref="roleLineEl">
+            <p class="role-line">
               {{
                 profile.heroTitle || "Software Engineer · AI Engineer"
               }}
             </p>
-            <p class="focus-summary" ref="focusSummaryEl" v-if="profile.heroSummary">
+            <p class="focus-summary" v-if="profile.heroSummary">
               {{ profile.heroSummary }}
             </p>
           </div>
         </div>
 
         <!-- Action Routes -->
-        <div class="hero-actions" ref="heroActionsEl">
+        <div class="hero-actions hero-reveal hero-reveal-3">
           <NuxtLink
-            v-if="profile.heroButton1Label"
             :to="profile.heroButton1Url || '/projects'"
             class="btn btn-primary hero-btn"
           >
-            <span>{{ profile.heroButton1Label }}</span>
+            <span>{{ profile.heroButton1Label || 'View projects' }}</span>
             <PhArrowRight :size="16" weight="bold" />
           </NuxtLink>
 
           <NuxtLink
-            v-if="profile.heroButton2Label"
             :to="profile.heroButton2Url || '/contact'"
             class="btn btn-secondary hero-btn"
           >
-            <span>{{ profile.heroButton2Label }}</span>
+            <span>{{ profile.heroButton2Label || 'Get in touch' }}</span>
           </NuxtLink>
 
-          <NuxtLink
-            v-if="profile.heroButton3Label"
-            :to="profile.heroButton3Url || 'https://github.com/danni-flaire'"
+          <a
+            v-if="profile.heroButton3Url || profile.githubUrl"
+            :href="profile.heroButton3Url || profile.githubUrl"
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn-ghost hero-github-btn"
             aria-label="GitHub Profile"
           >
             <PhGithubLogo :size="18" weight="bold" />
-            <span>{{ profile.heroButton3Label }}</span>
+            <span>{{ profile.heroButton3Label || 'GitHub' }}</span>
             <PhArrowUpRight :size="14" />
-          </NuxtLink>
+          </a>
         </div>
 
-        <!-- Metric / Focus Pills (only show if admin has added pills) -->
-        <div class="hero-focus-strip" v-if="profile.focusPills && profile.focusPills.length > 0">
-          <span
-            v-for="pill in profile.focusPills"
-            :key="pill"
-            class="focus-pill"
-          >
-            {{ pill }}
-          </span>
+        <!-- Focus areas remain editable from profile settings and read as a quiet index. -->
+        <div
+          class="hero-focus-wrap hero-reveal hero-reveal-4"
+          v-if="profile.focusPills && profile.focusPills.length > 0"
+        >
+          <span class="focus-caption">Areas of focus</span>
+          <div class="hero-focus-strip">
+            <span
+              v-for="pill in profile.focusPills"
+              :key="pill"
+              class="focus-pill"
+            >
+              {{ pill }}
+            </span>
+          </div>
         </div>
 
         <!-- Hero Images (only show if admin uploaded images) -->
@@ -201,12 +120,12 @@ onMounted(async () => {
 <style scoped>
 .hero-section {
   position: relative;
-  min-height: 85vh;
+  min-height: min(880px, 94svh);
   display: flex;
   align-items: center;
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
-  padding: 5rem 0 4rem;
+  padding: 9rem 0 6.5rem;
 }
 
 .hero-inner {
@@ -214,32 +133,99 @@ onMounted(async () => {
   z-index: 2;
 }
 
+/* Entrance is CSS-only: if animation is unavailable or disabled, the hero
+   renders in its final, fully visible state instead of being stuck at 0. */
+.hero-reveal {
+  animation: hero-rise 0.75s var(--ease-out) both;
+}
+
+.hero-reveal-2 {
+  animation-delay: 0.08s;
+}
+
+.hero-reveal-3 {
+  animation-delay: 0.18s;
+}
+
+.hero-reveal-4 {
+  animation-delay: 0.26s;
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-reveal {
+    animation: none;
+  }
+}
+
 .hero-content {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
-  max-width: 960px;
+  align-items: flex-start;
+  gap: 2rem;
+  max-width: 1000px;
 }
 
-.hero-badge-wrap {
-  display: flex;
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  letter-spacing: 0.005em;
+}
+
+.status-label {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.status-divider {
+  width: 1px;
+  height: 0.85rem;
+  background: var(--border-strong);
+}
+
+.status-copy {
+  color: var(--text-secondary);
 }
 
 .hero-title-group {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.4rem;
 }
 
 .hero-name {
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 8vw, 6.5rem);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
+  font-size: clamp(5rem, 10.5vw, 9.5rem);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.055em;
   color: var(--text-primary);
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-wrap: balance;
+}
+
+.hero-name .last-name {
+  color: var(--text-secondary);
+  font-style: italic;
+  padding-left: 0.3em;
 }
 
 .hero-statement {
@@ -251,16 +237,18 @@ onMounted(async () => {
 
 .role-line {
   font-family: var(--font-mono);
-  font-size: clamp(1rem, 2vw, 1.25rem);
-  color: var(--text-primary);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
 }
 
 .focus-summary {
-  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  max-width: 650px;
+  font-size: clamp(1.05rem, 1.65vw, 1.25rem);
   color: var(--text-secondary);
-  line-height: 1.5;
+  line-height: 1.65;
   font-weight: 400;
 }
 
@@ -268,41 +256,66 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .hero-btn {
-  padding: 0.85rem 1.6rem;
-  font-size: 0.9375rem;
+  min-height: 3.15rem;
+  padding: 0.85rem 1.45rem;
+  font-size: 0.9rem;
+  border-radius: 9999px;
 }
 
-.hero-github-btn {
-  padding: 0.85rem 1.25rem;
+.hero-focus-wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 0.1rem;
+}
+
+.focus-caption {
+  color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: 0.64rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .hero-focus-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
 }
 
 .focus-pill {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  padding: 0.3rem 0.65rem;
-  border-radius: 4px;
-  background: var(--bg-subtle);
+  position: relative;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--text-secondary);
-  border: 1px solid var(--border-subtle);
-  letter-spacing: 0.02em;
+  border: 0;
+  letter-spacing: 0.005em;
+}
+
+.focus-pill + .focus-pill::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -0.68rem;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transform: translateY(-50%);
 }
 
 /* Light Mode Specific Tom Brown Editorial Adjustment */
 [data-theme="light"] .hero-name {
-  font-weight: 800;
   color: #111111;
 }
 
@@ -345,19 +358,59 @@ onMounted(async () => {
 
 @media (max-width: 768px) {
   .hero-section {
-    min-height: 75vh;
-    padding: 3.5rem 0 3rem;
+    min-height: min(780px, 90svh);
+    padding: 8rem 0 4.25rem;
+  }
+
+  .hero-content {
+    gap: 1.65rem;
+  }
+
+  .hero-name {
+    font-size: clamp(4.25rem, 15vw, 6.25rem);
+    line-height: 0.86;
+  }
+
+  .hero-name .last-name {
+    padding-left: 0.2em;
+  }
+
+  .hero-title-group {
+    gap: 1.1rem;
   }
 
   .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.6rem;
   }
 
-  .hero-btn,
-  .hero-github-btn {
-    width: 100%;
+  .hero-btn {
+    width: auto;
     justify-content: center;
+    padding: 0.78rem 1rem;
+    font-size: 0.82rem;
+  }
+
+  .hero-github-btn {
+    width: auto;
+    align-self: center;
+    padding: 0.78rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .hero-focus-wrap {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .hero-focus-strip {
+    gap: 0.45rem 0.95rem;
+  }
+
+  .hero-status {
+    font-size: 0.72rem;
   }
 
   .hero-images {

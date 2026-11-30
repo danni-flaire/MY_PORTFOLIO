@@ -1,14 +1,11 @@
 import { jsonLdScript } from "#shared/jsonld.js";
+import { publicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async () => {
-  const { profile, seo, origin } = await loadContent();
+  const { profile, seo, origin, projects: publishedProjects } =
+    await publicData();
   const url = absolute(origin, "/projects");
   const tokens = verificationTokens(seo);
-
-  const publishedProjects = await prisma.project.findMany({
-    where: { published: true },
-    orderBy: publishedOrder,
-  });
 
   const itemListItems = publishedProjects.map((project, index) => ({
     "@type": "SoftwareSourceCode",

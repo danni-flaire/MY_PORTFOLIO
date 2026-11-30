@@ -187,22 +187,20 @@ useHead({
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Tool Name *</label>
+              <label class="form-label">Tool Name</label>
               <input
                 v-model="form.name"
                 type="text"
-                required
                 class="form-input"
                 placeholder="e.g. FastAPI"
               />
             </div>
 
             <div class="form-group">
-              <label class="form-label">Category *</label>
+              <label class="form-label">Category</label>
               <input
                 v-model="form.category"
                 type="text"
-                required
                 class="form-input"
                 placeholder="e.g. AI & Backend"
               />
@@ -210,11 +208,10 @@ useHead({
           </div>
 
           <div class="form-group">
-            <label class="form-label">Description *</label>
+            <label class="form-label">Description</label>
             <textarea
               v-model="form.description"
               rows="3"
-              required
               class="form-textarea"
               placeholder="How and why this tool is used..."
             ></textarea>
@@ -222,11 +219,10 @@ useHead({
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Official Website URL *</label>
+              <label class="form-label">Official Website URL</label>
               <input
                 v-model="form.websiteUrl"
                 type="url"
-                required
                 class="form-input"
                 placeholder="https://..."
               />
@@ -273,7 +269,7 @@ useHead({
 .page-title {
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .page-sub {

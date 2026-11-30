@@ -36,9 +36,9 @@ useHead(() => {
     <div class="contact-hero">
       <div class="container-editorial">
         <span class="page-eyebrow">Communication & Inquiries</span>
-        <h1 class="page-title">Contact Danni Flaire</h1>
+        <h1 class="page-title">{{ profile.contactTitle || `Contact ${profile.displayName || 'me'}` }}</h1>
         <p class="page-lead">
-          For discussions around machine learning systems architecture, distributed backends, senior engineering roles, or consulting.
+          {{ profile.contactSubtitle || profile.shortBio }}
         </p>
       </div>
     </div>
@@ -108,11 +108,11 @@ useHead(() => {
 }
 
 .page-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   color: var(--text-muted);
   display: block;
   margin-bottom: 0.75rem;
@@ -121,7 +121,7 @@ useHead(() => {
 .page-title {
   font-family: var(--font-display);
   font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: var(--text-primary);
@@ -155,7 +155,7 @@ useHead(() => {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #10b981;
+  background-color: var(--accent-signal);
 }
 
 .status-text {
@@ -210,7 +210,7 @@ useHead(() => {
 }
 
 .method-name {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.75rem;
   color: var(--text-muted);
   text-transform: uppercase;

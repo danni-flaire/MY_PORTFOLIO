@@ -130,21 +130,19 @@ useHead({
         <h2 class="section-title">Identity & Role</h2>
         <div class="form-grid-2">
           <div class="form-group">
-            <label class="form-label">Display Name *</label>
+            <label class="form-label">Display Name</label>
             <input
               v-model="form.displayName"
               type="text"
-              required
               class="form-input"
             />
           </div>
 
           <div class="form-group">
-            <label class="form-label">Professional Title *</label>
+            <label class="form-label">Professional Title</label>
             <input
               v-model="form.professionalTitle"
               type="text"
-              required
               class="form-input"
               placeholder="e.g. Software Engineer · AI Engineer"
             />
@@ -152,23 +150,19 @@ useHead({
         </div>
 
         <div class="form-group">
-          <label class="form-label"
-            >Short Biography (Used in SEO & Meta Descriptions) *</label
-          >
+          <label class="form-label">Short Biography (Used in SEO & Meta Descriptions)</label>
           <textarea
             v-model="form.shortBio"
             rows="3"
-            required
             class="form-textarea"
           ></textarea>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Detailed About & Philosophy *</label>
+          <label class="form-label">Detailed About & Philosophy</label>
           <textarea
             v-model="form.about"
             rows="8"
-            required
             class="form-textarea"
           ></textarea>
         </div>
@@ -266,12 +260,12 @@ useHead({
         </div>
 
         <div class="form-group">
-          <label class="form-label">Focus Pills (comma-separated)</label>
+          <label class="form-label">Areas of Focus (comma-separated)</label>
           <textarea
             v-model="form.focusPills"
             rows="2"
             class="form-textarea"
-            placeholder="LLM Systems, AI Agents, Distributed Backends..."
+            placeholder="LLM Systems, AI Agents, Distributed Backends, Strict Schema Inference..."
           ></textarea>
         </div>
 
@@ -289,7 +283,7 @@ useHead({
             <label class="form-label">Button 1 URL</label>
             <input
               v-model="form.heroButton1Url"
-              type="url"
+              type="text"
               class="form-input"
               placeholder="/projects"
             />
@@ -310,7 +304,7 @@ useHead({
             <label class="form-label">Button 2 URL</label>
             <input
               v-model="form.heroButton2Url"
-              type="url"
+              type="text"
               class="form-input"
               placeholder="/contact"
             />
@@ -401,7 +395,7 @@ useHead({
 .page-title {
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .page-sub {
@@ -495,8 +489,8 @@ useHead({
   padding: 0.85rem 1rem;
   border-radius: 6px;
   background-color: rgba(16, 185, 129, 0.1);
-  border: 1px solid #10b981;
-  color: #10b981;
+  border: 1px solid var(--accent-signal);
+  color: var(--accent-signal);
   font-size: 0.875rem;
 }
 

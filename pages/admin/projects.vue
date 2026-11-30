@@ -246,11 +246,10 @@ useHead({
 
           <div class="form-grid-2">
             <div class="form-group">
-              <label class="form-label">Project Name *</label>
+              <label class="form-label">Project Name</label>
               <input
                 v-model="form.name"
                 type="text"
-                required
                 class="form-input"
                 placeholder="e.g. Meeting Action Summarizer"
               />
@@ -268,24 +267,20 @@ useHead({
           </div>
 
           <div class="form-group">
-            <label class="form-label">Short Description *</label>
+            <label class="form-label">Short Description</label>
             <input
               v-model="form.shortDescription"
               type="text"
-              required
               class="form-input"
               placeholder="Concise one-line summary"
             />
           </div>
 
           <div class="form-group">
-            <label class="form-label"
-              >Detailed Description / Specification *</label
-            >
+            <label class="form-label">Detailed Description / Specification</label>
             <textarea
               v-model="form.detailedDescription"
               rows="6"
-              required
               class="form-textarea"
               placeholder="Detailed architectural breakdown, inference engine, data contracts..."
             ></textarea>
@@ -297,7 +292,7 @@ useHead({
               v-model="form.technologies"
               type="text"
               class="form-input"
-              placeholder="Python, FastAPI, Vue 3, Groq..."
+              placeholder="Python, FastAPI, PyTorch, Groq, Docker..."
             />
           </div>
 
@@ -396,7 +391,7 @@ useHead({
 .page-title {
   font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 700;
+  font-weight: 400;
 }
 
 .page-sub {
@@ -469,21 +464,21 @@ useHead({
 
 .status-pill.completed {
   background-color: rgba(16, 185, 129, 0.1);
-  color: #10b981;
+  color: var(--accent-signal);
 }
 
 .status-pill.in_progress {
   background-color: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
+  color: var(--text-secondary);
 }
 
 .status-pill.archived {
   background-color: rgba(107, 114, 128, 0.1);
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .text-success {
-  color: #10b981;
+  color: var(--accent-signal);
 }
 
 .text-muted {

@@ -93,7 +93,7 @@ test("escapeXml sanitizes dangerous characters", () => {
   );
 });
 
-test("parseProject validates required fields and sets defaults", () => {
+test("parseProject accepts optional fields and applies defaults", () => {
   const valid = parseProject({
     name: "New System",
     shortDescription: "A short summary",
@@ -106,19 +106,21 @@ test("parseProject validates required fields and sets defaults", () => {
   assert.equal(valid.data.status, "COMPLETED");
   assert.deepEqual(valid.data.technologies, ["Python", "Docker"]);
 
-  const invalid = parseProject({
+  const optional = parseProject({
     name: "",
     shortDescription: "",
     detailedDescription: "",
-    status: "INVALID",
   });
-  assert.equal(invalid.ok, false);
-  assert.ok(invalid.fields.name);
-  assert.ok(invalid.fields.shortDescription);
-  assert.ok(invalid.fields.detailedDescription);
+  assert.equal(optional.ok, true);
+  assert.equal(optional.data.name, "");
+  assert.equal(optional.data.status, "IN_PROGRESS");
+
+  const invalidStatus = parseProject({ status: "INVALID" });
+  assert.equal(invalidStatus.ok, false);
+  assert.ok(invalidStatus.fields.status);
 });
 
-test("parseTool validates required URLs", () => {
+test("parseTool accepts optional values and rejects malformed URLs", () => {
   const valid = parseTool({
     name: "PyTorch",
     category: "AI",
@@ -138,7 +140,7 @@ test("parseTool validates required URLs", () => {
   assert.ok(invalid.fields.websiteUrl);
 });
 
-test("parseProfile validates email and required identity fields", () => {
+test("parseProfile accepts optional identity values and validates supplied email", () => {
   const valid = parseProfile({
     displayName: "Danni Flaire",
     professionalTitle: "Software Engineer",
@@ -150,18 +152,18 @@ test("parseProfile validates email and required identity fields", () => {
   });
   assert.equal(valid.ok, true);
 
-  const invalid = parseProfile({
+  const optional = parseProfile({
     displayName: "",
     professionalTitle: "",
     shortBio: "",
     about: "",
-    email: "invalid-email",
-    available: true,
     availabilityLabel: "",
   });
-  assert.equal(invalid.ok, false);
-  assert.ok(invalid.fields.displayName);
-  assert.ok(invalid.fields.email);
+  assert.equal(optional.ok, true);
+
+  const invalidEmail = parseProfile({ email: "invalid-email" });
+  assert.equal(invalidEmail.ok, false);
+  assert.ok(invalidEmail.fields.email);
 });
 
 test("parseSeo validates URLs and canonical structure", () => {

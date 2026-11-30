@@ -1,13 +1,10 @@
 import { jsonLdScript } from "#shared/jsonld.js";
+import { publicData } from "../../utils/public-data.js";
 
 export default defineEventHandler(async () => {
-  const { seo, origin } = await loadContent();
+  const { seo, origin, tools } = await publicData();
   const url = absolute(origin, "/tools");
   const tokens = verificationTokens(seo);
-
-  const tools = await prisma.tool.findMany({
-    orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
-  });
 
   const itemListItems = tools.map((tool, index) => ({
     "@type": "SoftwareApplication",
