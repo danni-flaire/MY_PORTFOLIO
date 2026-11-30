@@ -330,6 +330,7 @@ watch(() => route.path, () => {
   -webkit-backdrop-filter: blur(14px);
   z-index: 99;
   padding: 1.5rem;
+  pointer-events: auto;
 }
 
 .mobile-nav-list {
