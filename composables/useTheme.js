@@ -1,41 +1,43 @@
 export const useTheme = () => {
-  const theme = useState("theme", () => "dark");
+  const getDomTheme = () => {
+    if (!import.meta.client) return "dark";
+    const attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light" || attr === "dark") return attr;
+    const stored = localStorage.getItem("df_theme");
+    if (stored === "light" || stored === "dark") return stored;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  };
 
-  // The inline head script has already chosen the theme before hydration.
-  // Sync state to it so the toggle icon and label match on the first paint.
-  if (import.meta.client) {
-    const current = document.documentElement.getAttribute("data-theme");
-    if (current === "light" || current === "dark") theme.value = current;
-  }
+  const theme = useState("theme", () => getDomTheme());
+
+  const applyDomTheme = (value) => {
+    if (!import.meta.client) return;
+    document.documentElement.setAttribute("data-theme", value);
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(value);
+    localStorage.setItem("df_theme", value);
+    window.dispatchEvent(
+      new CustomEvent("theme-change", { detail: { theme: value } }),
+    );
+  };
 
   const setTheme = (newTheme) => {
-    theme.value = newTheme;
-    if (import.meta.client) {
-      localStorage.setItem("df_theme", newTheme);
-      document.documentElement.setAttribute("data-theme", newTheme);
-      document.documentElement.classList.remove("light", "dark");
-      document.documentElement.classList.add(newTheme);
-      window.dispatchEvent(
-        new CustomEvent("theme-change", { detail: { theme: newTheme } }),
-      );
-    }
+    const chosenTheme = newTheme === "light" ? "light" : "dark";
+    theme.value = chosenTheme;
+    applyDomTheme(chosenTheme);
   };
 
   const toggleTheme = () => {
-    setTheme(theme.value === "dark" ? "light" : "dark");
+    const current = import.meta.client ? getDomTheme() : theme.value;
+    const nextTheme = current === "dark" ? "light" : "dark";
+    setTheme(nextTheme);
   };
 
   const initTheme = () => {
     if (!import.meta.client) return;
-    const stored = localStorage.getItem("df_theme");
-    if (stored === "light" || stored === "dark") {
-      setTheme(stored);
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)",
-      ).matches;
-      setTheme(prefersDark ? "dark" : "light");
-    }
+    const current = getDomTheme();
+    theme.value = current;
+    applyDomTheme(current);
   };
 
   return {

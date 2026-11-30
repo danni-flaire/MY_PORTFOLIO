@@ -21,6 +21,9 @@ const heroNameParts = computed(() => {
 
 <template>
   <section class="hero-section">
+    <div class="hero-map-wrap" aria-hidden="true">
+      <WorldMapDots />
+    </div>
     <div class="hero-inner container-wide">
       <div class="hero-content">
         <!-- Editorial availability line, kept intentionally quiet and badge-free. -->
@@ -131,6 +134,31 @@ const heroNameParts = computed(() => {
 .hero-inner {
   position: relative;
   z-index: 2;
+}
+
+.hero-map-wrap {
+  --world-map-dot-color: var(--text-primary);
+  position: absolute;
+  z-index: 1;
+  top: 9%;
+  right: -7%;
+  width: min(75vw, 1050px);
+  opacity: 0.12;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 24%, #000 82%, transparent 100%);
+}
+
+/* Dotted map theming */
+[data-theme="light"] .hero-map-wrap {
+  --world-map-dot-color: #1a1a18;
+  opacity: 0.17;
+}
+
+[data-theme="dark"] .hero-map-wrap,
+:root:not([data-theme="light"]) .hero-map-wrap {
+  --world-map-dot-color: #d8e4e8;
+  opacity: 0.16;
 }
 
 /* Entrance is CSS-only: if animation is unavailable or disabled, the hero
@@ -360,6 +388,13 @@ const heroNameParts = computed(() => {
   .hero-section {
     min-height: min(780px, 90svh);
     padding: 8rem 0 4.25rem;
+  }
+
+  .hero-map-wrap {
+    top: 20%;
+    right: -34%;
+    width: 120vw;
+    opacity: 0.1;
   }
 
   .hero-content {

@@ -46,6 +46,17 @@ export default defineNuxtConfig({
         {
           innerHTML: `(function(){
             try {
+              window.__dfToggleTheme = function() {
+                try {
+                  var current = document.documentElement.getAttribute('data-theme') || 'dark';
+                  var next = current === 'dark' ? 'light' : 'dark';
+                  document.documentElement.setAttribute('data-theme', next);
+                  document.documentElement.classList.remove('light', 'dark');
+                  document.documentElement.classList.add(next);
+                  localStorage.setItem('df_theme', next);
+                  window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: next } }));
+                } catch(e) {}
+              };
               var stored = localStorage.getItem('df_theme');
               var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
               var theme = stored ? stored : (prefersDark ? 'dark' : 'light');

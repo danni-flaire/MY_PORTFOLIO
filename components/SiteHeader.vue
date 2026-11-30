@@ -3,8 +3,12 @@ import { computed } from 'vue';
 import { PhSun, PhMoon, PhList, PhX, PhArrowUpRight } from '@phosphor-icons/vue';
 
 const route = useRoute();
-const { theme, toggleTheme } = useTheme();
+const { theme, toggleTheme, initTheme } = useTheme();
 const mobileOpen = ref(false);
+
+onMounted(() => {
+  initTheme();
+});
 
 const { data: headerProfileData } = useFetch("/api/public/contact");
 const headerProfile = computed(() => headerProfileData.value?.profile || {});
@@ -63,6 +67,7 @@ watch(() => route.path, () => {
 
         <button
           @click="toggleTheme"
+          onclick="window.__dfToggleTheme && window.__dfToggleTheme()"
           class="theme-toggle-btn"
           :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
         >
