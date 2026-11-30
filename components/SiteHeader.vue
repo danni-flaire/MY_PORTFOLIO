@@ -91,11 +91,6 @@ watch(() => route.path, () => {
       <div v-if="mobileOpen" class="mobile-drawer" role="dialog" aria-modal="true">
         <div class="mobile-drawer-inner">
           <ul class="mobile-nav-list">
-            <li>
-              <NuxtLink to="/" class="mobile-nav-link" :class="{ 'is-active': route.path === '/' }">
-                Home
-              </NuxtLink>
-            </li>
             <li v-for="link in navLinks" :key="link.to">
               <NuxtLink
                 :to="link.to"
