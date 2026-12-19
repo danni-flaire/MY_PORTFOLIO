@@ -1,4 +1,5 @@
 import { jsonLdScript } from "#shared/jsonld.js";
+import { PROJECT_CATEGORIES } from "#shared/portfolio.js";
 import { publicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async () => {
@@ -27,7 +28,7 @@ export default defineEventHandler(async () => {
         "@id": `${url}#page`,
         url,
         name: `Projects — ${profile.displayName}`,
-        description: `Production engineering, LLM systems, and applied AI projects by ${profile.displayName}.`,
+        description: `Machine learning, applied AI, LLM and backend engineering projects by ${profile.displayName}.`,
         isPartOf: { "@id": `${origin}/#website` },
         mainEntity: {
           "@type": "ItemList",
@@ -40,11 +41,12 @@ export default defineEventHandler(async () => {
 
   return {
     projects: publishedProjects.map((p) => publicProject(p, origin)),
+    categories: PROJECT_CATEGORIES,
     seo: {
       title: `Projects — ${profile.displayName}`,
-      description: `Production engineering, LLM systems, and applied AI projects by ${profile.displayName}.`,
+      description: `Machine learning, applied AI, LLM and backend engineering projects by ${profile.displayName}.`,
       ogTitle: `Projects — ${profile.displayName}`,
-      ogDescription: `Production engineering, LLM systems, and applied AI projects by ${profile.displayName}.`,
+      ogDescription: `Machine learning, applied AI, LLM and backend engineering projects by ${profile.displayName}.`,
       ogType: "website",
       url,
       indexable: seo.indexable,

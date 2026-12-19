@@ -1,5 +1,12 @@
 <script setup>
-import { PhGithubLogo, PhLinkedinLogo, PhEnvelopeSimple, PhArrowUpRight } from '@phosphor-icons/vue';
+import {
+  PhGithubLogo,
+  PhLinkedinLogo,
+  PhXLogo,
+  PhMediumLogo,
+  PhEnvelopeSimple,
+  PhArrowUpRight,
+} from '@phosphor-icons/vue';
 
 const { fetchContact } = useContent();
 const { data } = await fetchContact();
@@ -91,6 +98,36 @@ useHead(() => {
           <div class="method-info">
             <span class="method-name">LinkedIn</span>
             <span class="method-detail">{{ profile.linkedinUrl }}</span>
+          </div>
+          <PhArrowUpRight :size="18" class="method-arrow" />
+        </a>
+
+        <a
+          v-if="profile.xUrl"
+          :href="profile.xUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="method-row"
+        >
+          <div class="method-icon"><PhXLogo :size="24" weight="bold" /></div>
+          <div class="method-info">
+            <span class="method-name">X (Twitter)</span>
+            <span class="method-detail">{{ profile.xUrl }}</span>
+          </div>
+          <PhArrowUpRight :size="18" class="method-arrow" />
+        </a>
+
+        <a
+          v-if="profile.mediumUrl"
+          :href="profile.mediumUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="method-row"
+        >
+          <div class="method-icon"><PhMediumLogo :size="24" weight="bold" /></div>
+          <div class="method-info">
+            <span class="method-name">Medium</span>
+            <span class="method-detail">{{ profile.mediumUrl }}</span>
           </div>
           <PhArrowUpRight :size="18" class="method-arrow" />
         </a>
@@ -218,6 +255,7 @@ useHead(() => {
 .method-detail {
   font-size: 1.05rem;
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .method-arrow {

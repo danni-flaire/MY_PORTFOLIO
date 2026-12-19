@@ -1,4 +1,5 @@
 import { prisma } from "../../../utils/prisma.js";
+import { invalidatePublicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event);
@@ -41,6 +42,8 @@ export default defineEventHandler(async (event) => {
           currentCompanyUrl: profile.currentCompanyUrl || "",
           githubUrl: profile.githubUrl || "",
           linkedinUrl: profile.linkedinUrl || "",
+          xUrl: profile.xUrl || "",
+          mediumUrl: profile.mediumUrl || "",
           email: profile.email || "",
           available: Boolean(profile.available),
           availabilityLabel: profile.availabilityLabel || "Available for selected work",
@@ -56,6 +59,8 @@ export default defineEventHandler(async (event) => {
           currentCompanyUrl: profile.currentCompanyUrl || "",
           githubUrl: profile.githubUrl || "",
           linkedinUrl: profile.linkedinUrl || "",
+          xUrl: profile.xUrl || "",
+          mediumUrl: profile.mediumUrl || "",
           email: profile.email || "",
           available: Boolean(profile.available),
           availabilityLabel: profile.availabilityLabel || "Available for selected work",
@@ -259,5 +264,6 @@ export default defineEventHandler(async (event) => {
     }
   });
 
+  invalidatePublicData();
   return { ok: true, message: "Content imported successfully." };
 });

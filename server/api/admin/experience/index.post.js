@@ -1,6 +1,7 @@
 import { prisma } from "../../../utils/prisma.js";
 import { parseExperience } from "../../../utils/validators.js";
 import { invalid } from "../../../utils/projects.js";
+import { invalidatePublicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async (event) => {
   const parsed = parseExperience(await readBody(event));
@@ -26,5 +27,6 @@ export default defineEventHandler(async (event) => {
     },
   });
 
+  invalidatePublicData();
   return { experience };
 });

@@ -38,15 +38,21 @@ export default defineNuxtConfig({
         { rel: "icon", href: "/icon.png", type: "image/png" },
         { rel: "apple-touch-icon", href: "/icon.png" },
         { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "LLM site summary" },
+        { rel: "alternate", type: "text/plain", href: "/llms-full.txt", title: "LLM full site context" },
+        { rel: "sitemap", type: "application/xml", href: "/sitemap.xml", title: "Sitemap" },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         {
           rel: "preconnect",
           href: "https://fonts.gstatic.com",
           crossorigin: "",
         },
+        // Load Google Fonts without blocking first paint; stylesheet applies
+        // once it arrives, then falls back to system fonts meanwhile.
         {
           rel: "stylesheet",
           href: "https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap",
+          media: "print",
+          onload: "this.media='all'",
         },
       ],
       script: [

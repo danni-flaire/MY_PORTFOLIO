@@ -33,9 +33,10 @@ useHead(() => {
   <div class="projects-page">
     <div class="projects-page-hero">
       <div class="container-wide">
-        <h1 class="page-title">Systems & Architecture</h1>
+        <span class="page-eyebrow">Project Directory</span>
+        <h1 class="page-title">Systems &amp; Architecture</h1>
         <p class="page-lead">
-          Selected software projects, including an AI-powered meeting summarizer built with a FastAPI backend and a Vue client.
+          Software engineering, machine learning, applied AI, and backend projects with technical decisions, source repositories, and live deployments where available.
         </p>
       </div>
     </div>
@@ -43,15 +44,16 @@ useHead(() => {
     <ProjectsList
       :projects="projects"
       :show-view-all="false"
+      :show-filters="true"
       title="All Published Projects"
-      subtitle="Explore the project details, implementation choices, and links to the source code and live application."
+      subtitle="Filter by engineering domain or inspect each project's implementation details and case study."
     />
   </div>
 </template>
 
 <style scoped>
 .projects-page-hero {
-  padding: 5rem 0 3rem;
+  padding: 4.5rem 0 3.25rem;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-secondary);
 }

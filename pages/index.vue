@@ -5,8 +5,13 @@ const { data, error } = await fetchHome();
 const profile = computed(() => data.value?.profile || {});
 const projects = computed(() => data.value?.projects || []);
 const writing = computed(() => data.value?.writing || []);
+const featuredProjects = computed(() => {
+  const featured = projects.value.filter((project) => project.featured);
+  const source = featured.length ? featured : projects.value;
+  return source.slice(0, 3);
+});
 const featuredProject = computed(
-  () => projects.value.find((project) => project.featured) || projects.value[0],
+  () => featuredProjects.value[0] || projects.value[0],
 );
 const heroMedia = computed(() =>
   featuredProject.value?.media?.length
@@ -63,13 +68,13 @@ useHead(() => {
 <template>
   <div class="home-page">
     <HeroSection :profile="profile" :featured-media="heroMedia" />
-    <BuiltMarqueeSection :items="marqueeItems" :section-settings="sectionSettings" />
-    <MetricsSection :metrics="metrics" :section-settings="sectionSettings" />
-    <ExperienceTimeline :experiences="experiences" />
-    <ProjectsList :projects="projects" :show-view-all="true" />
-    <WritingPreview :posts="writing" />
-    <ToolsGrid :tools="tools" :show-view-all="true" />
-    <AboutBrief :profile="profile" :show-full-link="true" />
+    <ProjectsList
+      :projects="featuredProjects"
+      :max-items="3"
+      variant="cards"
+      :show-view-all="true"
+    />
+    <ToolsGrid :tools="tools" variant="compact" :show-view-all="true" />
     <ContactStrip :profile="profile" />
   </div>
 </template>

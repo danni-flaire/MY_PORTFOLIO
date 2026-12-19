@@ -22,6 +22,8 @@ const form = ref({
   about: "",
   githubUrl: "",
   linkedinUrl: "",
+  xUrl: "",
+  mediumUrl: "",
   email: "",
   available: true,
   availabilityLabel: "",
@@ -56,6 +58,8 @@ const loadProfile = async () => {
         about: data.profile.about || "",
         githubUrl: data.profile.githubUrl || "",
         linkedinUrl: data.profile.linkedinUrl || "",
+        xUrl: data.profile.xUrl || "",
+        mediumUrl: data.profile.mediumUrl || "",
         email: data.profile.email || "",
         available: Boolean(data.profile.available),
         availabilityLabel: data.profile.availabilityLabel || "",
@@ -260,6 +264,26 @@ useHead({
               type="url"
               class="form-input"
               placeholder="https://linkedin.com/in/..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">X (Twitter) URL</label>
+            <input
+              v-model="form.xUrl"
+              type="url"
+              class="form-input"
+              placeholder="https://x.com/username"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Medium URL</label>
+            <input
+              v-model="form.mediumUrl"
+              type="url"
+              class="form-input"
+              placeholder="https://medium.com/@username"
             />
           </div>
 

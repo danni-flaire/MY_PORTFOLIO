@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isSlug, slugify } from "#shared/slug.js";
 import { isEmail, isHttpUrl } from "#shared/url.js";
 import { sanitizeSvg } from "./managed-content.js";
+import { normalizeCategory, normalizeProficiency } from "#shared/portfolio.js";
 
 const optionalUrl = z
   .string()
@@ -100,6 +101,17 @@ const projectSchema = z.object({
   ).max(12, "Add 12 media items or fewer.").optional().default([]),
   featured: z.boolean().optional().default(false),
   published: z.boolean().optional().default(false),
+  // Case-study metadata. All optional so legacy payloads keep working.
+  category: z.string().trim().max(60).optional().default(""),
+  diagramType: z.enum(["", "extraction", "rag", "ml", "analysis"]).optional().default(""),
+  caseProblem: z.string().trim().max(6000).optional().default(""),
+  caseObjective: z.string().trim().max(6000).optional().default(""),
+  caseApproach: z.string().trim().max(8000).optional().default(""),
+  caseImplementation: z.string().trim().max(8000).optional().default(""),
+  caseChallenges: z.string().trim().max(6000).optional().default(""),
+  caseResults: z.string().trim().max(6000).optional().default(""),
+  caseLimitations: z.string().trim().max(6000).optional().default(""),
+  caseFuture: z.string().trim().max(6000).optional().default(""),
 });
 
 export function parseProject(input) {
@@ -131,6 +143,16 @@ export function parseProject(input) {
       })),
       featured: Boolean(result.data.featured),
       published: Boolean(result.data.published),
+      category: normalizeCategory(result.data.category),
+      diagramType: result.data.diagramType || "",
+      caseProblem: result.data.caseProblem || "",
+      caseObjective: result.data.caseObjective || "",
+      caseApproach: result.data.caseApproach || "",
+      caseImplementation: result.data.caseImplementation || "",
+      caseChallenges: result.data.caseChallenges || "",
+      caseResults: result.data.caseResults || "",
+      caseLimitations: result.data.caseLimitations || "",
+      caseFuture: result.data.caseFuture || "",
     },
   };
 }
@@ -139,14 +161,24 @@ const toolSchema = z.object({
   name: z.string().trim().max(80).optional().default(""),
   description: z.string().trim().max(400).optional().default(""),
   category: z.string().trim().max(60).optional().default(""),
+  iconUrl: optionalUrl.optional().default(""),
   websiteUrl: optionalUrl.optional().default(""),
   docsUrl: optionalUrl.optional().default(""),
+  proficiency: z.string().trim().max(40).optional().default(""),
 });
 
 export function parseTool(input) {
   const result = parsed(toolSchema.safeParse(input || {}));
   if (!result.ok) return result;
-  return { ok: true, data: { ...result.data, docsUrl: result.data.docsUrl || "" } };
+  return {
+    ok: true,
+    data: {
+      ...result.data,
+      iconUrl: result.data.iconUrl || "",
+      docsUrl: result.data.docsUrl || "",
+      proficiency: normalizeProficiency(result.data.proficiency),
+    },
+  };
 }
 
 const profileSchema = z.object({
@@ -159,6 +191,8 @@ const profileSchema = z.object({
   currentCompanyUrl: optionalUrl.optional().default(""),
   githubUrl: optionalUrl.optional().default(""),
   linkedinUrl: optionalUrl.optional().default(""),
+  xUrl: optionalUrl.optional().default(""),
+  mediumUrl: optionalUrl.optional().default(""),
   email: z
     .string()
     .trim()
@@ -217,6 +251,8 @@ export function parseProfile(input) {
       currentCompanyUrl: result.data.currentCompanyUrl || "",
       githubUrl: result.data.githubUrl || "",
       linkedinUrl: result.data.linkedinUrl || "",
+      xUrl: result.data.xUrl || "",
+      mediumUrl: result.data.mediumUrl || "",
       email: result.data.email.toLowerCase(),
       focusPills: technologies(result.data.focusPills).items,
       heroImage1: result.data.heroImage1 || "",
@@ -451,6 +487,94 @@ export function parseWritingPost(input) {
       slug,
       excerpt: result.data.excerpt || "",
       scheduledAt,
+    },
+  };
+}
+
+const researchDate = z
+  .string()
+  .trim()
+  .max(40)
+  .refine(
+    (value) =>
+      value === "" ||
+      (/^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value))),
+    "Choose a valid publication date.",
+  );
+
+// Findings are optional numeric comparisons shown as a small bar chart. Each
+// entry is either fully numeric (label + value) or descriptive (label + note).
+const findingSchema = z
+  .object({
+    label: z.string().trim().min(1).max(80),
+    value: z
+      .union([z.coerce.number().finite().min(-1_000_000).max(1_000_000), z.literal("")])
+      .optional()
+      .default(""),
+    unit: z.string().trim().max(12).optional().default(""),
+    comparison: z.string().trim().max(120).optional().default(""),
+    note: z.string().trim().max(240).optional().default(""),
+  })
+  .refine(
+    (item) => item.value !== "" || item.note || item.comparison,
+    "Add a value or a short note for each finding.",
+  );
+
+const researchSchema = z.object({
+  title: z.string().trim().min(1, "Title is required.").max(160),
+  slug: z.string().trim().max(100).optional().default(""),
+  question: z.string().trim().max(400).optional().default(""),
+  description: z.string().trim().max(1200).optional().default(""),
+  dataset: z.string().trim().max(400).optional().default(""),
+  methodology: z.string().trim().max(4000).optional().default(""),
+  technologies: z.union([z.array(z.string()), z.string()]).optional().default(""),
+  findings: z.array(findingSchema).max(12, "Add 12 findings or fewer.").optional().default([]),
+  notebookUrl: optionalUrl.optional().default(""),
+  repositoryUrl: optionalUrl.optional().default(""),
+  publicationDate: researchDate.optional().default(""),
+  status: z.string().trim().max(60).optional().default("Exploratory analysis"),
+  published: z.boolean().optional().default(false),
+});
+
+export function parseResearch(input) {
+  const result = parsed(researchSchema.safeParse(input || {}));
+  if (!result.ok) return result;
+  const slug =
+    result.data.slug ||
+    slugify(result.data.title) ||
+    `research-${randomUUID().slice(0, 8)}`;
+  if (!isSlug(slug)) {
+    return {
+      ok: false,
+      fields: { slug: "Use a lowercase slug with letters, numbers, and hyphens." },
+    };
+  }
+  const tech = technologies(result.data.technologies);
+  if (tech.error) return { ok: false, fields: { technologies: tech.error } };
+  return {
+    ok: true,
+    data: {
+      title: result.data.title,
+      slug,
+      question: result.data.question || "",
+      description: result.data.description || "",
+      dataset: result.data.dataset || "",
+      methodology: result.data.methodology || "",
+      technologies: tech.items,
+      findings: result.data.findings.map((item) => ({
+        label: item.label,
+        value: item.value === "" || item.value === null ? null : Number(item.value),
+        unit: item.unit || "",
+        comparison: item.comparison || "",
+        note: item.note || "",
+      })),
+      notebookUrl: result.data.notebookUrl || "",
+      repositoryUrl: result.data.repositoryUrl || "",
+      publicationDate: result.data.publicationDate
+        ? new Date(`${result.data.publicationDate}T00:00:00.000Z`)
+        : null,
+      status: result.data.status || "Exploratory analysis",
+      published: Boolean(result.data.published),
     },
   };
 }

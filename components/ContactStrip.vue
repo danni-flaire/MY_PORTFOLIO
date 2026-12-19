@@ -2,6 +2,10 @@
 import {
   PhEnvelopeSimple,
   PhArrowRight,
+  PhGithubLogo,
+  PhLinkedinLogo,
+  PhXLogo,
+  PhMediumLogo,
 } from "@phosphor-icons/vue";
 
 defineProps({
@@ -14,36 +18,78 @@ defineProps({
 
 <template>
   <section class="contact-strip-section" aria-labelledby="contact-strip-title">
-    <div class="container-wide">
-      <div class="contact-box">
-        <div class="contact-message">
-          <span class="section-eyebrow">Next step</span>
-          <h2 id="contact-strip-title" class="contact-title">
-            {{ profile.contactTitle || "Let's build something extraordinary." }}
-          </h2>
-          <p class="contact-sub" v-if="profile.contactSubtitle">
-            {{ profile.contactSubtitle }}
-          </p>
-        </div>
+    <div class="container-wide contact-strip-inner">
+      <div class="contact-message">
+        <span class="contact-eyebrow">LET'S CONNECT</span>
+        <h2 id="contact-strip-title" class="contact-title">
+          Have a project in mind?<br />Let's build it together.
+        </h2>
+      </div>
 
-        <div class="contact-actions">
-          <a
-            v-if="profile.email"
-            :href="`mailto:${profile.email}`"
-            class="btn btn-primary contact-btn"
-          >
-            <PhEnvelopeSimple :size="17" weight="bold" />
-            <span>Email {{ profile.email }}</span>
-          </a>
+      <div class="contact-actions">
+        <a
+          v-if="profile.email"
+          :href="`mailto:${profile.email}`"
+          class="email-pill"
+        >
+          <span class="email-pill-left">
+            <PhEnvelopeSimple :size="16" weight="fill" aria-hidden="true" />
+            <span>{{ profile.email }}</span>
+          </span>
+          <PhArrowRight :size="14" weight="bold" aria-hidden="true" />
+        </a>
 
-          <NuxtLink to="/contact" class="btn btn-secondary contact-btn">
-            <span>More ways to reach me</span>
-            <PhArrowRight :size="15" />
-          </NuxtLink>
-        </div>
-        <div class="world-map-wrap" aria-hidden="true">
-          <WorldMapDots />
-        </div>
+        <NuxtLink v-else to="/contact" class="email-pill">
+          <span class="email-pill-left">
+            <PhEnvelopeSimple :size="16" weight="fill" aria-hidden="true" />
+            <span>Get in touch</span>
+          </span>
+          <PhArrowRight :size="14" weight="bold" aria-hidden="true" />
+        </NuxtLink>
+
+        <a
+          v-if="profile.githubUrl"
+          :href="profile.githubUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-square-btn"
+          aria-label="GitHub"
+        >
+          <PhGithubLogo :size="18" weight="fill" aria-hidden="true" />
+        </a>
+
+        <a
+          v-if="profile.linkedinUrl"
+          :href="profile.linkedinUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-square-btn"
+          aria-label="LinkedIn"
+        >
+          <PhLinkedinLogo :size="18" weight="fill" aria-hidden="true" />
+        </a>
+
+        <a
+          v-if="profile.xUrl"
+          :href="profile.xUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-square-btn"
+          aria-label="X"
+        >
+          <PhXLogo :size="18" weight="fill" aria-hidden="true" />
+        </a>
+
+        <a
+          v-if="profile.mediumUrl"
+          :href="profile.mediumUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-square-btn"
+          aria-label="Medium"
+        >
+          <PhMediumLogo :size="18" weight="fill" aria-hidden="true" />
+        </a>
       </div>
     </div>
   </section>
@@ -51,104 +97,91 @@ defineProps({
 
 <style scoped>
 .contact-strip-section {
-  padding: 6rem 0;
+  padding: 4.5rem 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.contact-box {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  padding: 3.5rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 3rem;
+.contact-strip-inner {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 2.5rem;
+  flex-wrap: wrap;
 }
 
-.contact-message,
-.contact-actions {
-  position: relative;
-  z-index: 1;
-}
-
-.world-map-wrap {
-  --world-map-dot-color: #9ec5e8;
-  position: absolute;
-  width: min(65%, 780px);
-  right: -2%;
-  bottom: -6%;
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-/* Dotted map theming */
-[data-theme="light"] .world-map-wrap {
-  --world-map-dot-color: #1a1a18;
-  opacity: 0.28;
-}
-
-[data-theme="dark"] .world-map-wrap,
-:root:not([data-theme="light"]) .world-map-wrap {
-  --world-map-dot-color: #9ec5e8;
-  opacity: 0.35;
-}
-
-.section-eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-transform: uppercase;
+.contact-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   letter-spacing: 0.12em;
   color: var(--text-muted);
-  display: block;
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
 }
 
 .contact-title {
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 3.6vw, 3rem);
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
   font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
-  margin-bottom: 0.9rem;
-  text-wrap: balance;
-}
-
-.contact-sub {
-  font-size: 1rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-  max-width: 46ch;
 }
 
 .contact-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
 }
 
-.contact-btn {
-  width: 100%;
+.email-pill {
+  display: inline-flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 0.95rem 1.25rem;
-  text-align: left;
+  gap: 2rem;
+  min-width: 260px;
+  padding: 0.78rem 1.2rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-@media (max-width: 900px) {
-  .contact-box {
-    grid-template-columns: 1fr;
-    padding: 2.5rem 1.75rem;
-    gap: 2rem;
-  }
+.email-pill:hover {
+  border-color: var(--text-primary);
+  background: var(--bg-hover);
+}
 
-  .world-map-wrap {
+.email-pill-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.social-square-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.85rem;
+  height: 2.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.social-square-btn:hover {
+  border-color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+@media (max-width: 640px) {
+  .email-pill {
     width: 100%;
-    right: -22%;
-    bottom: 5%;
-    opacity: 0.12;
+    min-width: 0;
   }
 }
 </style>

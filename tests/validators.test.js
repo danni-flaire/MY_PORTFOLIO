@@ -53,6 +53,8 @@ test("parseProfile accepts currentCompany and currentCompanyRole", () => {
     currentCompany: "Google DeepMind",
     currentCompanyRole: "AI Engineer",
     currentCompanyUrl: "https://deepmind.google",
+    xUrl: "https://x.com/danni-flaire",
+    mediumUrl: "https://medium.com/@danni-flaire",
     email: "test@example.com",
     available: true,
     availabilityLabel: "Available",
@@ -62,6 +64,15 @@ test("parseProfile accepts currentCompany and currentCompanyRole", () => {
   assert.equal(result.data.currentCompany, "Google DeepMind");
   assert.equal(result.data.currentCompanyRole, "AI Engineer");
   assert.equal(result.data.currentCompanyUrl, "https://deepmind.google");
+  assert.equal(result.data.xUrl, "https://x.com/danni-flaire");
+  assert.equal(result.data.mediumUrl, "https://medium.com/@danni-flaire");
+});
+
+test("parseProfile rejects non-HTTP social profile URLs", () => {
+  const result = parseProfile({ xUrl: "javascript:alert(1)" });
+
+  assert.equal(result.ok, false);
+  assert.ok(result.fields.xUrl);
 });
 
 test("parseMetric validates and sanitizes metric configurations", () => {

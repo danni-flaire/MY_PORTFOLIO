@@ -24,6 +24,25 @@ const profile = computed(() => data.value.profile);
 const related = computed(() => data.value.related || []);
 const seo = computed(() => data.value.seo);
 
+const pipelineVariant = computed(() => {
+  const haystack = [
+    project.value?.category,
+    project.value?.name,
+    project.value?.shortDescription,
+    ...(project.value?.technologies || []),
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  if (/(rag|retrieval|qdrant|vector|llm|groq|openai|embedding|pdf)/.test(haystack)) {
+    return "rag";
+  }
+  if (/(machine learning|ml|pytorch|scikit|model|dataset|classification|regression|data science)/.test(haystack)) {
+    return "ml";
+  }
+  return null;
+});
+
 const statusConfig = {
   COMPLETED: { label: "Completed", icon: PhCheckCircle, color: "var(--accent-signal)" },
   IN_PROGRESS: { label: "In Progress", icon: PhClock, color: "var(--text-secondary)" },
@@ -103,6 +122,7 @@ useHead(() => {
             }}</span>
           </span>
 
+          <span v-if="project.category" class="badge">{{ project.category }}</span>
           <span v-if="project.featured" class="badge"
             >Featured Engineering</span
           >
@@ -164,6 +184,13 @@ useHead(() => {
             :index="index"
           />
         </div>
+      </div>
+    </section>
+
+    <!-- Technical Architecture Diagram -->
+    <section v-if="pipelineVariant" class="project-pipeline-section" aria-label="Technical architecture pipeline">
+      <div class="container-content">
+        <PipelineDiagram :variant="pipelineVariant" />
       </div>
     </section>
 
@@ -297,6 +324,11 @@ useHead(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.project-pipeline-section {
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .project-body {

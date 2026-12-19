@@ -1,3 +1,5 @@
+import { invalidatePublicData } from "../../../utils/public-data.js";
+
 export default defineEventHandler(async (event) => {
   const parsed = parseReorder(await readBody(event));
   if (!parsed.ok) invalid(parsed.fields);
@@ -9,5 +11,6 @@ export default defineEventHandler(async (event) => {
   await prisma.$transaction(
     parsed.data.ids.map((id, index) => prisma.tool.update({ where: { id }, data: { displayOrder: index } })),
   );
+  invalidatePublicData();
   return { ok: true };
 });

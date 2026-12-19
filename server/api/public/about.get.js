@@ -13,16 +13,19 @@ export default defineEventHandler(async () => {
     jobTitle: profile.professionalTitle,
     description: profile.shortBio,
     url: origin,
-    sameAs: [profile.githubUrl, profile.linkedinUrl].filter(Boolean),
+    sameAs: [
+      profile.githubUrl,
+      profile.linkedinUrl,
+      profile.xUrl,
+      profile.mediumUrl,
+    ].filter(Boolean),
+    alternateName: "Akinlabi Daniel",
     knowsAbout: [
+      ...(Array.isArray(profile.focusPills) ? profile.focusPills : []),
       "Software Engineering",
-      "AI Engineering",
-      "LLM Systems",
       "Machine Learning",
-      "Distributed Systems",
-      "Backend Architecture",
       "Applied AI",
-    ],
+    ].filter((item, index, list) => item && list.indexOf(item) === index),
   };
 
   const graph = {

@@ -1,3 +1,5 @@
+import { invalidatePublicData } from "../../../utils/public-data.js";
+
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, "id");
   const existing = await prisma.tool.findUnique({ where: { id } });
@@ -7,5 +9,6 @@ export default defineEventHandler(async (event) => {
   await prisma.$transaction(
     remaining.map((tool, index) => prisma.tool.update({ where: { id: tool.id }, data: { displayOrder: index } })),
   );
+  invalidatePublicData();
   return { ok: true };
 });

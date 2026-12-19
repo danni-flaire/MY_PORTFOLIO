@@ -1,6 +1,7 @@
 import { prisma } from "../../../utils/prisma.js";
 import { parseExperience } from "../../../utils/validators.js";
 import { invalid } from "../../../utils/projects.js";
+import { invalidatePublicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, "id");
@@ -28,5 +29,6 @@ export default defineEventHandler(async (event) => {
     data: parsed.data,
   });
 
+  invalidatePublicData();
   return { experience };
 });

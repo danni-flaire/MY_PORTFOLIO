@@ -1,3 +1,5 @@
+import { invalidatePublicData } from "../../utils/public-data.js";
+
 export default defineEventHandler(async (event) => {
   const parsed = parseProfile(await readBody(event));
   if (!parsed.ok) invalid(parsed.fields);
@@ -9,5 +11,6 @@ export default defineEventHandler(async (event) => {
       : value,
   ]));
   const profile = await prisma.profile.update({ where: { id: "default" }, data });
+  invalidatePublicData();
   return { profile };
 });

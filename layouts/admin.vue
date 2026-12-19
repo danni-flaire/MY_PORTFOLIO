@@ -36,6 +36,12 @@ onMounted(async () => {
             >Projects</NuxtLink
           >
           <NuxtLink
+            to="/admin/research"
+            class="admin-nav-link"
+            :class="{ 'is-active': route.path.startsWith('/admin/research') }"
+            >Research</NuxtLink
+          >
+          <NuxtLink
             to="/admin/writing"
             class="admin-nav-link"
             :class="{ 'is-active': route.path.startsWith('/admin/writing') }"

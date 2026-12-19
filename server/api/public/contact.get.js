@@ -2,24 +2,32 @@ import { jsonLdScript } from "#shared/jsonld.js";
 import { publicData } from "../../utils/public-data.js";
 
 export default defineEventHandler(async () => {
-  const { profile, seo, origin } = await publicData();
+  const { profile, seo, origin, tools } = await publicData();
   const url = absolute(origin, "/contact");
   const tokens = verificationTokens(seo);
+
+  const focusAreas = [
+    ...(Array.isArray(profile.focusPills) ? profile.focusPills : []),
+    "Software Engineering",
+    "LLM Systems",
+    "Applied AI",
+  ].filter((item, index, list) => item && list.indexOf(item) === index);
 
   const personGraph = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: profile.displayName,
+    alternateName: "Akinlabi Daniel",
     jobTitle: profile.professionalTitle,
     description: profile.shortBio,
     url: origin,
-    sameAs: [profile.githubUrl, profile.linkedinUrl].filter(Boolean),
-    knowsAbout: [
-      "Software Engineering",
-      "AI Engineering",
-      "LLM Systems",
-      "Machine Learning",
-    ],
+    sameAs: [
+      profile.githubUrl,
+      profile.linkedinUrl,
+      profile.xUrl,
+      profile.mediumUrl,
+    ].filter(Boolean),
+    knowsAbout: focusAreas,
   };
 
   const graph = {
@@ -30,7 +38,7 @@ export default defineEventHandler(async () => {
         "@id": `${url}#page`,
         url,
         name: `Contact — ${profile.displayName}`,
-        description: `Get in touch with ${profile.displayName} for engineering roles, technical collaboration, and consulting.`,
+        description: `Get in touch with ${profile.displayName} for AI/ML internships, engineering opportunities and technical collaborations.`,
         isPartOf: { "@id": `${origin}/#website` },
         mainEntity: personGraph,
       },
@@ -51,9 +59,10 @@ export default defineEventHandler(async () => {
 
   return {
     profile: publicProfile(profile),
+    tools: tools || [],
     seo: {
       title: `Contact — ${profile.displayName}`,
-      description: `Get in touch with ${profile.displayName} for engineering roles, technical collaboration, and consulting.`,
+      description: `Get in touch with ${profile.displayName} for AI/ML internships, engineering opportunities and technical collaborations.`,
       ogTitle: `Contact — ${profile.displayName}`,
       ogDescription: `Contact ${profile.displayName}.`,
       ogType: "website",

@@ -39,8 +39,9 @@ useHead(() => {
   <div class="about-page">
     <div class="about-hero">
       <div class="container-editorial">
-        <h1 class="page-title">About {{ profile.displayName || 'me' }}</h1>
-        <p class="page-lead">{{ profile.professionalTitle || 'Software Engineer · AI Engineer' }}</p>
+        <span class="page-eyebrow">Profile</span>
+        <h1 class="page-title">About {{ profile.displayName || 'Danni Flaire' }}</h1>
+        <p class="page-lead">{{ profile.professionalTitle || 'AI/ML Engineer · Software Engineer' }}</p>
       </div>
     </div>
 
@@ -54,6 +55,28 @@ useHead(() => {
           <p>{{ para }}</p>
         </div>
       </div>
+
+      <section class="about-focus-box" aria-label="Engineering interests">
+        <h2 class="identity-heading">Engineering interests</h2>
+        <div class="focus-grid">
+          <div class="focus-item">
+            <span class="focus-name">Machine Learning</span>
+            <p class="focus-desc">Data preparation, feature engineering, model training, and honest evaluation workflows.</p>
+          </div>
+          <div class="focus-item">
+            <span class="focus-name">LLM Systems &amp; RAG</span>
+            <p class="focus-desc">Document parsing, chunking, embeddings, vector retrieval, and grounded responses.</p>
+          </div>
+          <div class="focus-item">
+            <span class="focus-name">Applied AI</span>
+            <p class="focus-desc">Practical tools built around APIs, structured outputs, and inspectable behavior.</p>
+          </div>
+          <div class="focus-item">
+            <span class="focus-name">Backend Engineering</span>
+            <p class="focus-desc">Clean REST APIs, data validation, relational databases, and maintainable services.</p>
+          </div>
+        </div>
+      </section>
 
       <div class="about-identity-box">
         <h2 class="identity-heading">Profiles & contact</h2>
@@ -114,7 +137,7 @@ useHead(() => {
 
 <style scoped>
 .about-hero {
-  padding: 5rem 0 3rem;
+  padding: 4.5rem 0 3.25rem;
   border-bottom: 1px solid var(--border-subtle);
   background-color: var(--bg-secondary);
 }
@@ -160,6 +183,47 @@ useHead(() => {
   font-size: 1.125rem;
   line-height: 1.75;
   color: var(--text-secondary);
+}
+
+.about-focus-box {
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.focus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.focus-item {
+  padding: 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+}
+
+.focus-name {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  margin-bottom: 0.45rem;
+}
+
+.focus-desc {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .focus-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .about-identity-box {

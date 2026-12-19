@@ -1,4 +1,5 @@
 import { prisma } from "../../../utils/prisma.js";
+import { invalidatePublicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, "id");
@@ -19,5 +20,6 @@ export default defineEventHandler(async (event) => {
     ),
   );
 
+  invalidatePublicData();
   return { ok: true };
 });

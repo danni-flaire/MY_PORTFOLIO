@@ -1,6 +1,7 @@
 import { prisma } from "../../../utils/prisma.js";
 import { parseReorder } from "../../../utils/validators.js";
 import { invalid } from "../../../utils/projects.js";
+import { invalidatePublicData } from "../../../utils/public-data.js";
 
 export default defineEventHandler(async (event) => {
   const parsed = parseReorder(await readBody(event));
@@ -18,5 +19,6 @@ export default defineEventHandler(async (event) => {
     ),
   );
 
+  invalidatePublicData();
   return { ok: true };
 });

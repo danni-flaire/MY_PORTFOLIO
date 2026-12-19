@@ -1,0 +1,295 @@
+{
+  "interests": [
+    "Machine Learning",
+    "LLM Systems",
+    "Applied AI",
+    "Data Science",
+    "Backend Engineering"
+  ],
+  "projectMetadata": {
+    "meeting-action-summarizer": {
+      "category": "Applied AI",
+      "architecture": "extraction",
+      "sections": {
+        "problem": "Meeting transcripts contain decisions and follow-up tasks in unstructured dialogue, making it difficult to move that information into a consistent, usable format.",
+        "objective": "Accept a transcript and return a typed summary, key decisions, and action items as structured JSON.",
+        "technicalApproach": "The repository documents a FastAPI endpoint with Pydantic request and response models, Groq-hosted Qwen inference in JSON-object mode, and output validation before the result reaches the Vue interface.",
+        "implementation": "The request flow is documented as transcript input \u2192 API validation \u2192 model inference \u2192 Pydantic output validation \u2192 a Vue workspace for the summary, decisions, and action items. The repository includes a health endpoint and a one-click JSON export.",
+        "challenges": "[Content to complete: describe a specific implementation issue you encountered and how you addressed it.]",
+        "results": "The repository documents the implemented extraction flow and JSON contract. No measured quality, latency, or user outcome has been published.",
+        "limitations": "The service requires a configured Groq API key. Model output still depends on the transcript and inference response; the repository does not publish a measured extraction-quality evaluation.",
+        "futureImprovements": "Add a versioned evaluation set for extraction quality, cover ambiguous ownership and deadline cases, and document failure handling for model and validation errors."
+      },
+      "featured": true
+    },
+    "sift": {
+      "category": "LLM Engineering",
+      "architecture": "rag",
+      "name": "Enterprise RAG Assistant",
+      "shortDescription": "Retrieval-augmented question answering over long technical documents, returning answers grounded in cited source chunks.",
+      "status": "IN_PROGRESS",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/danni-flaire/rag-enterprise",
+      "technologies": [
+        "Python",
+        "FastAPI",
+        "Pydantic",
+        "Docling",
+        "LangChain",
+        "OpenAI",
+        "Qdrant",
+        "Docker",
+        "React"
+      ],
+      "sections": {
+        "problem": "Finding answers in long technical documents and financial reports requires searching across source material while keeping claims traceable to the underlying text.",
+        "objective": "Build a retrieval-augmented question-answering service that returns answers with source filenames, chunk indices, and supporting snippets.",
+        "technicalApproach": "The repository describes Docling layout-aware PDF parsing, Markdown-aware recursive chunking, OpenAI text-embedding-3-small embeddings, Qdrant vector search, and GPT-4o-mini generation with instructions to abstain when the retrieved context is insufficient.",
+        "implementation": "The documented flow has an ingestion script parse, chunk, embed, and index documents; a FastAPI /ask endpoint retrieves the top-k context and returns a cited response. Qdrant is configured through Docker Compose. Hybrid search, reranking, automated evaluation, and streaming are listed as future work.",
+        "challenges": "[Content to complete: describe a specific parsing, retrieval, or grounding issue you encountered and how you addressed it.]",
+        "results": "The repository includes an example request and response, but its evaluation table marks all quality measures as TBD. No benchmark result is claimed here.",
+        "limitations": "The published evaluation has not been completed. Hybrid retrieval, reranking, streaming, and the proposed frontend are listed as planned rather than implemented; retrieval quality has not been quantified.",
+        "futureImprovements": "Complete a reproducible evaluation set, measure retrieval and answer quality, then compare the dense baseline with the planned hybrid retrieval and reranking approach."
+      },
+      "featured": true
+    },
+    "titanic-analysis": {
+      "category": "Data Science",
+      "architecture": "analysis",
+      "kind": "research",
+      "name": "Titanic Analysis",
+      "shortDescription": "Exploratory data analysis of the Kaggle Titanic dataset: how passenger class, sex, age and fare relate to survival.",
+      "status": "COMPLETED",
+      "liveUrl": "",
+      "githubUrl": "https://github.com/danni-flaire/Titanic-Analysis",
+      "technologies": [
+        "Python",
+        "Pandas",
+        "NumPy",
+        "Matplotlib",
+        "Seaborn",
+        "Jupyter Notebook"
+      ],
+      "sections": {
+        "problem": "Explore how passenger characteristics in the Kaggle Titanic dataset relate to survival, while making the data preparation decisions inspectable.",
+        "objective": "Use exploratory analysis to investigate survival patterns across passenger class, sex, age, and fare-related data.",
+        "technicalApproach": "The project notebook uses Pandas, Seaborn, and Matplotlib. Its README describes filling missing age values with median age grouped by sex and passenger class.",
+        "implementation": "The repository describes an analysis of 891 passengers and the Survived target, with Pclass, Sex, Age, Fare, SibSp, and Parch as key features. It is an exploratory notebook, not a deployed prediction service.",
+        "challenges": "The repository documents missing Age values and a grouped-median imputation decision. [Content to complete: add any other analysis challenges you encountered.]",
+        "results": "The repository README reports survival rates of 74% for female passengers and 19% for male passengers; 63% for first class and 24% for third class; and 54% for children under 16 versus 38% for adults. These are descriptive results reported by the project, not causal conclusions.",
+        "limitations": "This is an exploratory analysis of the historical dataset. Group differences are descriptive, do not establish causation, and are not evidence of a generalizable predictive model.",
+        "futureImprovements": "Document the notebook's plots and assumptions, verify each reported group calculation in the notebook, and compare a transparent baseline model with a held-out evaluation if model building becomes an explicit project goal."
+      },
+      "featured": true
+    }
+  },
+  "research": [
+    {
+      "slug": "titanic-survival-analysis",
+      "projectSlug": "titanic-analysis",
+      "title": "Titanic survival: passenger characteristics and survival patterns",
+      "question": "How do passenger class, sex, age, and fare relate to survival in the Kaggle Titanic dataset?",
+      "description": "An exploratory notebook studying survival patterns in the 891-passenger training dataset, with an explicit missing-age imputation decision.",
+      "dataset": "Kaggle Titanic dataset; 891 passengers, with Survived as the target and Pclass, Sex, Age, Fare, SibSp, and Parch as key features.",
+      "methodology": "Exploratory analysis using Pandas, Seaborn, and Matplotlib. Missing Age values are filled with the median grouped by Sex and Pclass, as documented in the repository README.",
+      "technologies": [
+        "Python",
+        "Pandas",
+        "Matplotlib",
+        "Seaborn",
+        "Jupyter Notebook"
+      ],
+      "findings": [
+        {
+          "label": "Female passengers",
+          "value": 74,
+          "comparison": "19% male passengers"
+        },
+        {
+          "label": "First class",
+          "value": 63,
+          "comparison": "24% third class"
+        },
+        {
+          "label": "Children under 16",
+          "value": 54,
+          "comparison": "38% adults"
+        }
+      ],
+      "repositoryUrl": "https://github.com/danni-flaire/Titanic-Analysis",
+      "notebookUrl": "https://github.com/danni-flaire/Titanic-Analysis",
+      "publicationDate": "2026-11-30",
+      "status": "Exploratory analysis"
+    }
+  ],
+  "stack": [
+    {
+      "category": "Programming",
+      "name": "Python",
+      "description": "Used for the FastAPI and data-analysis projects.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://www.python.org/"
+    },
+    {
+      "category": "Programming",
+      "name": "SQL",
+      "description": "Relational queries for the PostgreSQL database behind this portfolio.",
+      "proficiency": "Practicing",
+      "websiteUrl": "https://www.postgresql.org/docs/current/sql.html"
+    },
+    {
+      "category": "Programming",
+      "name": "JavaScript",
+      "description": "Used in the Nuxt/Vue portfolio and the meeting-summary client.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+    },
+    {
+      "category": "Machine Learning",
+      "name": "Scikit-learn",
+      "description": "Classical machine learning: preprocessing, baseline models and evaluation in ongoing experiments.",
+      "proficiency": "Learning",
+      "websiteUrl": "https://scikit-learn.org/"
+    },
+    {
+      "category": "Machine Learning",
+      "name": "PyTorch",
+      "description": "Learning deep learning fundamentals; no shipped project yet.",
+      "proficiency": "Learning",
+      "websiteUrl": "https://pytorch.org/"
+    },
+    {
+      "category": "Data Science",
+      "name": "Pandas",
+      "description": "Used for tabular data cleaning and exploratory analysis.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://pandas.pydata.org/"
+    },
+    {
+      "category": "Data Science",
+      "name": "NumPy",
+      "description": "Numerical computing used alongside Pandas in data-analysis notebooks.",
+      "proficiency": "Practicing",
+      "websiteUrl": "https://numpy.org/"
+    },
+    {
+      "category": "Data Science",
+      "name": "Jupyter Notebook",
+      "description": "Used to run the Titanic exploratory analysis notebook.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://jupyter.org/"
+    },
+    {
+      "category": "Visualization",
+      "name": "Matplotlib",
+      "description": "Used to visualize exploratory analysis.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://matplotlib.org/"
+    },
+    {
+      "category": "Visualization",
+      "name": "Seaborn",
+      "description": "Used for statistical visualizations in the Titanic notebook.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://seaborn.pydata.org/"
+    },
+    {
+      "category": "LLM Engineering",
+      "name": "Groq",
+      "description": "Hosted Qwen inference in JSON-object mode for the meeting extraction service.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://groq.com/"
+    },
+    {
+      "category": "LLM Engineering",
+      "name": "OpenAI APIs",
+      "description": "Embeddings and chat models used in the retrieval-augmented pipeline.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://platform.openai.com/docs/"
+    },
+    {
+      "category": "LLM Engineering",
+      "name": "RAG",
+      "description": "The Enterprise RAG Assistant documents a retrieval and grounded-answer workflow.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://github.com/danni-flaire/rag-enterprise"
+    },
+    {
+      "category": "LLM Engineering",
+      "name": "LangChain",
+      "description": "Used for recursive text splitting in the retrieval-augmented pipeline.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://python.langchain.com/"
+    },
+    {
+      "category": "Backend",
+      "name": "FastAPI",
+      "description": "Used for the meeting extraction and RAG API projects.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://fastapi.tiangolo.com/"
+    },
+    {
+      "category": "Backend",
+      "name": "Pydantic",
+      "description": "Used to define and validate API request and response data contracts.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://docs.pydantic.dev/"
+    },
+    {
+      "category": "Databases",
+      "name": "PostgreSQL",
+      "description": "Used as the portfolio's Prisma-backed content database.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://www.postgresql.org/"
+    },
+    {
+      "category": "Databases",
+      "name": "Qdrant",
+      "description": "Used as the vector database in the retrieval-augmented pipeline.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://qdrant.tech/"
+    },
+    {
+      "category": "Development",
+      "name": "Git",
+      "description": "Version control for every inspectable project repository.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://git-scm.com/"
+    },
+    {
+      "category": "Development",
+      "name": "GitHub",
+      "description": "Used to maintain and publish inspectable project repositories.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://github.com/danni-flaire"
+    },
+    {
+      "category": "Development",
+      "name": "Docker",
+      "description": "Used to configure Qdrant for the retrieval-augmented project.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://www.docker.com/"
+    },
+    {
+      "category": "Frontend",
+      "name": "Vue.js",
+      "description": "Used for the meeting-summary client and this Nuxt portfolio.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://vuejs.org/"
+    },
+    {
+      "category": "Frontend",
+      "name": "Nuxt",
+      "description": "Used to build this server-rendered portfolio.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://nuxt.com/"
+    },
+    {
+      "category": "Frontend",
+      "name": "Tailwind CSS",
+      "description": "Used to style the meeting-summary client.",
+      "proficiency": "Project experience",
+      "websiteUrl": "https://tailwindcss.com/"
+    }
+  ]
+}

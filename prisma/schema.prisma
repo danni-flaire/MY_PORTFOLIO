@@ -33,10 +33,43 @@ model Project {
   media               Json          @default("[]")
   featured            Boolean       @default(false)
   published           Boolean       @default(false)
+  // Case-study metadata (managed from the admin dashboard)
+  category            String        @default("")
+  diagramType         String        @default("")
+  caseProblem         String        @default("")
+  caseObjective       String        @default("")
+  caseApproach        String        @default("")
+  caseImplementation  String        @default("")
+  caseChallenges      String        @default("")
+  caseResults         String        @default("")
+  caseLimitations     String        @default("")
+  caseFuture          String        @default("")
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
   @@index([published, featured])
+  @@index([published, category])
+}
+
+model Research {
+  id             String    @id @default(cuid())
+  title          String
+  slug           String    @unique
+  question       String    @default("")
+  description    String    @default("")
+  dataset        String    @default("")
+  methodology    String    @default("")
+  technologies   String[]  @default([])
+  findings       Json      @default("[]")
+  notebookUrl    String    @default("")
+  repositoryUrl  String    @default("")
+  publicationDate DateTime?
+  status         String    @default("Exploratory analysis")
+  published      Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([published, publicationDate])
 }
 
 model WritingPost {
@@ -62,8 +95,10 @@ model Tool {
   name         String
   description  String   @default("")
   category     String
+  iconUrl      String   @default("")
   websiteUrl   String
   docsUrl      String   @default("")
+  proficiency  String   @default("")
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -82,6 +117,8 @@ model Profile {
   currentCompanyUrl  String   @default("")
   githubUrl          String   @default("")
   linkedinUrl        String   @default("")
+  xUrl               String   @default("")
+  mediumUrl          String   @default("")
   email              String   @default("")
   available          Boolean  @default(true)
   availabilityLabel  String   @default("Available for selected work")

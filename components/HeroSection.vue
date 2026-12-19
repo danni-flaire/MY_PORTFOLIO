@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from "vue";
-import { PhArrowRight, PhGithubLogo, PhArrowUpRight } from "@phosphor-icons/vue";
+import { PhArrowRight } from "@phosphor-icons/vue";
 
 const props = defineProps({
   profile: {
@@ -13,102 +13,125 @@ const props = defineProps({
   },
 });
 
-const heroNameParts = computed(() => {
-  const name = props.profile.heroName || "Danni Flaire";
-  const parts = name.split(" ");
-  return {
-    first: parts[0] || "Danni",
-    rest: parts.slice(1).join(" ") || "Flaire",
-  };
+const focusAreas = computed(() => {
+  if (props.profile.focusPills?.length) return props.profile.focusPills;
+  return [
+    "Machine Learning",
+    "LLM Systems",
+    "Applied AI",
+    "Data Science",
+    "Backend Engineering",
+  ];
 });
 </script>
 
 <template>
   <section class="hero-section">
-    <div class="hero-map-wrap" aria-hidden="true">
-      <WorldMapDots />
+    <!-- Subtle orbital horizon arc artwork -->
+    <div class="hero-orbit" aria-hidden="true">
+      <svg viewBox="0 0 700 620" fill="none" xmlns="http://www.w3.org/2000/svg" class="orbit-svg">
+        <defs>
+          <radialGradient id="orbitGlow" cx="0.58" cy="0.34" r="0.35">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.22" />
+            <stop offset="45%" stop-color="currentColor" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="arcStroke" x1="120" y1="540" x2="660" y2="80" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0" />
+            <stop offset="35%" stop-color="currentColor" stop-opacity="0.45" />
+            <stop offset="55%" stop-color="currentColor" stop-opacity="0.95" />
+            <stop offset="80%" stop-color="currentColor" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0.05" />
+          </linearGradient>
+        </defs>
+
+        <!-- Crosshair hairlines -->
+        <line x1="395" y1="40" x2="395" y2="580" stroke="currentColor" stroke-opacity="0.09" stroke-width="1" />
+        <line x1="80" y1="440" x2="660" y2="440" stroke="currentColor" stroke-opacity="0.08" stroke-width="1" />
+
+        <!-- Soft horizon glow -->
+        <circle cx="395" cy="212" r="220" fill="url(#orbitGlow)" />
+
+        <!-- Orbital arc -->
+        <path
+          d="M 190 560 C 210 340, 340 165, 680 75"
+          stroke="url(#arcStroke)"
+          stroke-width="1.6"
+        />
+        <path
+          d="M 205 560 C 228 352, 355 182, 685 95"
+          stroke="currentColor"
+          stroke-opacity="0.06"
+          stroke-width="1"
+        />
+
+        <!-- Luminous point on arc -->
+        <circle cx="395" cy="212" r="3" fill="currentColor" />
+        <circle cx="395" cy="212" r="9" fill="currentColor" fill-opacity="0.18" />
+      </svg>
+
+      <div class="orbit-motto">
+        <span>BUILD</span>
+        <span>LEARN</span>
+        <span>INNOVATE</span>
+      </div>
     </div>
-    <div class="hero-inner container-wide">
+
+    <div class="container-wide hero-inner">
       <div class="hero-content">
-        <div class="hero-status hero-reveal">
-          <span class="status-label">Availability</span>
-          <span class="status-divider" aria-hidden="true"></span>
-          <span class="status-copy">{{ profile.availabilityLabel || "Open to selected opportunities" }}</span>
+        <div class="hero-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text">
+            {{ profile.availabilityLabel || "Open to AI/ML Engineering Opportunities" }}
+          </span>
         </div>
 
-        <!-- Editorial Asymmetrical Layout: Name & Statement -->
-        <div class="hero-title-group hero-reveal hero-reveal-2">
-          <h1 class="hero-name">
-            <span class="first-name">{{ heroNameParts.first }}</span>
-            <span class="last-name">{{ heroNameParts.rest }}</span>
-          </h1>
+        <h1 class="hero-headline">
+          <span class="line-strong">{{ profile.heroName || "Danni Flaire" }}.</span>
+        </h1>
 
-          <div class="hero-statement">
-            <p class="role-line">
-              {{
-                profile.heroTitle || "Software Engineer · AI Engineer"
-              }}
-            </p>
-            <BlackboardText
-              v-if="profile.heroSummary"
-              :text="profile.heroSummary"
-            />
-          </div>
-        </div>
+        <p class="hero-role">
+          {{
+            profile.heroTitle ||
+            profile.professionalTitle ||
+            "AI/ML Engineer · Software Engineer"
+          }}
+        </p>
 
-        <!-- Action Routes -->
-        <div class="hero-actions hero-reveal hero-reveal-3">
+        <p class="hero-summary">
+          {{
+            profile.heroSummary ||
+            "I build intelligent software systems through machine learning, LLM engineering and reliable backend infrastructure."
+          }}
+        </p>
+
+        <div class="hero-actions">
           <NuxtLink
             :to="profile.heroButton1Url || '/projects'"
-            class="btn btn-primary hero-btn"
+            class="hero-btn-primary"
           >
-            <span>{{ profile.heroButton1Label || 'View projects' }}</span>
-            <PhArrowRight :size="16" weight="bold" />
+            <span>{{ profile.heroButton1Label || "View Projects" }}</span>
+            <PhArrowRight :size="15" weight="bold" />
           </NuxtLink>
 
           <NuxtLink
             :to="profile.heroButton2Url || '/contact'"
-            class="btn btn-secondary hero-btn"
+            class="hero-btn-secondary"
           >
-            <span>{{ profile.heroButton2Label || 'Get in touch' }}</span>
+            <span>{{ profile.heroButton2Label || "Contact Me" }}</span>
           </NuxtLink>
-
-          <a
-            v-if="profile.heroButton3Url || profile.githubUrl"
-            :href="profile.heroButton3Url || profile.githubUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn btn-ghost hero-github-btn"
-            aria-label="GitHub Profile"
-          >
-            <PhGithubLogo :size="18" weight="bold" />
-            <span>{{ profile.heroButton3Label || 'GitHub' }}</span>
-            <PhArrowUpRight :size="14" />
-          </a>
         </div>
+      </div>
 
-        <!-- Focus areas remain editable from profile settings and read as a quiet index. -->
-        <div
-          class="hero-focus-wrap hero-reveal hero-reveal-4"
-          v-if="profile.focusPills && profile.focusPills.length > 0"
-        >
-          <span class="focus-caption">Areas of focus</span>
-          <div class="hero-focus-strip">
-            <span
-              v-for="pill in profile.focusPills"
-              :key="pill"
-              class="focus-pill"
-            >
-              {{ pill }}
-            </span>
-          </div>
-        </div>
-
-        <div class="legacy-hero-images" v-if="!profile.heroMedia?.length && (profile.heroImage1 || profile.heroImage2)">
-          <img v-if="profile.heroImage1" :src="profile.heroImage1" alt="Selected portfolio work" loading="lazy" />
-          <img v-if="profile.heroImage2" :src="profile.heroImage2" alt="Selected portfolio work" loading="lazy" />
-        </div>
-        <HeroMotionStage :media="featuredMedia" class="hero-motion-reveal" />
+      <div class="tech-focus-bar" aria-label="Tech focus areas">
+        <span class="focus-label">TECH FOCUS</span>
+        <span class="focus-rule" aria-hidden="true"></span>
+        <ul class="focus-items">
+          <li v-for="(item, idx) in focusAreas" :key="item" class="focus-item">
+            <span v-if="idx > 0" class="focus-sep" aria-hidden="true">|</span>
+            <span>{{ item }}</span>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
@@ -117,366 +140,218 @@ const heroNameParts = computed(() => {
 <style scoped>
 .hero-section {
   position: relative;
-  min-height: min(880px, 94svh);
-  display: flex;
-  align-items: center;
   overflow: hidden;
-  border-bottom: 1px solid var(--border-subtle);
-  padding: 9rem 0 6.5rem;
+  padding: 5.5rem 0 2.75rem;
+  background: var(--bg-primary);
+}
+
+.hero-orbit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(58vw, 760px);
+  height: 100%;
+  pointer-events: none;
+  color: var(--text-primary);
+  z-index: 0;
+}
+
+.orbit-svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orbit-motto {
+  position: absolute;
+  top: 48%;
+  right: 11%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  opacity: 0.85;
 }
 
 .hero-inner {
   position: relative;
-  z-index: 2;
-}
-
-.hero-map-wrap {
-  --world-map-dot-color: var(--text-primary);
-  position: absolute;
-  z-index: 3;
-  top: 8%;
-  right: -5%;
-  width: min(85vw, 1150px);
-  opacity: 0.32;
-  pointer-events: none;
-}
-
-/* Dotted map theming */
-[data-theme="light"] .hero-map-wrap {
-  --world-map-dot-color: #1a1a18;
-  opacity: 0.28;
-}
-
-[data-theme="dark"] .hero-map-wrap,
-:root:not([data-theme="light"]) .hero-map-wrap {
-  --world-map-dot-color: #9ec5e8;
-  opacity: 0.35;
-}
-
-/* Entrance is CSS-only: if animation is unavailable or disabled, the hero
-   renders in its final, fully visible state instead of being stuck at 0. */
-.hero-reveal,
-.hero-motion-reveal {
-  animation: hero-rise 0.75s var(--ease-out) both;
-}
-
-.hero-reveal-2 {
-  animation-delay: 0.08s;
-}
-
-.hero-reveal-3 {
-  animation-delay: 0.18s;
-}
-
-.hero-reveal-4 {
-  animation-delay: 0.26s;
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-reveal,
-  .hero-motion-reveal {
-    animation: none;
-  }
+  z-index: 1;
 }
 
 .hero-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2rem;
-  max-width: 1000px;
+  max-width: 720px;
+  padding-bottom: 5rem;
 }
 
 .hero-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  color: var(--text-secondary);
-  font-size: 0.78rem;
-  letter-spacing: 0.005em;
+  gap: 0.5rem;
+  padding: 0.34rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-secondary);
+  margin-bottom: 2rem;
 }
 
-.status-label {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  opacity: 0.85;
 }
 
-.status-divider {
-  width: 1px;
-  height: 0.85rem;
-  background: var(--border-strong);
-}
-
-.status-copy {
-  color: var(--text-secondary);
-}
-
-.hero-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-}
-
-.hero-name {
-  font-family: var(--font-display);
-  font-size: clamp(5rem, 10.5vw, 9.5rem);
-  font-weight: 400;
-  line-height: 0.82;
-  letter-spacing: -0.055em;
-  color: var(--text-primary);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-wrap: balance;
-}
-
-.hero-name .last-name {
-  color: var(--text-secondary);
-  font-style: italic;
-  padding-left: 0.3em;
-}
-
-.hero-statement {
-  max-width: 680px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.role-line {
-  font-family: var(--font-mono);
+.status-text {
   font-size: 0.76rem;
   color: var(--text-secondary);
-  font-weight: 500;
-  letter-spacing: 0.095em;
-  text-transform: uppercase;
 }
 
-.focus-summary {
-  max-width: 650px;
-  font-size: clamp(1.05rem, 1.65vw, 1.25rem);
-  color: var(--text-secondary);
-  line-height: 1.65;
+.hero-headline {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 6vw, 4.95rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.45rem;
+}
+
+.line-strong {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.hero-role {
+  max-width: 42ch;
+  font-size: clamp(0.9rem, 1.2vw, 1.05rem);
   font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin-bottom: 1.4rem;
+}
+
+.hero-summary {
+  max-width: 44ch;
+  font-size: clamp(0.98rem, 1.35vw, 1.12rem);
+  line-height: 1.62;
+  color: var(--text-secondary);
+  margin-bottom: 2.25rem;
 }
 
 .hero-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.hero-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.78rem 1.65rem;
+  border-radius: 9999px;
+  background: var(--text-primary);
+  color: var(--text-inverse);
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hero-btn-primary:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.hero-btn-secondary {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border-strong);
+  transition: border-color 0.2s ease, opacity 0.2s ease;
+}
+
+.hero-btn-secondary:hover {
+  border-color: var(--text-primary);
+  opacity: 0.85;
+}
+
+.tech-focus-bar {
+  display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 1rem 1.25rem;
+  padding-top: 2rem;
 }
 
-.hero-btn {
-  min-height: 3.15rem;
-  padding: 0.85rem 1.45rem;
-  font-size: 0.9rem;
-  border-radius: 9999px;
-}
-
-.hero-focus-wrap {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-top: 0.1rem;
-}
-
-.focus-caption {
-  color: var(--text-muted);
+.focus-label {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
-.hero-focus-strip {
+.focus-rule {
+  width: 48px;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.focus-items {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 1.1rem;
+  gap: 0.5rem 1.15rem;
 }
 
-.focus-pill {
-  position: relative;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
-  padding: 0;
-  border-radius: 0;
-  background: transparent;
+.focus-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.15rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
-  border: 0;
-  letter-spacing: 0.005em;
 }
 
-.focus-pill + .focus-pill::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: -0.68rem;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--text-muted);
-  transform: translateY(-50%);
+.focus-sep {
+  color: var(--border-strong);
 }
 
-/* Light Mode Specific Tom Brown Editorial Adjustment */
-[data-theme="light"] .hero-name {
-  color: #111111;
-}
-
-[data-theme="light"] .focus-summary {
-  color: #444442;
-}
-
-/* Hero Images */
-.legacy-hero-images {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 2rem;
-  flex-wrap: wrap;
-}
-
-.legacy-hero-images img {
-  width: 300px;
-  height: 200px;
-  object-fit: cover;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  background: var(--bg-primary);
-}
-
-.legacy-hero-images img + img {
-  width: 200px;
-  height: 200px;
-}
-
-@media (max-width: 768px) {
-  .hero-section {
-    min-height: min(780px, 90svh);
-    padding: 7.5rem 0 4rem;
+@media (max-width: 900px) {
+  .hero-orbit {
+    width: 90vw;
+    opacity: 0.45;
   }
 
-  .hero-map-wrap {
-    top: 14%;
-    right: -25%;
-    width: 130vw;
-    opacity: 0.22;
+  .orbit-motto {
+    display: none;
   }
 
   .hero-content {
-    gap: 1.5rem;
-  }
-
-  .hero-name {
-    font-size: clamp(3rem, 11vw, 4.75rem);
-    line-height: 0.9;
-  }
-
-  .hero-name .last-name {
-    padding-left: 0.15em;
-  }
-
-  .hero-title-group {
-    gap: 1rem;
-    width: 100%;
-  }
-
-  .hero-actions {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    width: 100%;
-  }
-
-  .hero-btn {
-    flex: 1 1 auto;
-    min-width: 140px;
-    justify-content: center;
-    padding: 0.75rem 1rem;
-    font-size: 0.82rem;
-  }
-
-  .hero-github-btn {
-    flex: 0 0 auto;
-    align-self: center;
-    padding: 0.75rem 0.85rem;
-    font-size: 0.8rem;
-  }
-
-  .hero-focus-wrap {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .hero-focus-strip {
-    gap: 0.35rem 0.85rem;
-  }
-
-  .hero-status {
-    font-size: 0.72rem;
-  }
-
-  .legacy-hero-images {
-    flex-direction: column;
-  }
-
-  .legacy-hero-images img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 3;
+    padding-bottom: 3.5rem;
   }
 }
 
-/* Specific optimizations for Galaxy Fold / small Android phones (width <= 360px) */
-@media (max-width: 360px) {
+@media (max-width: 640px) {
   .hero-section {
-    padding: 6.5rem 0 3rem;
+    padding: 3.75rem 0 2.25rem;
   }
 
-  .hero-name {
-    font-size: 2.5rem;
-    line-height: 0.95;
+  .focus-rule {
+    display: none;
   }
 
-  .hero-statement .focus-summary {
-    font-size: 0.92rem;
-    line-height: 1.5;
+  .focus-sep {
+    display: none;
   }
 
-  .hero-actions {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .hero-btn,
-  .hero-github-btn {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* Surface Duo and Foldable Dual-Screen Layouts */
-@media (min-width: 540px) and (max-width: 720px) {
-  .hero-name {
-    font-size: 3.8rem;
+  .focus-items {
+    gap: 0.5rem 0.9rem;
   }
 }
 </style>

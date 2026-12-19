@@ -3,6 +3,11 @@ import { jsonLdScript } from "#shared/jsonld.js";
 import { statusLabel } from "#shared/status.js";
 import { titleLines } from "#shared/text.js";
 import { isEmail, isHttpUrl } from "#shared/url.js";
+import {
+  categoryFor,
+  CASE_STUDY_SECTIONS,
+  PROJECT_CATEGORIES,
+} from "#shared/portfolio.js";
 
 export function siteOrigin(seo) {
   const config = useRuntimeConfig();
@@ -54,9 +59,11 @@ function personNode(profile, origin) {
     "@type": "Person",
     "@id": `${origin}/#person`,
     name: profile.displayName,
+    alternateName: "Akinlabi Daniel",
     jobTitle: titleLines(profile.professionalTitle),
     url: origin,
     description: profile.shortBio,
+    knowsAbout: Array.isArray(profile.focusPills) ? profile.focusPills : [],
   };
   if (isEmail(profile.email)) person.email = profile.email;
   const profiles = sameAs(profile);
@@ -86,6 +93,8 @@ export function publicProfile(profile) {
     currentCompanyUrl: profile.currentCompanyUrl || "",
     githubUrl: profile.githubUrl,
     linkedinUrl: profile.linkedinUrl,
+    xUrl: profile.xUrl || "",
+    mediumUrl: profile.mediumUrl || "",
     email: profile.email,
     available: profile.available,
     availabilityLabel: profile.availabilityLabel,
@@ -111,6 +120,13 @@ export function publicProfile(profile) {
 }
 
 export function publicProject(project, origin) {
+  // The case-study sections are stored in their own columns; `detailedDescription`
+  // stays as the raw long-form body so nothing written there is lost.
+  const caseStudy = {};
+  for (const section of CASE_STUDY_SECTIONS) {
+    const value = String(project[section.key] || "").trim();
+    caseStudy[section.key] = value;
+  }
   return {
     name: project.name,
     slug: project.slug,
@@ -121,11 +137,35 @@ export function publicProject(project, origin) {
     statusLabel: statusLabel(project.status),
     liveUrl: project.liveUrl,
     githubUrl: project.githubUrl,
+    category: categoryFor(project),
+    diagramType: project.diagramType || "",
+    caseStudy,
+    hasCaseStudy: Object.values(caseStudy).some(Boolean),
     featured: project.featured,
     media: Array.isArray(project.media) ? project.media : [],
     createdAt: project.createdAt,
     updatedAt: project.updatedAt,
     url: absolute(origin, `/projects/${project.slug}`),
+  };
+}
+
+export function publicResearch(entry, origin) {
+  const date = entry.publicationDate || entry.createdAt;
+  return {
+    title: entry.title,
+    slug: entry.slug,
+    question: entry.question,
+    description: entry.description,
+    dataset: entry.dataset,
+    methodology: entry.methodology,
+    technologies: entry.technologies || [],
+    findings: Array.isArray(entry.findings) ? entry.findings : [],
+    notebookUrl: entry.notebookUrl || "",
+    repositoryUrl: entry.repositoryUrl || "",
+    publicationDate: date ? new Date(date).toISOString().slice(0, 10) : "",
+    status: entry.status || "Exploratory analysis",
+    updatedAt: entry.updatedAt,
+    url: absolute(origin, `/research/${entry.slug}`),
   };
 }
 
@@ -358,6 +398,81 @@ export function writingMeta({ post, profile, seo, origin }) {
   });
 }
 
+export function researchIndexMeta({ profile, seo, research, origin }) {
+  const url = absolute(origin, "/research");
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: `Research — ${profile.displayName}`,
+        description: `Research notes, experiments and exploratory analyses by ${profile.displayName}.`,
+        dateModified: research[0]?.updatedAt || seo.updatedAt,
+        isPartOf: { "@id": `${origin}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: research.map((entry, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: entry.title,
+            url: absolute(origin, `/research/${entry.slug}`),
+          })),
+        },
+      },
+    ],
+  };
+  return meta({
+    title: `Research — ${profile.displayName}`,
+    description: `Research notes, machine learning experiments and exploratory analyses by ${profile.displayName}, an early-career AI/ML engineer.`,
+    ogTitle: `Research — ${profile.displayName}`,
+    ogDescription: seo.ogDescription,
+    url,
+    indexable: seo.indexable,
+    tokens: verificationTokens(seo),
+    graph,
+  });
+}
+
+export function researchMeta({ entry, profile, seo, origin }) {
+  const url = absolute(origin, `/research/${entry.slug}`);
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: entry.title,
+        description: entry.description || entry.question || entry.title,
+        datePublished: entry.publicationDate || undefined,
+        dateModified: entry.updatedAt,
+        author: { "@type": "Person", name: profile.displayName, url: origin },
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        inLanguage: "en",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+          { "@type": "ListItem", position: 2, name: "Research", item: absolute(origin, "/research") },
+          { "@type": "ListItem", position: 3, name: entry.title, item: url },
+        ],
+      },
+    ],
+  };
+  return meta({
+    title: `${entry.title} — Research — ${profile.displayName}`,
+    description: entry.description || entry.question || `Research note by ${profile.displayName}.`,
+    ogTitle: entry.title,
+    ogDescription: entry.description || seo.ogDescription,
+    ogType: "article",
+    url,
+    indexable: seo.indexable,
+    tokens: verificationTokens(seo),
+    graph,
+  });
+}
+
 function meta({ title, description, ogTitle, ogDescription, url, indexable, tokens, graph, ogType = "website", socialImage = "" }) {
   return {
     title,
@@ -374,16 +489,18 @@ function meta({ title, description, ogTitle, ogDescription, url, indexable, toke
   };
 }
 
-export function sitemapEntries({ profile, seo, projects, writing = [], origin }) {
+export function sitemapEntries({ profile, seo, projects, writing = [], research = [], origin }) {
   const dates = [
     profile.updatedAt,
     seo.updatedAt,
     ...projects.map((project) => project.updatedAt),
     ...writing.map((post) => post.updatedAt),
+    ...research.map((entry) => entry.updatedAt),
   ];
   return [
     { loc: `${origin}/`, lastmod: latestDate(dates) },
     { loc: absolute(origin, "/projects"), lastmod: projects[0]?.updatedAt || seo.updatedAt },
+    { loc: absolute(origin, "/research"), lastmod: research[0]?.updatedAt || seo.updatedAt },
     { loc: absolute(origin, "/writing"), lastmod: writing[0]?.updatedAt || seo.updatedAt },
     { loc: absolute(origin, "/tools"), lastmod: seo.updatedAt },
     { loc: absolute(origin, "/about"), lastmod: profile.updatedAt },
@@ -396,5 +513,12 @@ export function sitemapEntries({ profile, seo, projects, writing = [], origin })
       loc: absolute(origin, `/writing/${post.slug}`),
       lastmod: post.updatedAt,
     })),
+    ...research.map((entry) => ({
+      loc: absolute(origin, `/research/${entry.slug}`),
+      lastmod: entry.updatedAt,
+    })),
   ];
 }
+
+export { PROJECT_CATEGORIES };
+
