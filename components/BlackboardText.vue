@@ -19,7 +19,9 @@ const props = defineProps({
 });
 
 const textElement = ref(null);
-const cursorVisible = ref(true);
+const cursorVisible = ref(false);
+const animationComplete = ref(false);
+let reducedMotionQuery;
 
 const runWritingAnimation = () => {
   if (!import.meta.client) return;
@@ -28,11 +30,16 @@ const runWritingAnimation = () => {
   if (!el) return;
 
   const targetText = props.text || "";
-  el.textContent = "";
-
-  cursorVisible.value = true;
-
   gsap.killTweensOf(el);
+
+  if (reducedMotionQuery?.matches || animationComplete.value) {
+    el.textContent = targetText;
+    cursorVisible.value = false;
+    return;
+  }
+
+  el.textContent = "";
+  cursorVisible.value = true;
 
   gsap.to(el, {
     text: {
@@ -43,6 +50,7 @@ const runWritingAnimation = () => {
     ease: "none",
     onComplete: () => {
       // Keep cursor blinking for 3s then hide gently
+      animationComplete.value = true;
       setTimeout(() => {
         cursorVisible.value = false;
       }, 2500);
@@ -51,10 +59,12 @@ const runWritingAnimation = () => {
 };
 
 onMounted(() => {
+  reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   runWritingAnimation();
 });
 
 watch(() => props.text, () => {
+  animationComplete.value = false;
   runWritingAnimation();
 });
 </script>

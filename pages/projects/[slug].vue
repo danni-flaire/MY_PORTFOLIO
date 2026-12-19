@@ -55,6 +55,10 @@ useHead(() => {
       { property: "og:description", content: seo.value.ogDescription },
       { property: "og:type", content: seo.value.ogType || "article" },
       { property: "og:url", content: seo.value.url },
+      ...(seo.value.socialImage
+        ? [{ property: "og:image", content: seo.value.socialImage }]
+        : []),
+      { name: "twitter:card", content: seo.value.socialImage ? "summary_large_image" : "summary" },
     ],
     link: [{ rel: "canonical", href: seo.value.url }],
     script: seo.value.jsonLd
@@ -148,6 +152,20 @@ useHead(() => {
         </div>
       </div>
     </header>
+
+    <section v-if="project.media?.length" class="project-media-section" aria-label="Project images and videos">
+      <div class="container-content">
+        <h2 class="media-heading">Visual walkthrough</h2>
+        <div class="project-media-grid">
+          <ProjectMedia
+            v-for="(media, index) in project.media"
+            :key="media.pathname"
+            :media="media"
+            :index="index"
+          />
+        </div>
+      </div>
+    </section>
 
     <!-- Technical Specification / Detailed Content -->
     <section class="project-body">
@@ -286,6 +304,24 @@ useHead(() => {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.project-media-section {
+  padding: 3.5rem 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.media-heading {
+  margin-bottom: 1.5rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.project-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
 .specification-panel {
   max-width: 780px;
 }
@@ -384,6 +420,10 @@ useHead(() => {
   .project-action-links {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .project-media-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

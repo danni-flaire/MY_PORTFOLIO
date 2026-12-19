@@ -8,6 +8,7 @@ export default defineEventHandler(async () => {
       status: true,
       featured: true,
       published: true,
+      media: true,
       updatedAt: true,
     },
   });

@@ -35,7 +35,6 @@ useHead(() => {
   <div class="contact-page">
     <div class="contact-hero">
       <div class="container-editorial">
-        <span class="page-eyebrow">Communication & Inquiries</span>
         <h1 class="page-title">{{ profile.contactTitle || `Contact ${profile.displayName || 'me'}` }}</h1>
         <p class="page-lead">
           {{ profile.contactSubtitle || profile.shortBio }}

@@ -1,10 +1,18 @@
 <script setup>
-import { computed } from 'vue';
-import { PhSun, PhMoon, PhList, PhX, PhArrowUpRight } from '@phosphor-icons/vue';
+import { computed } from "vue";
+import {
+  PhSun,
+  PhMoon,
+  PhList,
+  PhX,
+  PhArrowUpRight,
+} from "@phosphor-icons/vue";
 
 const route = useRoute();
 const { theme, toggleTheme, initTheme } = useTheme();
 const mobileOpen = ref(false);
+const mobileMenuButton = ref(null);
+const mobileDrawer = ref(null);
 
 onMounted(() => {
   initTheme();
@@ -14,24 +22,43 @@ const { data: headerProfileData } = useFetch("/api/public/contact");
 const headerProfile = computed(() => headerProfileData.value?.profile || {});
 
 const navLinks = [
-  { label: 'Home', to: '/' },
-  { label: 'Projects', to: '/projects' },
-  { label: 'Stack', to: '/tools' },
-  { label: 'About', to: '/about' },
-  { label: 'Contact', to: '/contact' },
+  { label: "Home", to: "/" },
+  { label: "Projects", to: "/projects" },
+  { label: "Writing", to: "/writing" },
+  { label: "Stack", to: "/tools" },
+  { label: "About", to: "/about" },
 ];
 
-const toggleMobile = () => {
+const toggleMobile = async () => {
   mobileOpen.value = !mobileOpen.value;
+  if (mobileOpen.value) {
+    await nextTick();
+    mobileDrawer.value?.querySelector(".mobile-nav-link")?.focus();
+  }
+};
+
+const closeMobile = async () => {
+  if (!mobileOpen.value) return;
+  mobileOpen.value = false;
+  await nextTick();
+  mobileMenuButton.value?.focus();
 };
 
 watch(() => route.path, () => {
   mobileOpen.value = false;
 });
+
+watch(mobileOpen, (isOpen) => {
+  if (import.meta.client) document.body.classList.toggle("navigation-open", isOpen);
+});
+
+onBeforeUnmount(() => {
+  if (import.meta.client) document.body.classList.remove("navigation-open");
+});
 </script>
 
 <template>
-  <header class="site-header">
+  <header class="site-header" @keydown.esc="closeMobile">
     <div class="header-inner container-wide">
       <div class="brand">
         <NuxtLink to="/" class="brand-link" aria-label="Danni Flaire homepage">
@@ -49,6 +76,7 @@ watch(() => route.path, () => {
               :to="link.to"
               class="nav-link"
               :class="{ 'is-active': route.path === link.to || (link.to !== '/' && route.path.startsWith(link.to)) }"
+              :aria-current="route.path === link.to || (link.to !== '/' && route.path.startsWith(link.to)) ? 'page' : undefined"
             >
               {{ link.label }}
             </NuxtLink>
@@ -69,16 +97,19 @@ watch(() => route.path, () => {
           @click="toggleTheme"
           class="theme-toggle-btn"
           :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          type="button"
         >
           <PhSun v-if="theme === 'dark'" :size="18" weight="bold" />
           <PhMoon v-else :size="18" weight="bold" />
         </button>
 
         <button
+          ref="mobileMenuButton"
           @click="toggleMobile"
           class="mobile-menu-btn"
-          :aria-label="mobileOpen ? 'Close navigation' : 'Open navigation'"
           :aria-expanded="mobileOpen"
+          :aria-label="mobileOpen ? 'Close navigation menu' : 'Open navigation menu'"
+          aria-controls="mobile-navigation"
         >
           <PhX v-if="mobileOpen" :size="22" weight="bold" />
           <PhList v-else :size="22" weight="bold" />
@@ -88,7 +119,14 @@ watch(() => route.path, () => {
 
     <!-- Mobile Drawer -->
     <transition name="drawer">
-      <div v-if="mobileOpen" class="mobile-drawer" role="dialog" aria-modal="true">
+      <div
+        v-if="mobileOpen"
+        id="mobile-navigation"
+        ref="mobileDrawer"
+        class="mobile-drawer"
+        role="region"
+        aria-label="Mobile navigation"
+      >
         <div class="mobile-drawer-inner">
           <ul class="mobile-nav-list">
             <li v-for="link in navLinks" :key="link.to">
@@ -96,6 +134,7 @@ watch(() => route.path, () => {
                 :to="link.to"
                 class="mobile-nav-link"
                 :class="{ 'is-active': route.path === link.to || (link.to !== '/' && route.path.startsWith(link.to)) }"
+                :aria-current="route.path === link.to || (link.to !== '/' && route.path.startsWith(link.to)) ? 'page' : undefined"
               >
                 {{ link.label }}
               </NuxtLink>
@@ -111,6 +150,7 @@ watch(() => route.path, () => {
             </li>
           </ul>
           <button
+            type="button"
             @click="toggleTheme"
             class="theme-toggle-btn mobile-theme-btn"
             :aria-label="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
@@ -154,6 +194,12 @@ watch(() => route.path, () => {
   pointer-events: auto;
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  min-width: max-content;
+}
+
 .brand-link {
   display: inline-flex;
   align-items: center;
@@ -190,12 +236,6 @@ watch(() => route.path, () => {
   align-items: center;
 }
 
-.nav-list {
-  display: flex;
-  align-items: center;
-  gap: 0.15rem;
-}
-
 .nav-link {
   display: inline-flex;
   align-items: center;
@@ -208,10 +248,7 @@ watch(() => route.path, () => {
   border-radius: 8px;
 }
 
-.nav-link:hover {
-  color: var(--text-primary);
-}
-
+.nav-link:hover,
 .nav-link.is-active {
   color: var(--text-primary);
 }
@@ -228,6 +265,12 @@ watch(() => route.path, () => {
   opacity: 0.65;
 }
 
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -239,7 +282,7 @@ watch(() => route.path, () => {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 2.4rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0.95rem;
   border-radius: 9999px;
   background: var(--text-primary);
@@ -258,8 +301,8 @@ watch(() => route.path, () => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 9999px;
   background: transparent;
   color: var(--text-secondary);
@@ -274,8 +317,8 @@ watch(() => route.path, () => {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 9999px;
   color: var(--text-primary);
 }
@@ -301,7 +344,7 @@ watch(() => route.path, () => {
   }
 
   .nav-contact-link {
-    min-height: 2.25rem;
+    min-height: 2.75rem;
     padding: 0.45rem 0.7rem;
     font-size: 0.74rem;
   }
@@ -385,5 +428,25 @@ watch(() => route.path, () => {
 .drawer-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+
+:global(body.navigation-open) {
+  overflow: hidden;
+}
+
+.nav-link:focus-visible,
+.nav-contact-link:focus-visible,
+.mobile-nav-link:focus-visible,
+.theme-toggle-btn:focus-visible,
+.mobile-menu-btn:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-enter-active,
+  .drawer-leave-active {
+    transition: none;
+  }
 }
 </style>

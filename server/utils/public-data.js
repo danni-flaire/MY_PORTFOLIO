@@ -2,6 +2,7 @@ import { prisma } from "./prisma.js";
 import { publishedOrder } from "./projects.js";
 import { hasConfiguredDatabase, seedContent } from "./seed-content.js";
 import { loadContent, siteOrigin } from "./seo.js";
+import { publicWritingWhere } from "./writing.js";
 
 /**
  * One cached read of everything the public pages need.
@@ -42,6 +43,7 @@ function snapshot() {
     seo,
     origin: siteOrigin(seo),
     projects: seedContent.projects.filter((project) => project.published),
+    writing: [],
     tools: seedContent.tools,
     experiences: [],
     metrics: seedContent.metrics || [],
@@ -57,12 +59,27 @@ function snapshot() {
 }
 
 async function readDatabase() {
-  const [{ profile, seo, origin }, projects, tools, experiences, metrics, marqueeItems, sectionSettings] =
+  const [{ profile, seo, origin }, projects, writing, tools, experiences, metrics, marqueeItems, sectionSettings] =
     await Promise.all([
       loadContent(),
       prisma.project.findMany({
         where: { published: true },
         orderBy: publishedOrder,
+      }),
+      prisma.writingPost.findMany({
+        where: publicWritingWhere(),
+        orderBy: [{ createdAt: "desc" }],
+        select: {
+          title: true,
+          slug: true,
+          type: true,
+          excerpt: true,
+          status: true,
+          scheduledAt: true,
+          publishedAt: true,
+          createdAt: true,
+          updatedAt: true,
+        },
       }),
       prisma.tool.findMany({
         orderBy: [{ displayOrder: "asc" }, { name: "asc" }],
@@ -86,6 +103,7 @@ async function readDatabase() {
     seo,
     origin,
     projects,
+    writing,
     tools,
     experiences,
     metrics,

@@ -102,6 +102,7 @@ export function publicProfile(profile) {
     heroButton3Url: profile.heroButton3Url || "https://github.com/danni-flaire",
     heroImage1: profile.heroImage1 || "",
     heroImage2: profile.heroImage2 || "",
+    heroMedia: Array.isArray(profile.heroMedia) ? profile.heroMedia : [],
     // Contact page fields
     contactTitle: profile.contactTitle || "Let's build something extraordinary.",
     contactSubtitle: profile.contactSubtitle || "",
@@ -121,6 +122,7 @@ export function publicProject(project, origin) {
     liveUrl: project.liveUrl,
     githubUrl: project.githubUrl,
     featured: project.featured,
+    media: Array.isArray(project.media) ? project.media : [],
     createdAt: project.createdAt,
     updatedAt: project.updatedAt,
     url: absolute(origin, `/projects/${project.slug}`),
@@ -129,6 +131,8 @@ export function publicProject(project, origin) {
 
 export function homeMeta({ profile, seo, origin }) {
   const tokens = verificationTokens(seo);
+  const heroMedia = Array.isArray(profile.heroMedia) ? profile.heroMedia : [];
+  const socialImage = heroMedia.find((item) => item.kind === "image")?.url || "";
   const graph = {
     "@context": "https://schema.org",
     "@graph": [
@@ -141,6 +145,11 @@ export function homeMeta({ profile, seo, origin }) {
         description: seo.homeDescription,
         inLanguage: "en",
         publisher: { "@id": `${origin}/#person` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${origin}/projects?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
       },
       {
         "@type": "ProfilePage",
@@ -164,6 +173,7 @@ export function homeMeta({ profile, seo, origin }) {
     indexable: seo.indexable,
     tokens,
     graph,
+    socialImage,
   });
 }
 
@@ -178,6 +188,7 @@ export function projectsMeta({ profile, seo, projects, origin }) {
         url,
         name: `Projects — ${profile.displayName}`,
         description: `Published projects by ${profile.displayName}.`,
+        dateModified: projects[0]?.updatedAt,
         isPartOf: { "@id": `${origin}/#website` },
         mainEntity: {
           "@type": "ItemList",
@@ -207,6 +218,18 @@ export function projectMeta({ project, profile, seo, origin }) {
   const url = absolute(origin, `/projects/${project.slug}`);
   const title = project.seoTitle || `${project.name} — ${profile.displayName}`;
   const description = project.seoDescription || project.shortDescription;
+  const media = Array.isArray(project.media) ? project.media : [];
+  const image = media.find((item) => item.kind === "image");
+  const videos = media
+    .filter((item) => item.kind === "video")
+    .map((item) => ({
+      "@type": "VideoObject",
+      name: item.caption || project.name,
+      description: item.alt || project.shortDescription,
+      contentUrl: item.url,
+      ...(image ? { thumbnailUrl: image.url } : {}),
+      uploadDate: project.updatedAt,
+    }));
   const creative = project.githubUrl
     ? {
         "@type": "SoftwareSourceCode",
@@ -240,6 +263,7 @@ export function projectMeta({ project, profile, seo, origin }) {
     "@context": "https://schema.org",
     "@graph": [
       creative,
+      ...videos,
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -261,10 +285,80 @@ export function projectMeta({ project, profile, seo, origin }) {
     indexable: seo.indexable,
     tokens: verificationTokens(seo),
     graph,
+    socialImage: image?.url || "",
   });
 }
 
-function meta({ title, description, ogTitle, ogDescription, url, indexable, tokens, graph, ogType = "website" }) {
+export function writingIndexMeta({ profile, seo, writing, origin }) {
+  const url = absolute(origin, "/writing");
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${url}#page`,
+        url,
+        name: `Writing — ${profile.displayName}`,
+        description: `Blog posts and essays by ${profile.displayName}.`,
+        dateModified: writing[0]?.updatedAt || seo.updatedAt,
+        isPartOf: { "@id": `${origin}/#website` },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: writing.map((post, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: post.title,
+            url: absolute(origin, `/writing/${post.slug}`),
+          })),
+        },
+      },
+    ],
+  };
+  return meta({
+    title: `Writing — ${profile.displayName}`,
+    description: `Essays and notes on engineering, design, and building software by ${profile.displayName}.`,
+    ogTitle: `Writing — ${profile.displayName}`,
+    ogDescription: seo.ogDescription,
+    url,
+    indexable: seo.indexable,
+    tokens: verificationTokens(seo),
+    graph,
+  });
+}
+
+export function writingMeta({ post, profile, seo, origin }) {
+  const url = absolute(origin, `/writing/${post.slug}`);
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": post.type === "ESSAY" ? "Article" : "BlogPosting",
+        headline: post.title,
+        description: post.excerpt || post.title,
+        articleBody: post.body,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        author: { "@type": "Person", name: profile.displayName, url: origin },
+        publisher: { "@type": "Person", name: profile.displayName, url: origin },
+        mainEntityOfPage: { "@type": "WebPage", "@id": url },
+        inLanguage: "en",
+      },
+    ],
+  };
+  return meta({
+    title: `${post.title} — ${profile.displayName}`,
+    description: post.excerpt || `${post.type === "ESSAY" ? "Essay" : "Blog post"} by ${profile.displayName}.`,
+    ogTitle: post.title,
+    ogDescription: post.excerpt || seo.ogDescription,
+    ogType: "article",
+    url,
+    indexable: seo.indexable,
+    tokens: verificationTokens(seo),
+    graph,
+  });
+}
+
+function meta({ title, description, ogTitle, ogDescription, url, indexable, tokens, graph, ogType = "website", socialImage = "" }) {
   return {
     title,
     description,
@@ -276,20 +370,31 @@ function meta({ title, description, ogTitle, ogDescription, url, indexable, toke
     googleVerification: tokens.google,
     bingVerification: tokens.bing,
     jsonLd: jsonLdScript(graph),
+    socialImage,
   };
 }
 
-export function sitemapEntries({ profile, seo, projects, origin }) {
-  const dates = [profile.updatedAt, seo.updatedAt, ...projects.map((project) => project.updatedAt)];
+export function sitemapEntries({ profile, seo, projects, writing = [], origin }) {
+  const dates = [
+    profile.updatedAt,
+    seo.updatedAt,
+    ...projects.map((project) => project.updatedAt),
+    ...writing.map((post) => post.updatedAt),
+  ];
   return [
     { loc: `${origin}/`, lastmod: latestDate(dates) },
     { loc: absolute(origin, "/projects"), lastmod: projects[0]?.updatedAt || seo.updatedAt },
+    { loc: absolute(origin, "/writing"), lastmod: writing[0]?.updatedAt || seo.updatedAt },
     { loc: absolute(origin, "/tools"), lastmod: seo.updatedAt },
     { loc: absolute(origin, "/about"), lastmod: profile.updatedAt },
     { loc: absolute(origin, "/contact"), lastmod: profile.updatedAt },
     ...projects.map((project) => ({
       loc: absolute(origin, `/projects/${project.slug}`),
       lastmod: project.updatedAt,
+    })),
+    ...writing.map((post) => ({
+      loc: absolute(origin, `/writing/${post.slug}`),
+      lastmod: post.updatedAt,
     })),
   ];
 }

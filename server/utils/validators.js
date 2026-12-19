@@ -70,6 +70,34 @@ const projectSchema = z.object({
   githubUrl: optionalUrl.optional().default(""),
   seoTitle: z.string().trim().max(70).optional().default(""),
   seoDescription: z.string().trim().max(180).optional().default(""),
+  media: z.array(
+    z.object({
+      kind: z.enum(["image", "video"]),
+      url: z.string().url().max(2000).refine(
+        (value) => /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(value),
+        "Use an uploaded Vercel Blob asset.",
+      ),
+      pathname: z.string().trim().min(1).max(500).refine(
+        (value) => /^projects\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9._-]+$/i.test(value),
+        "Media path is not valid.",
+      ),
+      contentType: z.enum([
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/avif",
+        "image/gif",
+        "video/mp4",
+        "video/webm",
+        "video/quicktime",
+      ]),
+      alt: z.string().trim().min(1, "Add a description for each media item.").max(200),
+      caption: z.string().trim().max(200).optional().default(""),
+    }).refine(
+      (item) => item.kind === (item.contentType.startsWith("video/") ? "video" : "image"),
+      { path: ["contentType"], message: "Media type must match its file." },
+    ),
+  ).max(12, "Add 12 media items or fewer.").optional().default([]),
   featured: z.boolean().optional().default(false),
   published: z.boolean().optional().default(false),
 });
@@ -96,6 +124,11 @@ export function parseProject(input) {
       githubUrl: result.data.githubUrl || "",
       seoTitle: result.data.seoTitle || "",
       seoDescription: result.data.seoDescription || "",
+      media: result.data.media.map((item) => ({
+        ...item,
+        alt: item.alt || "",
+        caption: item.caption || "",
+      })),
       featured: Boolean(result.data.featured),
       published: Boolean(result.data.published),
     },
@@ -148,6 +181,25 @@ const profileSchema = z.object({
   heroButton3Url: optionalLink.optional().default("https://github.com/danni-flaire"),
   heroImage1: optionalUrl.optional().default(""),
   heroImage2: optionalUrl.optional().default(""),
+  heroMedia: z.array(
+    z.object({
+      kind: z.enum(["image", "video"]),
+      url: z.string().url().max(2000).refine(
+        (value) => /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i.test(value),
+        "Use an uploaded Vercel Blob asset.",
+      ),
+      pathname: z.string().trim().min(1).max(500).refine(
+        (value) => /^hero\/[a-zA-Z0-9._-]+$/i.test(value),
+        "Hero media path is not valid.",
+      ),
+      contentType: z.enum(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif", "video/mp4", "video/webm", "video/quicktime"]),
+      alt: z.string().trim().max(200).optional().default(""),
+      caption: z.string().trim().max(200).optional().default(""),
+    }).refine(
+      (item) => item.kind === (item.contentType.startsWith("video/") ? "video" : "image"),
+      { path: ["contentType"], message: "Media type must match its file." },
+    ),
+  ).max(6, "Add 6 hero media items or fewer.").optional().default([]),
   // Contact page fields
   contactTitle: z.string().trim().max(160).optional().default("Let's build something extraordinary."),
   contactSubtitle: z.string().trim().max(400).optional().default(""),
@@ -169,6 +221,11 @@ export function parseProfile(input) {
       focusPills: technologies(result.data.focusPills).items,
       heroImage1: result.data.heroImage1 || "",
       heroImage2: result.data.heroImage2 || "",
+      heroMedia: result.data.heroMedia.map((item) => ({
+        ...item,
+        alt: item.alt || "",
+        caption: item.caption || "",
+      })),
       contactTitle: result.data.contactTitle || "Let's build something extraordinary.",
       contactSubtitle: result.data.contactSubtitle || "",
     },
@@ -329,4 +386,71 @@ export function parseReorder(input) {
       })
       .safeParse(input || {}),
   );
+}
+
+const writingDateTime = z
+  .string()
+  .trim()
+  .max(40)
+  .refine(
+    (value) =>
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+      !Number.isNaN(Date.parse(value)),
+    "Choose a valid publication date.",
+  );
+
+const writingSchema = z.object({
+  title: z.string().trim().min(1, "Title is required.").max(160),
+  slug: z.string().trim().max(100).optional().default(""),
+  type: z.enum(["BLOG", "ESSAY"]).optional().default("BLOG"),
+  excerpt: z.string().trim().max(320).optional().default(""),
+  body: z.string().trim().min(1, "Write the article before saving.").max(50000),
+  status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED"]).optional().default("DRAFT"),
+  scheduledAt: z.union([writingDateTime, z.null()]).optional().default(null),
+});
+
+export function parseWritingPost(input) {
+  const result = parsed(writingSchema.safeParse(input || {}));
+  if (!result.ok) return result;
+
+  const scheduledAt = result.data.scheduledAt
+    ? new Date(result.data.scheduledAt)
+    : null;
+
+  if (result.data.status === "SCHEDULED" && !scheduledAt) {
+    return {
+      ok: false,
+      fields: { scheduledAt: "Choose when this post should publish." },
+    };
+  }
+  if (
+    result.data.status === "SCHEDULED" &&
+    scheduledAt.getTime() <= Date.now()
+  ) {
+    return {
+      ok: false,
+      fields: { scheduledAt: "Choose a future publication time." },
+    };
+  }
+
+  const slug =
+    result.data.slug ||
+    slugify(result.data.title) ||
+    `untitled-${randomUUID().slice(0, 8)}`;
+  if (!isSlug(slug)) {
+    return {
+      ok: false,
+      fields: { slug: "Use a lowercase slug with letters, numbers, and hyphens." },
+    };
+  }
+
+  return {
+    ok: true,
+    data: {
+      ...result.data,
+      slug,
+      excerpt: result.data.excerpt || "",
+      scheduledAt,
+    },
+  };
 }

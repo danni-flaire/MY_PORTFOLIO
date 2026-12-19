@@ -4,9 +4,9 @@ import {
   PhPencilSimple,
   PhTrash,
   PhEye,
-  PhCheck,
   PhX,
 } from "@phosphor-icons/vue";
+import { upload } from "@vercel/blob/client";
 
 definePageMeta({
   layout: "admin",
@@ -25,6 +25,9 @@ const modalOpen = ref(false);
 const editingProject = ref(null);
 const saving = ref(false);
 const errorMessage = ref("");
+const mediaInput = ref(null);
+const uploadingMedia = ref(false);
+const uploadProgress = ref(0);
 
 const form = ref({
   name: "",
@@ -37,6 +40,7 @@ const form = ref({
   githubUrl: "",
   seoTitle: "",
   seoDescription: "",
+  media: [],
   featured: false,
   published: true,
 });
@@ -66,6 +70,7 @@ const openCreateModal = () => {
     githubUrl: "",
     seoTitle: "",
     seoDescription: "",
+    media: [],
     featured: false,
     published: true,
   };
@@ -86,6 +91,9 @@ const openEditModal = (project) => {
     githubUrl: project.githubUrl || "",
     seoTitle: project.seoTitle || "",
     seoDescription: project.seoDescription || "",
+    media: Array.isArray(project.media)
+      ? project.media.map((item) => ({ ...item }))
+      : [],
     featured: Boolean(project.featured),
     published: Boolean(project.published),
   };
@@ -94,12 +102,100 @@ const openEditModal = (project) => {
 };
 
 const closeModal = () => {
+  if (uploadingMedia.value) return;
   modalOpen.value = false;
   editingProject.value = null;
 };
 
+const uploadProjectMedia = async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+
+  if (!editingProject.value) {
+    errorMessage.value = "Save the project first, then attach images or video.";
+    return;
+  }
+  if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+    errorMessage.value = "Choose a supported image or video file.";
+    return;
+  }
+  if (file.size > 500 * 1024 * 1024) {
+    errorMessage.value = "Each upload must be 500 MB or smaller.";
+    return;
+  }
+  if (form.value.media.length >= 12) {
+    errorMessage.value = "This project already has 12 media items.";
+    return;
+  }
+
+  errorMessage.value = "";
+  uploadingMedia.value = true;
+  uploadProgress.value = 0;
+  try {
+    const fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const blob = await upload(
+      `projects/${editingProject.value.id}/${crypto.randomUUID()}-${fileName}`,
+      file,
+      {
+        access: "public",
+        handleUploadUrl: "/api/media/upload",
+        clientPayload: JSON.stringify({ projectId: editingProject.value.id }),
+        multipart: file.size > 4 * 1024 * 1024,
+        onUploadProgress: ({ percentage }) => {
+          uploadProgress.value = Math.round(percentage);
+        },
+      },
+    );
+
+    form.value.media.push({
+      kind: blob.contentType.startsWith("video/") ? "video" : "image",
+      url: blob.url,
+      pathname: blob.pathname,
+      contentType: blob.contentType,
+      alt: "",
+      caption: "",
+      pending: true,
+    });
+  } catch (err) {
+    errorMessage.value =
+      err?.data?.statusMessage || err?.message || "Upload failed. Check Blob storage and try again.";
+  } finally {
+    uploadingMedia.value = false;
+  }
+};
+
+const removeProjectMedia = async (index) => {
+  const item = form.value.media[index];
+  if (!item || !editingProject.value) return;
+
+  errorMessage.value = "";
+  try {
+    const result = await $fetch("/api/media/delete", {
+      method: "POST",
+      body: { projectId: editingProject.value.id, pathname: item.pathname },
+    });
+    form.value.media.splice(index, 1);
+    if (result.cleanupPending) {
+      errorMessage.value =
+        "Removed from the case study, but the stored file could not be deleted. Remove it from Vercel Blob storage.";
+    }
+  } catch (err) {
+    errorMessage.value =
+      err?.data?.statusMessage || err?.message || "Could not remove this media item.";
+  }
+};
+
 const handleSave = async () => {
   errorMessage.value = "";
+  if (form.value.media.some((item) => item.pending && !item.alt?.trim())) {
+    errorMessage.value = "Add a description to each new upload before saving.";
+    return;
+  }
+  if (form.value.media.some((item) => !item.alt?.trim())) {
+    errorMessage.value = "Add alternative text or a video description for each media item.";
+    return;
+  }
   saving.value = true;
   try {
     const payload = {
@@ -236,7 +332,11 @@ useHead({
           <h2 class="modal-title">
             {{ editingProject ? "Edit Project" : "New Project" }}
           </h2>
-          <button @click="closeModal" class="modal-close-btn">
+          <button
+            @click="closeModal"
+            class="modal-close-btn"
+            :disabled="uploadingMedia"
+          >
             <PhX :size="20" />
           </button>
         </div>
@@ -326,6 +426,80 @@ useHead({
               />
             </div>
           </div>
+
+          <section class="media-manager" aria-labelledby="media-manager-title">
+            <div class="media-manager-heading">
+              <div>
+                <h3 id="media-manager-title">Project visuals</h3>
+                <p>Upload images and motion demos, stored in Vercel Blob.</p>
+              </div>
+              <input
+                ref="mediaInput"
+                class="visually-hidden"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime"
+                :disabled="uploadingMedia || form.media.length >= 12 || !editingProject"
+                @change="uploadProjectMedia"
+              />
+              <button
+                type="button"
+                class="btn btn-secondary media-upload-button"
+                :disabled="uploadingMedia || form.media.length >= 12 || !editingProject"
+                @click="mediaInput?.click()"
+              >
+                <PhPlus :size="16" weight="bold" />
+                <span>{{ uploadingMedia ? `Uploading ${uploadProgress}%` : "Add media" }}</span>
+              </button>
+            </div>
+            <p v-if="!editingProject" class="media-hint">Save the project before adding files.</p>
+            <p class="media-hint">Images and MP4, WebM, or QuickTime videos · up to 500 MB each · 12 files per project. Removing a file takes effect immediately.</p>
+            <div v-if="form.media.length" class="media-list">
+              <article v-for="(item, index) in form.media" :key="item.pathname" class="media-row">
+                <img
+                  v-if="item.kind === 'image'"
+                  class="media-thumbnail"
+                  :src="item.url"
+                  :alt="item.alt || 'Project media preview'"
+                />
+                <video
+                  v-else
+                  class="media-thumbnail"
+                  :src="item.url"
+                  muted
+                  preload="metadata"
+                />
+                <div class="media-fields">
+                  <label class="form-label">
+                    {{ item.kind === "image" ? "Alternative text" : "Video description" }}
+                    <input
+                      v-model="item.alt"
+                      class="form-input"
+                      :placeholder="item.kind === 'image' ? 'Describe what the image shows' : 'Describe the demo for screen readers'"
+                      maxlength="200"
+                    />
+                  </label>
+                  <label class="form-label">
+                    Caption (optional)
+                    <input
+                      v-model="item.caption"
+                      class="form-input"
+                      placeholder="Short caption shown below the media"
+                      maxlength="200"
+                    />
+                  </label>
+                </div>
+                <button
+                  type="button"
+                  class="action-btn text-danger media-remove-button"
+                  :aria-label="`Remove ${item.caption || item.alt || 'media item'}`"
+                  @click="removeProjectMedia(index)"
+                >
+                  <PhX :size="16" />
+                </button>
+              </article>
+            </div>
+            <p v-else class="media-empty">No media attached yet.</p>
+          </section>
 
           <div class="form-grid-2">
             <div class="form-group">
@@ -562,6 +736,99 @@ useHead({
   gap: 1rem;
 }
 
+.media-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  background: var(--bg-primary);
+}
+
+.media-manager-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.media-manager-heading h3 {
+  margin-bottom: 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.media-manager-heading p,
+.media-hint,
+.media-empty {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.media-upload-button {
+  flex: 0 0 auto;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.78rem;
+}
+
+.media-upload-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.media-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.media-row {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.65rem;
+}
+
+.media-thumbnail {
+  width: 6rem;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: var(--bg-tertiary);
+}
+
+.media-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+}
+
+.media-fields .form-input {
+  margin-top: 0.35rem;
+}
+
+.media-remove-button {
+  min-width: 2rem;
+  min-height: 2rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .form-group {
   display: flex;
   flex-direction: column;
@@ -622,5 +889,24 @@ useHead({
   color: var(--danger);
   border-radius: 6px;
   font-size: 0.8125rem;
+}
+
+@media (max-width: 768px) {
+  .media-manager-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .media-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .media-row {
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  }
+
+  .media-thumbnail {
+    width: 4.5rem;
+  }
 }
 </style>

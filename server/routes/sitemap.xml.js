@@ -3,8 +3,8 @@ import { sitemapXml } from "#shared/xml.js";
 import { publicData } from "../utils/public-data.js";
 
 export default defineEventHandler(async (event) => {
-  const { profile, seo, origin, projects } = await publicData();
-  const entries = sitemapEntries({ profile, seo, projects, origin }).map(
+  const { profile, seo, origin, projects, writing } = await publicData();
+  const entries = sitemapEntries({ profile, seo, projects, writing, origin }).map(
     (entry) => ({
       loc: entry.loc,
       lastmod: lastmod(entry.lastmod),

@@ -4,6 +4,15 @@ const { data, error } = await fetchHome();
 
 const profile = computed(() => data.value?.profile || {});
 const projects = computed(() => data.value?.projects || []);
+const writing = computed(() => data.value?.writing || []);
+const featuredProject = computed(
+  () => projects.value.find((project) => project.featured) || projects.value[0],
+);
+const heroMedia = computed(() =>
+  featuredProject.value?.media?.length
+    ? featuredProject.value.media
+    : profile.value.heroMedia || [],
+);
 const tools = computed(() => data.value?.tools || []);
 const experiences = computed(() => data.value?.experiences || []);
 const metrics = computed(() => data.value?.metrics || []);
@@ -24,6 +33,8 @@ useHead(() => {
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: seo.value.url },
+      ...(seo.value.socialImage ? [{ property: "og:image", content: seo.value.socialImage }] : []),
+      { name: "twitter:card", content: seo.value.socialImage ? "summary_large_image" : "summary" },
       ...(seo.value.googleVerification
         ? [
             {
@@ -51,11 +62,12 @@ useHead(() => {
 
 <template>
   <div class="home-page">
-    <HeroSection :profile="profile" />
+    <HeroSection :profile="profile" :featured-media="heroMedia" />
     <BuiltMarqueeSection :items="marqueeItems" :section-settings="sectionSettings" />
     <MetricsSection :metrics="metrics" :section-settings="sectionSettings" />
     <ExperienceTimeline :experiences="experiences" />
     <ProjectsList :projects="projects" :show-view-all="true" />
+    <WritingPreview :posts="writing" />
     <ToolsGrid :tools="tools" :show-view-all="true" />
     <AboutBrief :profile="profile" :show-full-link="true" />
     <ContactStrip :profile="profile" />

@@ -7,6 +7,10 @@ const props = defineProps({
     type: Object,
     default: () => ({}),
   },
+  featuredMedia: {
+    type: Array,
+    default: () => [],
+  },
 });
 
 const heroNameParts = computed(() => {
@@ -26,7 +30,6 @@ const heroNameParts = computed(() => {
     </div>
     <div class="hero-inner container-wide">
       <div class="hero-content">
-        <!-- Editorial availability line, kept intentionally quiet and badge-free. -->
         <div class="hero-status hero-reveal">
           <span class="status-label">Availability</span>
           <span class="status-divider" aria-hidden="true"></span>
@@ -101,21 +104,11 @@ const heroNameParts = computed(() => {
           </div>
         </div>
 
-        <!-- Hero Images (only show if admin uploaded images) -->
-        <div class="hero-images" v-if="profile.heroImage1 || profile.heroImage2">
-          <div
-            v-if="profile.heroImage1"
-            class="hero-image-wrap hero-image-1"
-          >
-            <img :src="profile.heroImage1" alt="Hero image" class="hero-image" />
-          </div>
-          <div
-            v-if="profile.heroImage2"
-            class="hero-image-wrap hero-image-2"
-          >
-            <img :src="profile.heroImage2" alt="Hero image" class="hero-image" />
-          </div>
+        <div class="legacy-hero-images" v-if="!profile.heroMedia?.length && (profile.heroImage1 || profile.heroImage2)">
+          <img v-if="profile.heroImage1" :src="profile.heroImage1" alt="Selected portfolio work" loading="lazy" />
+          <img v-if="profile.heroImage2" :src="profile.heroImage2" alt="Selected portfolio work" loading="lazy" />
         </div>
+        <HeroMotionStage :media="featuredMedia" class="hero-motion-reveal" />
       </div>
     </div>
   </section>
@@ -140,7 +133,7 @@ const heroNameParts = computed(() => {
 .hero-map-wrap {
   --world-map-dot-color: var(--text-primary);
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 8%;
   right: -5%;
   width: min(85vw, 1150px);
@@ -162,7 +155,8 @@ const heroNameParts = computed(() => {
 
 /* Entrance is CSS-only: if animation is unavailable or disabled, the hero
    renders in its final, fully visible state instead of being stuck at 0. */
-.hero-reveal {
+.hero-reveal,
+.hero-motion-reveal {
   animation: hero-rise 0.75s var(--ease-out) both;
 }
 
@@ -190,7 +184,8 @@ const heroNameParts = computed(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-reveal {
+  .hero-reveal,
+  .hero-motion-reveal {
     animation: none;
   }
 }
@@ -351,36 +346,25 @@ const heroNameParts = computed(() => {
 }
 
 /* Hero Images */
-.hero-images {
+.legacy-hero-images {
   display: flex;
   gap: 1.5rem;
   margin-top: 2rem;
   flex-wrap: wrap;
 }
 
-.hero-image-wrap {
-  position: relative;
-  border-radius: 12px;
-  overflow: hidden;
+.legacy-hero-images img {
+  width: 300px;
+  height: 200px;
+  object-fit: cover;
   border: 1px solid var(--border-subtle);
+  border-radius: 12px;
   background: var(--bg-primary);
 }
 
-.hero-image-1 {
-  width: 300px;
-  height: 200px;
-}
-
-.hero-image-2 {
+.legacy-hero-images img + img {
   width: 200px;
   height: 200px;
-}
-
-.hero-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
 }
 
 @media (max-width: 768px) {
@@ -450,12 +434,11 @@ const heroNameParts = computed(() => {
     font-size: 0.72rem;
   }
 
-  .hero-images {
+  .legacy-hero-images {
     flex-direction: column;
   }
 
-  .hero-image-1,
-  .hero-image-2 {
+  .legacy-hero-images img {
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 3;

@@ -113,6 +113,14 @@ useHead({
         <span class="metric-val">{{ stats.totalMarqueeItems ?? 0 }}</span>
         <span class="metric-note">{{ stats.activeMarqueeItems ?? 0 }} Active</span>
       </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Writing</span>
+        <span class="metric-val">{{ stats.totalWriting ?? 0 }}</span>
+        <span class="metric-note">
+          {{ stats.publishedWriting ?? 0 }} published · {{ stats.scheduledWriting ?? 0 }} scheduled
+        </span>
+      </div>
     </div>
 
     <div class="quick-links-section">
@@ -124,6 +132,11 @@ useHead({
             Create, update, publish or archive portfolio work and manage
             technical case studies.
           </p>
+        </NuxtLink>
+
+        <NuxtLink to="/admin/writing" class="quick-action-card">
+          <h3>Manage Writing →</h3>
+          <p>Draft blog posts and essays, schedule publishing, and update the public feed.</p>
         </NuxtLink>
 
         <NuxtLink to="/admin/tools" class="quick-action-card">

@@ -24,6 +24,14 @@ export const useContent = () => {
     return useFetch("/api/public/contact", { key: "contact-content" });
   };
 
+  const fetchWriting = async () => {
+    return useFetch("/api/public/writing", { key: "writing-list" });
+  };
+
+  const fetchWritingPost = async (slug) => {
+    return useFetch(`/api/public/writing/${slug}`, { key: `writing-${slug}` });
+  };
+
   // Admin Data Fetchers & Mutations
   const fetchAdminStats = async () => {
     return $fetch("/api/admin/stats");
@@ -55,6 +63,26 @@ export const useContent = () => {
     return $fetch(`/api/admin/projects/${id}`, {
       method: "DELETE",
     });
+  };
+
+  const fetchAdminWriting = async () => {
+    return $fetch("/api/admin/writing");
+  };
+
+  const fetchAdminWritingPost = async (id) => {
+    return $fetch(`/api/admin/writing/${id}`);
+  };
+
+  const createAdminWritingPost = async (data) => {
+    return $fetch("/api/admin/writing", { method: "POST", body: data });
+  };
+
+  const updateAdminWritingPost = async (id, data) => {
+    return $fetch(`/api/admin/writing/${id}`, { method: "PATCH", body: data });
+  };
+
+  const deleteAdminWritingPost = async (id) => {
+    return $fetch(`/api/admin/writing/${id}`, { method: "DELETE" });
   };
 
   const fetchAdminTools = async () => {
@@ -217,12 +245,19 @@ export const useContent = () => {
     fetchTools,
     fetchAbout,
     fetchContact,
+    fetchWriting,
+    fetchWritingPost,
     fetchAdminStats,
     fetchAdminProjects,
     fetchAdminProject,
     createAdminProject,
     updateAdminProject,
     deleteAdminProject,
+    fetchAdminWriting,
+    fetchAdminWritingPost,
+    createAdminWritingPost,
+    updateAdminWritingPost,
+    deleteAdminWritingPost,
     fetchAdminTools,
     createAdminTool,
     updateAdminTool,

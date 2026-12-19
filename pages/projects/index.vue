@@ -33,10 +33,9 @@ useHead(() => {
   <div class="projects-page">
     <div class="projects-page-hero">
       <div class="container-wide">
-        <span class="page-eyebrow">Production Portfolio</span>
         <h1 class="page-title">Systems & Architecture</h1>
         <p class="page-lead">
-          A catalog of engineering work across low-latency AI inference pipelines, distributed backend APIs, and modern client applications.
+          Selected software projects, including an AI-powered meeting summarizer built with a FastAPI backend and a Vue client.
         </p>
       </div>
     </div>
@@ -45,7 +44,7 @@ useHead(() => {
       :projects="projects"
       :show-view-all="false"
       title="All Published Projects"
-      subtitle="Every project represents real engineering: verifiable source code, strict schema definitions, and working deployments."
+      subtitle="Explore the project details, implementation choices, and links to the source code and live application."
     />
   </div>
 </template>

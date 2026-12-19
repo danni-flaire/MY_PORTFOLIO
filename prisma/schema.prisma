@@ -30,12 +30,31 @@ model Project {
   githubUrl           String        @default("")
   seoTitle            String        @default("")
   seoDescription      String        @default("")
+  media               Json          @default("[]")
   featured            Boolean       @default(false)
   published           Boolean       @default(false)
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
   @@index([published, featured])
+}
+
+model WritingPost {
+  id          String         @id @default(cuid())
+  title       String
+  slug        String         @unique
+  type        WritingType    @default(BLOG)
+  excerpt     String         @default("")
+  body        String
+  status      WritingStatus  @default(DRAFT)
+  scheduledAt DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([type, status])
+  @@index([publishedAt])
 }
 
 model Tool {
@@ -79,6 +98,7 @@ model Profile {
   heroButton3Url     String   @default("https://github.com/danni-flaire")
   heroImage1         String   @default("")
   heroImage2         String   @default("")
+  heroMedia          Json     @default("[]")
   // Contact page fields
   contactTitle       String   @default("Let's build something extraordinary.")
   contactSubtitle    String   @default("Available for selected senior engineering roles, LLM systems architecture, and specialized technical contracts.")
@@ -118,22 +138,24 @@ model Metric {
   displayOrder      Int      @default(0)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+
   @@index([isActive, displayOrder])
 }
 
 model MarqueeItem {
-  id              String   @id @default(cuid())
-  name            String
-  category        String   @default("")
-  logoType        String   @default("text")
-  logoUrl         String   @default("")
-  svgContent      String   @default("")
-  destinationUrl  String   @default("")
-  altText         String   @default("")
-  isActive        Boolean  @default(false)
-  displayOrder    Int      @default(0)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id             String   @id @default(cuid())
+  name           String
+  category       String   @default("")
+  logoType       String   @default("text")
+  logoUrl        String   @default("")
+  svgContent     String   @default("")
+  destinationUrl String   @default("")
+  altText        String   @default("")
+  isActive       Boolean  @default(false)
+  displayOrder   Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
   @@index([isActive, displayOrder])
 }
 
@@ -165,4 +187,15 @@ enum ProjectStatus {
   IN_PROGRESS
   COMPLETED
   ARCHIVED
+}
+
+enum WritingType {
+  BLOG
+  ESSAY
+}
+
+enum WritingStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
 }

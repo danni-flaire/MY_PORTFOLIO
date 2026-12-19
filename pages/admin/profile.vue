@@ -1,4 +1,6 @@
 <script setup>
+import { upload } from "@vercel/blob/client";
+
 definePageMeta({
   layout: "admin",
 });
@@ -9,6 +11,9 @@ const loading = ref(true);
 const saving = ref(false);
 const successMessage = ref("");
 const errorMessage = ref("");
+const uploadingHeroMedia = ref(false);
+const heroUploadProgress = ref(0);
+const heroMediaInput = ref(null);
 
 const form = ref({
   displayName: "",
@@ -33,6 +38,7 @@ const form = ref({
   heroButton3Url: "",
   heroImage1: "",
   heroImage2: "",
+  heroMedia: [],
   // Contact page fields
   contactTitle: "",
   contactSubtitle: "",
@@ -66,6 +72,7 @@ const loadProfile = async () => {
         heroButton3Url: data.profile.heroButton3Url || "",
         heroImage1: data.profile.heroImage1 || "",
         heroImage2: data.profile.heroImage2 || "",
+        heroMedia: Array.isArray(data.profile.heroMedia) ? data.profile.heroMedia.map((item) => ({ ...item })) : [],
         // Contact page fields
         contactTitle: data.profile.contactTitle || "",
         contactSubtitle: data.profile.contactSubtitle || "",
@@ -78,9 +85,74 @@ const loadProfile = async () => {
   }
 };
 
+const uploadHeroMedia = async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/") && !file.type.startsWith("video/")) {
+    errorMessage.value = "Choose a supported image or video file.";
+    return;
+  }
+  if (file.size > 500 * 1024 * 1024) {
+    errorMessage.value = "Each upload must be 500 MB or smaller.";
+    return;
+  }
+  if (form.value.heroMedia.length >= 6) {
+    errorMessage.value = "The hero can display up to 6 media items.";
+    return;
+  }
+
+  errorMessage.value = "";
+  uploadingHeroMedia.value = true;
+  heroUploadProgress.value = 0;
+  try {
+    const fileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+    const blob = await upload(`hero/${crypto.randomUUID()}-${fileName}`, file, {
+      access: "public",
+      handleUploadUrl: "/api/media/upload",
+      clientPayload: JSON.stringify({ target: "hero" }),
+      multipart: file.size > 4 * 1024 * 1024,
+      onUploadProgress: ({ percentage }) => {
+        heroUploadProgress.value = Math.round(percentage);
+      },
+    });
+    form.value.heroMedia.push({
+      kind: blob.contentType.startsWith("video/") ? "video" : "image",
+      url: blob.url,
+      pathname: blob.pathname,
+      contentType: blob.contentType,
+      alt: "",
+      caption: "",
+    });
+    successMessage.value = "Uploaded to durable Vercel Blob storage. Add a description and save your profile.";
+  } catch (err) {
+    errorMessage.value = err?.data?.statusMessage || err?.message || "Upload failed. Check Blob storage and try again.";
+  } finally {
+    uploadingHeroMedia.value = false;
+  }
+};
+
+const removeHeroMedia = async (index) => {
+  const item = form.value.heroMedia[index];
+  if (!item) return;
+  try {
+    await $fetch("/api/media/delete", {
+      method: "POST",
+      body: { target: "hero", pathname: item.pathname },
+    });
+    form.value.heroMedia.splice(index, 1);
+  } catch (err) {
+    errorMessage.value = err?.data?.statusMessage || err?.message || "Could not remove this hero media item.";
+  }
+};
+
 const handleSave = async () => {
   errorMessage.value = "";
   successMessage.value = "";
+  if (form.value.heroMedia.some((item) => !item.alt?.trim())) {
+    errorMessage.value = "Add an accessible description to every hero image and video before saving.";
+    return;
+  }
   saving.value = true;
   try {
     await updateAdminProfile(form.value);
@@ -349,6 +421,35 @@ useHead({
             />
           </div>
         </div>
+
+        <div class="form-group hero-upload-group">
+          <label class="form-label" for="hero-media-upload">Hero photos & motion videos</label>
+          <p class="form-help">Upload up to 6 images or product/motion demo videos. Files use Vercel Blob for durable storage.</p>
+          <input
+            id="hero-media-upload"
+            ref="heroMediaInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime"
+            class="sr-only"
+            :disabled="uploadingHeroMedia || form.heroMedia.length >= 6"
+            @change="uploadHeroMedia"
+          />
+          <button type="button" class="btn btn-secondary" :disabled="uploadingHeroMedia || form.heroMedia.length >= 6" @click="heroMediaInput?.click()">
+            {{ uploadingHeroMedia ? `Uploading ${heroUploadProgress}%` : 'Upload image or video' }}
+          </button>
+          <div v-if="form.heroMedia.length" class="hero-media-list">
+            <div v-for="(item, index) in form.heroMedia" :key="item.pathname" class="hero-media-row">
+              <img v-if="item.kind === 'image'" :src="item.url" :alt="item.alt || 'Hero upload preview'" />
+              <video v-else :src="item.url" muted playsinline preload="metadata"></video>
+              <div class="hero-media-fields">
+                <span class="media-kind">{{ item.kind === 'video' ? 'Video' : 'Image' }}</span>
+                <input v-model="item.alt" type="text" class="form-input" :aria-label="`${item.kind} description ${index + 1}`" placeholder="Describe the image/video for accessibility and search" maxlength="200" />
+                <input v-model="item.caption" type="text" class="form-input" :aria-label="`Caption ${index + 1}`" placeholder="Optional caption" maxlength="200" />
+              </div>
+              <button type="button" class="btn btn-secondary" :disabled="uploadingHeroMedia" @click="removeHeroMedia(index)">Remove</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="form-section">
@@ -444,6 +545,47 @@ useHead({
   gap: 0.4rem;
 }
 
+.form-help {
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.hero-media-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.hero-media-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+}
+
+.hero-media-row > img,
+.hero-media-row > video {
+  width: 5rem;
+  height: 3.25rem;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  background: var(--bg-tertiary);
+}
+
+.hero-media-fields {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.media-kind {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
 .form-label {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -507,6 +649,20 @@ useHead({
   .form-grid-2,
   .form-grid-3 {
     grid-template-columns: 1fr;
+  }
+
+  .hero-media-row {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+
+  .hero-media-row > img,
+  .hero-media-row > video {
+    width: 4rem;
+  }
+
+  .hero-media-row > button {
+    grid-column: 2;
+    justify-self: start;
   }
 }
 </style>

@@ -1,0 +1,2 @@
+ALTER TABLE "Project"
+ADD COLUMN "media" JSONB NOT NULL DEFAULT '[]';

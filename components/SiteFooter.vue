@@ -27,6 +27,7 @@ const profile = computed(() => profileData.value?.profile || {});
           <ul class="footer-links">
             <li><NuxtLink to="/">Home</NuxtLink></li>
             <li><NuxtLink to="/projects">Projects</NuxtLink></li>
+            <li><NuxtLink to="/writing">Writing</NuxtLink></li>
             <li><NuxtLink to="/tools">Stack</NuxtLink></li>
             <li><NuxtLink to="/about">About</NuxtLink></li>
             <li><NuxtLink to="/contact">Contact</NuxtLink></li>

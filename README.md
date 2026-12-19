@@ -2,12 +2,13 @@
 
 ## Overview
 
-A personal portfolio website for Danni Flaire, Software Engineer & AI Engineer, built with Nuxt 3, Vue 3, and Prisma/PostgreSQL. The website features:
+A personal portfolio website for Danni Flaire, Software Engineer & AI Engineer, built with Nuxt 4, Vue 3, and Prisma/PostgreSQL. The website features:
 
 - **Dual-theme support**: Dark mode (Vercel-inspired) and Light mode (Tom Brown Design-inspired)
 - **Full SEO infrastructure**: Structured data, sitemap, robots.txt, Google Search Console readiness
 - **GitHub discoverability**: Profile optimization and linking strategy
 - **Admin dashboard**: Content management for projects, tools, profile, and SEO
+- **Writing feed**: Public blog posts and essays with draft and scheduled publishing
 - **Server-side rendering**: For optimal Google indexing
 
 ## Technology Stack
@@ -31,6 +32,8 @@ A personal portfolio website for Danni Flaire, Software Engineer & AI Engineer, 
 | About | `/about` |
 | Projects | `/projects` |
 | Project Detail | `/projects/[slug]` |
+| Writing | `/writing` |
+| Writing Detail | `/writing/[slug]` |
 | Tools | `/tools` |
 | Contact | `/contact` |
 
@@ -41,6 +44,7 @@ A personal portfolio website for Danni Flaire, Software Engineer & AI Engineer, 
 | `/admin/login` | Admin authentication |
 | `/admin` | Dashboard overview |
 | `/admin/projects` | Manage projects (CRUD, publish/unpublish) |
+| `/admin/writing` | Manage blog posts and essays (draft, schedule, publish) |
 | `/admin/tools` | Manage tools (CRUD, reorder) |
 | `/admin/profile` | Edit profile (bio, social links, contact) |
 | `/admin/seo` | SEO metadata configuration |
@@ -117,6 +121,7 @@ Supported by clear page titles, distinctive meta descriptions, logical URL struc
 Each project supports:
 
 - Title, slug, short description, detailed description
+- Up to 12 optimized-for-web case-study images and product-demo videos
 - Technologies (array), live URL, GitHub repository URL
 - Status: In Progress / Completed / Archived
 - Publication status: published / unpublished
@@ -134,9 +139,30 @@ Each tool supports:
 ## Admin Dashboard
 
 - **Projects**: Create, edit, delete, publish, unpublish, mark complete, add live/GitHub links, manage SEO
+- **Writing**: Create and edit Blog or Essay posts, save drafts, schedule publication, and publish immediately
 - **Tools**: Create, edit, delete, reorder
 - **Profile**: Edit biography, professional title, GitHub, LinkedIn, Gmail, availability
 - **SEO**: Homepage metadata, project metadata, canonical domain, Google/Bing verification
+
+### Media storage (projects and hero)
+
+Project case studies and the homepage hero accept image and video uploads through the admin dashboard. Assets are uploaded directly to a public Vercel Blob store, while their metadata and accessible descriptions are stored in PostgreSQL. Uploads require an admin session and are capped at 500 MB per file (hero: up to 6 assets). Hero videos are muted, inline, and looped; project demos remain user-controlled.
+
+Create and connect a public store to the Vercel project with:
+
+```bash
+vercel blob create-store portfolio-project-media --access public --yes
+```
+
+The store connection supplies `BLOB_READ_WRITE_TOKEN` to Vercel. For local uploads, connect the Development environment and run `vercel env pull` so the token is available locally. Never commit the token. Apply the `20261219000000_add_hero_media` Prisma migration before enabling hero uploads on an existing database.
+
+### Writing
+
+The public writing feed separates Blog and Essay posts with filters and individual, server-rendered article pages. Admin posts can be saved as drafts, scheduled for a future time, or published immediately. Scheduled posts become public at their scheduled time; the public cache refreshes briefly after the boundary. Apply the `20261219120000_add_writing_posts` Prisma migration when upgrading an existing database.
+
+### LLM discovery
+
+`/llms.txt` provides a concise, crawlable portfolio index; `/llms-full.txt` provides published biography, project details, and links to writing. Project pages expose VideoObject structured data for uploaded demos. Hero and project media respect reduced-motion preferences.
 
 ## Development
 
@@ -154,31 +180,22 @@ Run `node scripts/seed.js` to populate the database with initial content.
 
 ### Deployment
 
-1. Run production build: `npm run build`
-2. Test every route
-3. Verify metadata and structured data
-4. Verify sitemap and robots.txt
-5. Configure Vercel with environment variables
-6. Deploy to Vercel
+1. Configure Vercel with environment variables, including `BLOB_READ_WRITE_TOKEN` for media storage
+2. Apply outstanding Prisma migrations to the production database
+3. Run the production build: `npm run build`
+4. Verify public routes, metadata, structured data, sitemap, and robots.txt
+5. Deploy to Vercel
 
 ## Dual Themes
 
 ### Dark Mode (Vercel-inspired)
 
-- Sophisticated technology company experience
-- Dark background with careful contrast
-- Minimal, clean interface
-- Subtle motion and micro-interactions
+- Black page stock with high-contrast white text
 
-### Light Mode (Tom Brown Design-inspired)
+### Light Mode (Editorial)
 
-- Spacious composition
-- Strong typographic hierarchy
-- Asymmetrical layouts
-- Large headlines
-- Minimal navigation
-- Generous negative space
-- Carefully positioned content
+- Ivory paper backgrounds with charcoal type
+- Spacious editorial layout
 
 Both themes work throughout the entire website, including the admin dashboard.
 

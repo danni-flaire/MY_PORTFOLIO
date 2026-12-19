@@ -21,6 +21,12 @@ export default defineNuxtConfig({
       meta: [
         { charset: "utf-8" },
         {
+          name: "description",
+          content: "Danni Flaire is a software engineer building practical AI applications, structured data tools, and clear backend APIs. Explore projects, technical decisions, and implementation details.",
+        },
+        { property: "og:site_name", content: "Danni Flaire — Software Engineer" },
+        { name: "twitter:card", content: "summary_large_image" },
+        {
           name: "viewport",
           content: "width=device-width, initial-scale=1, viewport-fit=cover",
         },
@@ -31,6 +37,7 @@ export default defineNuxtConfig({
       link: [
         { rel: "icon", href: "/icon.png", type: "image/png" },
         { rel: "apple-touch-icon", href: "/icon.png" },
+        { rel: "alternate", type: "text/plain", href: "/llms.txt", title: "LLM site summary" },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         {
           rel: "preconnect",

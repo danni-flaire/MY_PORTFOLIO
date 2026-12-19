@@ -1,4 +1,5 @@
 export default defineEventHandler(async () => {
+  const now = new Date();
   const [
     projects,
     published,
@@ -11,6 +12,9 @@ export default defineEventHandler(async () => {
     activeMetrics,
     totalMarqueeItems,
     activeMarqueeItems,
+    writing,
+    publishedWriting,
+    scheduledWriting,
   ] = await Promise.all([
     prisma.project.count(),
     prisma.project.count({ where: { published: true } }),
@@ -23,6 +27,18 @@ export default defineEventHandler(async () => {
     prisma.metric.count({ where: { isActive: true } }),
     prisma.marqueeItem.count(),
     prisma.marqueeItem.count({ where: { isActive: true } }),
+    prisma.writingPost.count(),
+    prisma.writingPost.count({
+      where: {
+        OR: [
+          { status: "PUBLISHED" },
+          { status: "SCHEDULED", scheduledAt: { lte: now } },
+        ],
+      },
+    }),
+    prisma.writingPost.count({
+      where: { status: "SCHEDULED", scheduledAt: { gt: now } },
+    }),
   ]);
   return {
     stats: {
@@ -37,6 +53,9 @@ export default defineEventHandler(async () => {
       activeMetrics,
       totalMarqueeItems,
       activeMarqueeItems,
+      totalWriting: writing,
+      publishedWriting,
+      scheduledWriting,
     },
   };
 });

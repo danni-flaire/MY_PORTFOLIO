@@ -19,6 +19,8 @@ useHead(() => {
       { property: 'og:description', content: seo.value.ogDescription || seo.value.description },
       { property: 'og:type', content: 'profile' },
       { property: 'og:url', content: seo.value.url },
+      ...(seo.value.socialImage ? [{ property: 'og:image', content: seo.value.socialImage }] : []),
+      { name: 'twitter:card', content: seo.value.socialImage ? 'summary_large_image' : 'summary' },
     ],
     link: [
       { rel: 'canonical', href: seo.value.url },
@@ -37,7 +39,6 @@ useHead(() => {
   <div class="about-page">
     <div class="about-hero">
       <div class="container-editorial">
-        <span class="page-eyebrow">Engineering Profile</span>
         <h1 class="page-title">About {{ profile.displayName || 'me' }}</h1>
         <p class="page-lead">{{ profile.professionalTitle || 'Software Engineer · AI Engineer' }}</p>
       </div>

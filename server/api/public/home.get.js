@@ -6,6 +6,7 @@ export default defineEventHandler(async () => {
     seo,
     origin,
     projects,
+    writing,
     tools,
     experiences,
     metrics,
@@ -15,6 +16,7 @@ export default defineEventHandler(async () => {
   return {
     profile: publicProfile(profile),
     projects: projects.map((project) => publicProject(project, origin)),
+    writing: writing.slice(0, 3).map((post) => publicWritingSummary(post, origin)),
     tools,
     experiences,
     metrics: metrics || [],

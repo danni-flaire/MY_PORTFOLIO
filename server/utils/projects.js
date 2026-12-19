@@ -16,7 +16,9 @@ export async function saveProject(input, id) {
   const data = existing
     ? Object.fromEntries(Object.entries(parsed.data).map(([key, value]) => [
         key,
-        value === "" && ["name", "shortDescription", "detailedDescription"].includes(key)
+        key === "media" && !Array.isArray(input?.media)
+          ? existing.media
+          : value === "" && ["name", "shortDescription", "detailedDescription"].includes(key)
           ? existing[key]
           : key === "slug" && !(typeof input?.slug === "string" && input.slug.trim()) && !(typeof input?.name === "string" && input.name.trim())
             ? existing.slug

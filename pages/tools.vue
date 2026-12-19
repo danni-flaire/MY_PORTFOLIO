@@ -47,7 +47,6 @@ useHead(() => {
   <div class="tools-page">
     <div class="tools-page-hero">
       <div class="container-wide">
-        <span class="page-eyebrow">Working stack</span>
         <h1 class="page-title">Stack</h1>
         <p class="page-lead">
           The frameworks and runtimes I reach for, and the role each one plays

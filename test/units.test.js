@@ -10,8 +10,14 @@ import {
   parseTool,
   parseProfile,
   parseSeo,
+  parseWritingPost,
 } from "../server/utils/validators.js";
 import { sitemapEntries } from "../server/utils/seo.js";
+import {
+  effectiveWritingStatus,
+  isWritingVisible,
+  readingMinutes,
+} from "../shared/writing.js";
 
 test("slugify generates clean URL-safe slugs", () => {
   assert.equal(
@@ -67,19 +73,24 @@ test("sitemapXml builds valid XML envelope", () => {
   );
 });
 
-test("sitemapEntries includes all core routes and published projects", () => {
+test("sitemapEntries includes core routes, published projects, and writing", () => {
   const profile = { updatedAt: new Date("2026-11-21T12:00:00.000Z") };
   const seo = { updatedAt: new Date("2026-11-21T12:00:00.000Z") };
   const projects = [
     { slug: "meeting-action-summarizer", updatedAt: new Date("2026-11-21T12:00:00.000Z") }
   ];
+  const writing = [
+    { slug: "building-reliable-systems", updatedAt: new Date("2026-11-21T12:00:00.000Z") },
+  ];
   const origin = "https://danni-flaire.vercel.app";
 
-  const entries = sitemapEntries({ profile, seo, projects, origin });
+  const entries = sitemapEntries({ profile, seo, projects, writing, origin });
   const urls = entries.map((e) => e.loc);
 
   assert.ok(urls.includes("https://danni-flaire.vercel.app/"));
   assert.ok(urls.includes("https://danni-flaire.vercel.app/projects"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/writing"));
+  assert.ok(urls.includes("https://danni-flaire.vercel.app/writing/building-reliable-systems"));
   assert.ok(urls.includes("https://danni-flaire.vercel.app/tools"));
   assert.ok(urls.includes("https://danni-flaire.vercel.app/about"));
   assert.ok(urls.includes("https://danni-flaire.vercel.app/contact"));
@@ -100,6 +111,51 @@ test("parseProject accepts optional fields and applies defaults", () => {
     detailedDescription: "A thorough case study.",
     status: "COMPLETED",
     technologies: ["Python", "Docker"],
+  });
+
+  test("parseProject accepts only Vercel Blob media with accessible descriptions", () => {
+    const parsedMedia = parseProject({
+      name: "Media project",
+      media: [
+        {
+          kind: "image",
+          url: "https://abc123.public.blob.vercel-storage.com/projects/project123/cover.webp",
+          pathname: "projects/project123/cover.webp",
+          contentType: "image/webp",
+          alt: "A screen showing the project dashboard",
+        },
+      ],
+    });
+    assert.equal(parsedMedia.ok, true);
+    assert.equal(parsedMedia.data.media[0].kind, "image");
+
+    const remoteMedia = parseProject({
+      name: "Media project",
+      media: [
+        {
+          kind: "image",
+          url: "https://example.com/cover.webp",
+          pathname: "projects/project123/cover.webp",
+          contentType: "image/webp",
+          alt: "Project preview",
+        },
+      ],
+    });
+    assert.equal(remoteMedia.ok, false);
+
+    const mismatchedMedia = parseProject({
+      name: "Media project",
+      media: [
+        {
+          kind: "image",
+          url: "https://abc123.public.blob.vercel-storage.com/projects/project123/demo.mp4",
+          pathname: "projects/project123/demo.mp4",
+          contentType: "video/mp4",
+          alt: "Project demo",
+        },
+      ],
+    });
+    assert.equal(mismatchedMedia.ok, false);
   });
   assert.equal(valid.ok, true);
   assert.equal(valid.data.slug, "new-system");
@@ -166,6 +222,45 @@ test("parseProfile accepts optional identity values and validates supplied email
   assert.ok(invalidEmail.fields.email);
 });
 
+test("parseProfile accepts Vercel Blob hero images and videos with descriptions", () => {
+  const valid = parseProfile({
+    heroMedia: [
+      {
+        kind: "video",
+        url: "https://abc123.public.blob.vercel-storage.com/hero/intro.mp4",
+        pathname: "hero/intro.mp4",
+        contentType: "video/mp4",
+        alt: "An animated product interface walkthrough",
+        caption: "Product motion study",
+      },
+    ],
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data.heroMedia[0].kind, "video");
+
+  const wrongPath = parseProfile({
+    heroMedia: [{
+      kind: "image",
+      url: "https://abc123.public.blob.vercel-storage.com/projects/abc/cover.webp",
+      pathname: "projects/abc/cover.webp",
+      contentType: "image/webp",
+      alt: "Project cover",
+    }],
+  });
+  assert.equal(wrongPath.ok, false);
+
+  const mismatchedType = parseProfile({
+    heroMedia: [{
+      kind: "image",
+      url: "https://abc123.public.blob.vercel-storage.com/hero/demo.mp4",
+      pathname: "hero/demo.mp4",
+      contentType: "video/mp4",
+      alt: "A video",
+    }],
+  });
+  assert.equal(mismatchedType.ok, false);
+});
+
 test("parseSeo validates URLs and canonical structure", () => {
   const valid = parseSeo({
     homeTitle: "Danni Flaire",
@@ -177,4 +272,63 @@ test("parseSeo validates URLs and canonical structure", () => {
   });
   assert.equal(valid.ok, true);
   assert.equal(valid.data.canonicalUrl, "https://danni-flaire.vercel.app");
+});
+
+test("parseWritingPost validates content, format, and scheduled publication", () => {
+  const draft = parseWritingPost({
+    title: "Building reliable systems",
+    body: "A first paragraph.\n\nA second paragraph.",
+    type: "ESSAY",
+  });
+  assert.equal(draft.ok, true);
+  assert.equal(draft.data.slug, "building-reliable-systems");
+  assert.equal(draft.data.status, "DRAFT");
+  assert.equal(draft.data.type, "ESSAY");
+
+  const missingSchedule = parseWritingPost({
+    title: "Scheduled note",
+    body: "Content.",
+    status: "SCHEDULED",
+  });
+  assert.equal(missingSchedule.ok, false);
+  assert.ok(missingSchedule.fields.scheduledAt);
+
+  const malformedSchedule = parseWritingPost({
+    title: "Malformed schedule",
+    body: "Content.",
+    status: "SCHEDULED",
+    scheduledAt: "2030",
+  });
+  assert.equal(malformedSchedule.ok, false);
+  assert.ok(malformedSchedule.fields.scheduledAt);
+
+  const scheduledAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const scheduled = parseWritingPost({
+    title: "Scheduled note",
+    body: "Content.",
+    status: "SCHEDULED",
+    scheduledAt,
+  });
+  assert.equal(scheduled.ok, true);
+  assert.equal(scheduled.data.scheduledAt.toISOString(), scheduledAt);
+
+  const invalid = parseWritingPost({
+    title: "Unsafe slug",
+    slug: "not a slug",
+    body: "Content.",
+  });
+  assert.equal(invalid.ok, false);
+  assert.ok(invalid.fields.slug);
+});
+
+test("scheduled writing becomes public only when its scheduled time arrives", () => {
+  const post = {
+    status: "SCHEDULED",
+    scheduledAt: new Date("2026-06-01T12:00:00.000Z"),
+  };
+  assert.equal(isWritingVisible(post, new Date("2026-06-01T11:59:59.000Z")), false);
+  assert.equal(isWritingVisible(post, new Date("2026-06-01T12:00:00.000Z")), true);
+  assert.equal(effectiveWritingStatus(post, new Date("2026-06-01T12:00:00.000Z")), "PUBLISHED");
+  assert.equal(readingMinutes("one two three"), 1);
+  assert.equal(readingMinutes(Array(441).fill("word").join(" ")), 3);
 });
